@@ -1,11 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
-  ChevronLeft,
   ChevronRight,
   Compass,
-  Play,
-  Pause,
   Search,
   Star,
   Zap,
@@ -43,7 +40,6 @@ export const KnotsView: React.FC<Props> = ({
   );
   const [search, setSearch] = useState('');
   const [stepIndex, setStepIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
     if (initialScenario) {
@@ -64,19 +60,9 @@ export const KnotsView: React.FC<Props> = ({
     }
   }, [initialKnotId, onClearInitial]);
 
-  // Auto-play timer for step-by-step animation
-  useEffect(() => {
-    if (!isPlaying || !activeKnot) return;
-    const timer = window.setInterval(() => {
-      setStepIndex((prev) => (prev + 1) % activeKnot.steps.length);
-    }, 2400);
-    return () => window.clearInterval(timer);
-  }, [isPlaying, activeKnot]);
-
   const openKnot = (knot: KnotItem) => {
     setActiveKnot(knot);
     setStepIndex(0);
-    setIsPlaying(false);
   };
 
   const selectedScenario = selectedScenarioId
@@ -343,7 +329,6 @@ export const KnotsView: React.FC<Props> = ({
         <div
           className="modal-backdrop"
           onClick={() => {
-            setIsPlaying(false);
             setActiveKnot(null);
           }}
         >
@@ -379,7 +364,6 @@ export const KnotsView: React.FC<Props> = ({
                   className="btn"
                   style={{ minHeight: 38, padding: '0 10px' }}
                   onClick={() => {
-                    setIsPlaying(false);
                     setActiveKnot(null);
                   }}
                   aria-label="Fermer"
@@ -389,86 +373,20 @@ export const KnotsView: React.FC<Props> = ({
               </div>
             </div>
 
-            {/* Interactive Step Visualizer */}
+            {/* Offline Interactive MP4 Video Player + Exact Step Sync */}
             <KnotStepDiagram
               knotId={activeKnot.id}
+              steps={activeKnot.steps}
               stepIndex={stepIndex}
-              onSelectStep={(idx) => {
-                setIsPlaying(false);
-                setStepIndex(idx);
-              }}
+              onSelectStep={(idx) => setStepIndex(idx)}
             />
-
-            {/* Step Controls */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 8,
-                marginTop: 12
-              }}
-            >
-              <button
-                className="btn"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setStepIndex((i) => Math.max(0, i - 1));
-                }}
-                disabled={stepIndex === 0}
-                style={{ opacity: stepIndex === 0 ? 0.45 : 1 }}
-              >
-                <ChevronLeft size={18} /> Préc.
-              </button>
-
-              <button
-                className={`btn ${isPlaying ? 'btn-primary' : ''}`}
-                onClick={() => setIsPlaying((p) => !p)}
-              >
-                {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-                {isPlaying ? 'Pause' : 'Animer'}
-              </button>
-
-              <button
-                className="btn btn-primary"
-                onClick={() => {
-                  setIsPlaying(false);
-                  setStepIndex((i) => (i + 1) % activeKnot.steps.length);
-                }}
-              >
-                {stepIndex === activeKnot.steps.length - 1 ? 'Recommencer' : 'Suivant'}
-                <ChevronRight size={18} />
-              </button>
-            </div>
-
-            {/* Step Pills + Current Instruction */}
-            <div style={{ display: 'flex', gap: 6, marginTop: 12 }}>
-              {activeKnot.steps.map((s, idx) => (
-                <button
-                  key={s.title}
-                  onClick={() => {
-                    setIsPlaying(false);
-                    setStepIndex(idx);
-                  }}
-                  style={{
-                    flex: 1,
-                    height: 6,
-                    borderRadius: 99,
-                    border: 'none',
-                    cursor: 'pointer',
-                    background: idx === stepIndex ? 'var(--accent-amber)' : 'var(--bg-elevated)'
-                  }}
-                  aria-label={`Étape ${idx + 1}`}
-                />
-              ))}
-            </div>
 
             <div className="card" style={{ marginTop: 12, background: 'var(--bg-elevated)' }}>
               <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--accent-amber)', textTransform: 'uppercase' }}>
-                Étape {stepIndex + 1} / {activeKnot.steps.length} — {activeKnot.steps[stepIndex].title}
+                Étape {stepIndex + 1} / {activeKnot.steps.length} — {activeKnot.steps[stepIndex]?.title}
               </div>
               <p style={{ margin: '6px 0 0', fontSize: '0.94rem', lineHeight: 1.5 }}>
-                {activeKnot.steps[stepIndex].instruction}
+                {activeKnot.steps[stepIndex]?.instruction}
               </p>
             </div>
 

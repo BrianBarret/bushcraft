@@ -1,324 +1,418 @@
-import React, { useState } from 'react';
-import { Maximize2, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Gauge,
+  Maximize2,
+  Pause,
+  Play,
+  RotateCcw
+} from 'lucide-react';
+import { KnotStep } from '../types';
 
 interface Props {
   knotId: string;
-  stepIndex: number; // 0..3
-  onSelectStep?: (idx: number) => void;
+  steps: KnotStep[];
+  stepIndex: number;
+  onSelectStep: (idx: number) => void;
 }
 
-interface StepMedia {
-  file: string;
-  caption: string;
-  lightBg?: boolean;
+const REAL_VIDEO_IDS = new Set(['siberian-hitch', 'bowline', 'figure-eight-loop']);
+
+function formatSec(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, '0')}`;
 }
 
-/**
- * Photos réelles pas-à-pas issues de Wikimedia Commons & US Coast Guard
- * (licences libres Domaine Public / CC0 / CC BY / CC BY-SA), stockées localement
- * dans public/knots/ et précachées 100 % hors ligne par le Service Worker PWA.
- */
-const KNOT_STEP_PHOTOS: Record<string, StepMedia[]> = {
-  'siberian-hitch': [
-    { file: 'siberian-1.jpg', caption: '1. Contourner l’arbre et former la boucle de départ sur le brin libre' },
-    { file: 'siberian-3.jpg', caption: '2. Croiser la boucle autour du dormant qui descend vers le 2e arbre' },
-    { file: 'siberian-4.jpg', caption: '3. Plier le brin libre en ganse et le glisser dans la boucle' },
-    { file: 'siberian-5.jpg', caption: '4. Serrer contre le tronc (tirer le bout libre à droite = largage 1 sec)' }
-  ],
-  'truckers-hitch': [
-    { file: 'truckers-barb-10.jpg', caption: '1. Créer la boucle-poulie sur le dormant (vue desserrée claire)' },
-    { file: 'truckers-seil.jpg', caption: '2. Contourner le 2e arbre et enfiler le brin dans la boucle-poulie' },
-    { file: 'truckers-pulley.png', caption: '3. Tirer fort : principe du palan (force multipliée jusqu’à 3:1)', lightBg: true },
-    { file: 'truckers-uscg.jpg', caption: '4. Verrouiller la tension avec 2 demi-clés (US Coast Guard)', lightBg: true }
-  ],
-  prusik: [
-    { file: 'prusik-1.jpg', caption: '1. Poser l’anneau de cordelette fermé autour de la ligne de faîte' },
-    { file: 'prusik-2.jpg', caption: '2. Premier tour complet (tête d’alouette) autour de la corde principale' },
-    { file: 'prusik-4.jpg', caption: '3. Ajouter les tours intérieurs suivants (3 tours bien rangés côte à côte)' },
-    { file: 'prusik-6.jpg', caption: '4. Serrer : bloque net en tirant la boucle, coulisse en poussant le corps' }
-  ],
-  'tautline-hitch': [
-    { file: 'tautline-1.jpg', caption: '1. Contourner le piquet et faire 2 tours à l’intérieur (vue desserrée)' },
-    { file: 'tautline-2.jpg', caption: '2. Ajouter la demi-clé à l’extérieur dans le même sens d’enroulement' },
-    { file: 'tautline-howto.jpg', caption: '3. Comparatif avant/après montage autour du piquet' },
-    { file: 'tautline-3.jpg', caption: '4. Serrer les spires et faire coulisser pour tendre le hauban' }
-  ],
-  'midshipman-hitch': [
-    { file: 'tautline-1.jpg', caption: '1. Départ identique au tendeur autour du piquet (1er tour intérieur)' },
-    { file: 'tautline-2.jpg', caption: '2. Faire passer le 2e tour par-dessus le 1er pour le verrouiller' },
-    { file: 'midshipman-final.jpg', caption: '3. Ajouter la demi-clé extérieure : verrou autobloquant Midshipman' },
-    { file: 'tautline-uscg.jpg', caption: '4. Montage final sous tension : ne glisse pas même sur paracorde lisse', lightBg: true }
-  ],
-  bowline: [
-    { file: 'bowline-step-1.jpg', caption: '1. Former la petite boucle (« le puits ») sur le brin vert', lightBg: true },
-    { file: 'bowline-step-2.jpg', caption: '2. Faire monter le brin libre par-dessous à travers le puits', lightBg: true },
-    { file: 'bowline-step-3.jpg', caption: '3. Contourner le dormant vert (« l’arbre ») par derrière', lightBg: true },
-    { file: 'bowline-step-4.jpg', caption: '4. Replonger dans le puits parallèlement à la montée et serrer', lightBg: true }
-  ],
-  'figure-eight-loop': [
-    { file: 'fig8-1.jpg', caption: '1. Faire un nœud en huit simple (ou en double sur ganse)', lightBg: true },
-    { file: 'fig8-2.jpg', caption: '2. Suivre exactement le chemin du 8 en gardant les brins parallèles', lightBg: true },
-    { file: 'fig8-3.jpg', caption: '3. Terminer la sortie parallèle dans l’œil supérieur du 8', lightBg: true },
-    { file: 'fig8-4.jpg', caption: '4. Serrer fermement : les deux brins restent propres et sans croisement', lightBg: true }
-  ],
-  'double-fisherman': [
-    { file: 'fisherman-1.jpg', caption: '1. Chevaucher les 2 cordes (rouge & vert) et nouer le 1er double nœud' },
-    { file: 'fisherman-2.jpg', caption: '2. Enrouler 2 tours avec la 2e corde autour de la 1re en revenant vers le centre' },
-    { file: 'fisherman-3.jpg', caption: '3. Glisser l’extrémité sous les 2 tours pour former le second nœud symétrique' },
-    { file: 'fisherman-4.jpg', caption: '4. Tirer des deux côtés : les 2 nœuds coulissent et se bloquent en butée' }
-  ],
-  'sheet-bend': [
-    { file: 'sheetbend-1.jpg', caption: '1. Former un U avec une corde et entrer par-dessous avec la 2e corde' },
-    { file: 'sheetbend-2.jpg', caption: '2. Faire passer la 2e corde derrière les deux branches du U' },
-    { file: 'sheetbend-3.jpg', caption: '3. Glisser le bout libre sous sa propre entrée (au-dessus du U)' },
-    { file: 'sheetbend-4.jpg', caption: '4. Serrer : les 2 extrémités libres sortent bien du même côté' }
-  ],
-  'clove-hitch': [
-    { file: 'clove-1.jpg', caption: '1. Former une première boucle autour de la perche' },
-    { file: 'clove-2.jpg', caption: '2. Former la seconde boucle croisée en diagonale (en X)' },
-    { file: 'clove-3.jpg', caption: '3. Superposer / glisser le brin sous la diagonale du X' },
-    { file: 'clove-uscg.jpg', caption: '4. Serrer des deux côtés sur la perche en bois (US Coast Guard)', lightBg: true }
-  ],
-  'square-lashing': [
-    { file: 'lashing-1.jpg', caption: '1. Démarrer par un nœud de cabestan sur la perche porteuse sous le croisement' },
-    { file: 'lashing-2.jpg', caption: '2. Enrouler 3 à 4 tours bien serrés devant la barre horizontale et derrière la verticale' },
-    { file: 'lashing-3.jpg', caption: '3. Comprimer l’ensemble avec 2 tours de frappe très serrés ENTRE les deux perches' },
-    { file: 'lashing-4.jpg', caption: '4. Verrouiller par un nœud de cabestan final sur la perche horizontale' }
-  ],
-  'marlinespike-hitch': [
-    { file: 'marlinespike-1.jpg', caption: '1. Former une boucle simple sur la corde tendue' },
-    { file: 'marlinespike-2.jpg', caption: '2. Rabattre la boucle sur le dormant (forme bretzel) pour dégager le brin central' },
-    { file: 'marlinespike-3.jpg', caption: '3. Glisser un bâtonnet solide par-dessous le brin central qui traverse la boucle' },
-    { file: 'marlinespike-4.jpg', caption: '4. Tirer pour bloquer : retire le bâtonnet et le nœud disparaît instantanément' }
-  ]
-};
+export const KnotStepDiagram: React.FC<Props> = ({
+  knotId,
+  steps,
+  stepIndex,
+  onSelectStep
+}) => {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [slowMo, setSlowMo] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
 
-export const KnotStepDiagram: React.FC<Props> = ({ knotId, stepIndex, onSelectStep }) => {
-  const [zoomed, setZoomed] = useState(false);
-
-  const steps = KNOT_STEP_PHOTOS[knotId] ?? KNOT_STEP_PHOTOS['bowline'];
-  const current = steps[Math.min(stepIndex, steps.length - 1)] ?? steps[0];
   const baseUrl = import.meta.env.BASE_URL || '/';
-  const src = `${baseUrl}knots/${current.file}`;
+  const videoPath = `${baseUrl}videos/${knotId}.mp4`;
+  const isFilmed = REAL_VIDEO_IDS.has(knotId);
+
+  // Chargement via fetch() -> Blob URL : garantit la lecture hors ligne sur iOS Safari & Android Chrome
+  // (évite les bugs de requêtes HTTP Range avec les Service Workers).
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+    setBlobUrl(null);
+    setLoadError(false);
+    setCurrentTime(0);
+
+    fetch(videoPath)
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.blob();
+      })
+      .then((blob) => {
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setBlobUrl(objectUrl);
+      })
+      .catch(() => {
+        if (!active) return;
+        // Fallback direct sur l'URL si fetch échoue
+        setBlobUrl(videoPath);
+      });
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [videoPath]);
+
+  // Applique la vitesse de lecture (0.5x ralenti ou 1x normal)
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.playbackRate = slowMo ? 0.5 : 1;
+    }
+  }, [slowMo, blobUrl]);
+
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      v.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
+      v.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const jumpToStep = (idx: number, pauseAfter = true) => {
+    const clamped = Math.max(0, Math.min(steps.length - 1, idx));
+    onSelectStep(clamped);
+    const v = videoRef.current;
+    if (!v) return;
+    const targetSec = steps[clamped]?.timeSec ?? 0;
+    v.currentTime = targetSec;
+    setCurrentTime(targetSec);
+    if (pauseAfter) {
+      v.pause();
+      setIsPlaying(false);
+    }
+  };
+
+  const handleScrub = (val: number) => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = val;
+    setCurrentTime(val);
+    // Met à jour l'étape active correspondant au curseur
+    let matched = 0;
+    for (let i = 0; i < steps.length; i++) {
+      if (val + 0.05 >= steps[i].timeSec) matched = i;
+    }
+    if (matched !== stepIndex) onSelectStep(matched);
+  };
+
+  const handleTimeUpdate = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    const t = v.currentTime;
+    setCurrentTime(t);
+    let matched = 0;
+    for (let i = 0; i < steps.length; i++) {
+      if (t + 0.05 >= steps[i].timeSec) matched = i;
+    }
+    if (matched !== stepIndex) onSelectStep(matched);
+  };
+
+  const handleFullscreen = () => {
+    const v = videoRef.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+    if (!v) return;
+    if (v.requestFullscreen) {
+      v.requestFullscreen().catch(() => {});
+    } else if (v.webkitEnterFullscreen) {
+      v.webkitEnterFullscreen();
+    }
+  };
 
   return (
-    <>
+    <div
+      style={{
+        background: '#0b140e',
+        border: '1px solid var(--border-subtle)',
+        borderRadius: 16,
+        overflow: 'hidden'
+      }}
+    >
+      {/* Video viewport */}
       <div
         style={{
-          background: '#0b140e',
-          border: '1px solid var(--border-subtle)',
-          borderRadius: 16,
+          position: 'relative',
+          background: '#080e0a',
+          height: 268,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           overflow: 'hidden'
         }}
       >
-        {/* Main Step Photo */}
-        <div
-          onClick={() => setZoomed(true)}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => e.key === 'Enter' && setZoomed(true)}
-          title="Cliquer pour agrandir en plein écran"
-          style={{
-            position: 'relative',
-            background: current.lightBg ? '#ffffff' : '#080e0a',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: 270,
-            cursor: 'zoom-in',
-            overflow: 'hidden'
-          }}
-        >
-          <img
-            src={src}
-            alt={current.caption}
+        {blobUrl && !loadError ? (
+          <video
+            ref={videoRef}
+            src={blobUrl}
+            playsInline
+            muted
+            loop
+            autoPlay
+            preload="auto"
+            onClick={togglePlay}
+            onLoadedMetadata={(e) => {
+              const v = e.currentTarget;
+              setDuration(v.duration || 0);
+              v.playbackRate = slowMo ? 0.5 : 1;
+              v.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+            }}
+            onTimeUpdate={handleTimeUpdate}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onError={() => setLoadError(true)}
             className="night-tint"
             style={{
               width: '100%',
               height: '100%',
               objectFit: 'contain',
+              cursor: 'pointer',
               display: 'block'
             }}
           />
+        ) : (
+          <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', padding: 20, textAlign: 'center' }}>
+            {loadError ? 'Vidéo indisponible hors ligne — rafraîchis une fois en ligne.' : 'Chargement de la vidéo…'}
+          </div>
+        )}
 
-          {/* Step badge top-left */}
-          <div
+        {/* Top-left badge: Step + format */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 10,
+            left: 10,
+            display: 'flex',
+            gap: 6,
+            alignItems: 'center',
+            pointerEvents: 'none'
+          }}
+        >
+          <span
             style={{
-              position: 'absolute',
-              top: 10,
-              left: 10,
               padding: '4px 10px',
               borderRadius: 999,
               background: 'rgba(12, 18, 14, 0.86)',
               border: '1px solid var(--accent-amber)',
               color: '#fde68a',
-              fontSize: '0.76rem',
+              fontSize: '0.75rem',
               fontWeight: 800
             }}
           >
             Étape {stepIndex + 1} / {steps.length}
-          </div>
-
-          {/* Fullscreen Zoom button top-right */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setZoomed(true);
-            }}
+          </span>
+          <span
             style={{
-              position: 'absolute',
-              top: 10,
-              right: 10,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 5,
-              padding: '5px 10px',
+              padding: '4px 8px',
               borderRadius: 999,
-              border: '1px solid rgba(255,255,255,0.2)',
-              background: 'rgba(12, 18, 14, 0.84)',
-              color: '#eff5f0',
-              fontSize: '0.73rem',
-              fontWeight: 600,
-              cursor: 'pointer'
+              background: 'rgba(12, 18, 14, 0.78)',
+              border: '1px solid rgba(255,255,255,0.14)',
+              color: '#a7f3d0',
+              fontSize: '0.68rem',
+              fontWeight: 700
             }}
           >
-            <Maximize2 size={13} /> Agrandir
+            {isFilmed ? 'Vidéo réelle' : `Séquence ${steps.length} étapes`}
+          </span>
+        </div>
+
+        {/* Fullscreen button */}
+        <button
+          type="button"
+          onClick={handleFullscreen}
+          aria-label="Plein écran"
+          style={{
+            position: 'absolute',
+            top: 10,
+            right: 10,
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+            padding: '5px 9px',
+            borderRadius: 999,
+            border: '1px solid rgba(255,255,255,0.2)',
+            background: 'rgba(12, 18, 14, 0.82)',
+            color: '#eff5f0',
+            fontSize: '0.72rem',
+            fontWeight: 600,
+            cursor: 'pointer'
+          }}
+        >
+          <Maximize2 size={13} />
+        </button>
+      </div>
+
+      {/* Interactive Timeline Scrubber */}
+      <div
+        style={{
+          padding: '10px 14px 6px',
+          background: 'var(--bg-elevated)',
+          borderTop: '1px solid var(--border-subtle)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10
+        }}
+      >
+        <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', minWidth: 32 }}>
+          {formatSec(currentTime)}
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={duration || 10}
+          step={0.05}
+          value={Math.min(currentTime, duration || 10)}
+          onChange={(e) => handleScrub(parseFloat(e.target.value))}
+          aria-label="Curseur vidéo"
+          style={{
+            flex: 1,
+            accentColor: 'var(--accent-amber)',
+            height: 6,
+            cursor: 'pointer'
+          }}
+        />
+        <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-muted)', minWidth: 32, textAlign: 'right' }}>
+          {formatSec(duration)}
+        </span>
+      </div>
+
+      {/* Glove-friendly Video Controls */}
+      <div
+        style={{
+          padding: '6px 12px 10px',
+          background: 'var(--bg-elevated)',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8
+        }}
+      >
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            type="button"
+            className="btn"
+            style={{ minHeight: 38, padding: '0 10px' }}
+            onClick={() => jumpToStep(stepIndex - 1, true)}
+            disabled={stepIndex === 0}
+          >
+            <ChevronLeft size={16} /> Préc.
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            style={{ minHeight: 38, padding: '0 14px' }}
+            onClick={togglePlay}
+          >
+            {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+            {isPlaying ? 'Pause' : 'Lecture'}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            style={{ minHeight: 38, padding: '0 10px' }}
+            onClick={() => jumpToStep((stepIndex + 1) % steps.length, true)}
+          >
+            Suiv. <ChevronRight size={16} />
           </button>
         </div>
 
-        {/* Caption bar */}
-        <div
-          style={{
-            padding: '9px 14px',
-            background: 'var(--bg-elevated)',
-            borderTop: '1px solid var(--border-subtle)',
-            fontSize: '0.84rem',
-            fontWeight: 600,
-            color: 'var(--text-primary)',
-            lineHeight: 1.4
-          }}
-        >
-          {current.caption}
-        </div>
-
-        {/* All 4 steps clickable thumbnail strip */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: `repeat(${steps.length}, 1fr)`,
-            gap: 6,
-            padding: 8,
-            background: 'rgba(0,0,0,0.38)',
-            borderTop: '1px solid rgba(163,198,171,0.08)'
-          }}
-        >
-          {steps.map((st, idx) => {
-            const active = idx === stepIndex;
-            return (
-              <button
-                key={`${knotId}-${idx}`}
-                type="button"
-                onClick={() => onSelectStep?.(idx)}
-                style={{
-                  position: 'relative',
-                  padding: 0,
-                  height: 54,
-                  borderRadius: 9,
-                  overflow: 'hidden',
-                  border: active ? '2px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
-                  background: st.lightBg ? '#ffffff' : '#0b140e',
-                  cursor: 'pointer',
-                  opacity: active ? 1 : 0.65,
-                  transition: 'opacity 0.15s ease, border-color 0.15s ease'
-                }}
-              >
-                <img
-                  src={`${baseUrl}knots/${st.file}`}
-                  alt={`Étape ${idx + 1}`}
-                  className="night-tint"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
-                <span
-                  style={{
-                    position: 'absolute',
-                    bottom: 3,
-                    right: 4,
-                    width: 18,
-                    height: 18,
-                    borderRadius: '50%',
-                    background: active ? 'var(--accent-amber)' : 'rgba(12,18,14,0.85)',
-                    color: active ? '#0c120e' : '#eff5f0',
-                    fontSize: '0.68rem',
-                    fontWeight: 800,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center'
-                  }}
-                >
-                  {idx + 1}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Tiny license credit */}
-        <div
-          style={{
-            padding: '4px 10px 6px',
-            background: 'rgba(0,0,0,0.45)',
-            fontSize: '0.66rem',
-            color: 'var(--text-muted)',
-            textAlign: 'center'
-          }}
-        >
-          Photos réelles pas-à-pas (Wikimedia Commons / US Coast Guard — CC / Domaine Public) • 100 % hors ligne
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            type="button"
+            className={`btn ${slowMo ? 'btn-primary' : ''}`}
+            style={{ minHeight: 38, padding: '0 10px', fontSize: '0.8rem' }}
+            onClick={() => setSlowMo((s) => !s)}
+            title="Activer le ralenti 0,5×"
+          >
+            <Gauge size={15} /> {slowMo ? '0,5×' : '1×'}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            style={{ minHeight: 38, padding: '0 10px' }}
+            onClick={() => {
+              jumpToStep(0, false);
+              videoRef.current?.play().catch(() => {});
+              setIsPlaying(true);
+            }}
+            aria-label="Recommencer"
+            title="Recommencer du début"
+          >
+            <RotateCcw size={15} />
+          </button>
         </div>
       </div>
 
-      {/* Fullscreen Lightbox Zoom */}
-      {zoomed && (
-        <div
-          onClick={() => setZoomed(false)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 120,
-            background: 'rgba(0, 0, 0, 0.92)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 16,
-            gap: 12
-          }}
-        >
-          <button
-            type="button"
-            onClick={() => setZoomed(false)}
-            className="btn"
-            style={{ position: 'absolute', top: 16, right: 16, minHeight: 40 }}
-          >
-            <X size={18} /> Fermer
-          </button>
-          <img
-            src={src}
-            alt={current.caption}
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              maxWidth: '96vw',
-              maxHeight: '78vh',
-              objectFit: 'contain',
-              borderRadius: 12,
-              background: current.lightBg ? '#ffffff' : '#080e0a'
-            }}
-          />
-          <div style={{ color: '#eff5f0', fontSize: '0.92rem', fontWeight: 600, textAlign: 'center', maxWidth: 600 }}>
-            {current.caption}
-          </div>
-        </div>
-      )}
-    </>
+      {/* Clickable Step Jump Pills (exact variable step count: 4, 5, or 6) */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${steps.length}, 1fr)`,
+          gap: 5,
+          padding: '8px 12px',
+          background: 'rgba(0,0,0,0.34)',
+          borderTop: '1px solid rgba(163,198,171,0.08)'
+        }}
+      >
+        {steps.map((st, idx) => {
+          const active = idx === stepIndex;
+          return (
+            <button
+              key={st.title}
+              type="button"
+              onClick={() => jumpToStep(idx, true)}
+              style={{
+                height: 32,
+                borderRadius: 8,
+                border: active ? '1.5px solid var(--accent-amber)' : '1px solid var(--border-subtle)',
+                background: active ? 'var(--accent-amber-soft)' : 'var(--bg-surface)',
+                color: active ? 'var(--accent-amber)' : 'var(--text-secondary)',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                cursor: 'pointer'
+              }}
+            >
+              {idx + 1}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        style={{
+          padding: '4px 10px 6px',
+          background: 'rgba(0,0,0,0.45)',
+          fontSize: '0.66rem',
+          color: 'var(--text-muted)',
+          textAlign: 'center'
+        }}
+      >
+        Vidéo hors ligne MP4 (Wikimedia Commons CC / Domaine Public) • Clique un numéro pour figer l’étape
+      </div>
+    </div>
   );
 };
