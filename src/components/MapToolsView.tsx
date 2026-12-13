@@ -7,6 +7,7 @@ import { PMTiles, Protocol, Source } from 'pmtiles';
 import {
   Compass,
   Crosshair,
+  Download,
   FolderOpen,
   Layers,
   MapPin,
@@ -19,12 +20,9 @@ import {
   Trash2,
   Copy,
   Check,
-  WifiOff
+  HardDrive,
+  ChevronDown
 } from 'lucide-react';
-
-// MapLibre GL JS v6 charge son worker en externe : on fournit explicitement l'URL bundlée par Vite
-// pour éviter une erreur 404 en production (GitHub Pages / PWA hors ligne).
-maplibregl.setWorkerUrl(maplibreWorkerUrl);
 import { Waypoint } from '../types';
 import {
   bearingDegrees,
@@ -34,7 +32,64 @@ import {
   haversineDistanceMeters
 } from '../utils/solar';
 
-// Source locale navigateur pour charger un fichier .pmtiles directement depuis l'appareil (100 % hors ligne)
+// MapLibre GL JS v6 charge son worker en externe : on fournit l'URL bundlée par Vite
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
+
+const TOPO_TILE_TEMPLATE = 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png';
+const TOPO_CACHE_NAME = 'topo-map-tiles';
+const OFFLINE_ZONES_STORAGE_KEY = 'sylva_offline_zones_v1';
+
+interface OfflineZone {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  zoom: number;
+  tilesCount: number;
+  sizeMB: number;
+  savedAt: string;
+}
+
+// Conversion coordonnées GPS → indices de tuiles Web Mercator (XYZ)
+function lng2tile(lng: number, zoom: number): number {
+  return Math.floor(((lng + 180) / 360) * Math.pow(2, zoom));
+}
+
+function lat2tile(lat: number, zoom: number): number {
+  const rad = (lat * Math.PI) / 180;
+  return Math.floor(
+    ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * Math.pow(2, zoom)
+  );
+}
+
+function getTileUrlsForBounds(
+  west: number,
+  south: number,
+  east: number,
+  north: number,
+  minZoom: number,
+  maxZoom: number
+): string[] {
+  const urls: string[] = [];
+  for (let z = minZoom; z <= maxZoom; z++) {
+    const xMin = Math.max(0, lng2tile(west, z));
+    const xMax = Math.min(Math.pow(2, z) - 1, lng2tile(east, z));
+    const yMin = Math.max(0, lat2tile(north, z));
+    const yMax = Math.min(Math.pow(2, z) - 1, lat2tile(south, z));
+    for (let x = xMin; x <= xMax; x++) {
+      for (let y = yMin; y <= yMax; y++) {
+        urls.push(
+          TOPO_TILE_TEMPLATE.replace('{z}', String(z))
+            .replace('{x}', String(x))
+            .replace('{y}', String(y))
+        );
+      }
+    }
+  }
+  return urls;
+}
+
+// Source locale navigateur pour charger un fichier .pmtiles (option avancée)
 class BrowserFileSource implements Source {
   private file: File;
   constructor(file: File) {
@@ -50,72 +105,6 @@ class BrowserFileSource implements Source {
   }
 }
 
-function buildCircleCoords(centerLng: number, centerLat: number, radiusMeters: number, steps = 64): [number, number][] {
-  const coords: [number, number][] = [];
-  const latDegPerM = 1 / 111320;
-  const lngDegPerM = 1 / (111320 * Math.cos((centerLat * Math.PI) / 180));
-  for (let i = 0; i <= steps; i++) {
-    const a = (i / steps) * Math.PI * 2;
-    coords.push([
-      centerLng + Math.cos(a) * radiusMeters * lngDegPerM,
-      centerLat + Math.sin(a) * radiusMeters * latDegPerM
-    ]);
-  }
-  return coords;
-}
-
-function buildOfflineGridGeoJSON(centerLng: number, centerLat: number) {
-  const features: Array<{
-    type: 'Feature';
-    properties: { kind: string };
-    geometry: { type: 'LineString'; coordinates: [number, number][] };
-  }> = [];
-  const baseLat = Math.floor(centerLat * 20) / 20;
-  const baseLng = Math.floor(centerLng * 20) / 20;
-
-  // Grille vectorielle locale (tous les ~0.01° ≈ 1 km)
-  for (let i = -25; i <= 25; i++) {
-    const lat = baseLat + i * 0.01;
-    features.push({
-      type: 'Feature',
-      properties: { kind: i % 5 === 0 ? 'major' : 'minor' },
-      geometry: {
-        type: 'LineString',
-        coordinates: [
-          [baseLng - 0.35, lat],
-          [baseLng + 0.35, lat]
-        ]
-      }
-    });
-    const lng = baseLng + i * 0.01;
-    features.push({
-      type: 'Feature',
-      properties: { kind: i % 5 === 0 ? 'major' : 'minor' },
-      geometry: {
-        type: 'LineString',
-        coordinates: [
-          [lng, baseLat - 0.35],
-          [lng, baseLat + 0.35]
-        ]
-      }
-    });
-  }
-
-  // Cercles de distance 250 m, 500 m, 1 km et 2 km autour de la position
-  for (const r of [250, 500, 1000, 2000]) {
-    features.push({
-      type: 'Feature',
-      properties: { kind: 'ring' },
-      geometry: {
-        type: 'LineString',
-        coordinates: buildCircleCoords(centerLng, centerLat, r)
-      }
-    });
-  }
-
-  return { type: 'FeatureCollection' as const, features };
-}
-
 function createTopoRasterStyle(): StyleSpecification {
   return {
     version: 8,
@@ -123,11 +112,7 @@ function createTopoRasterStyle(): StyleSpecification {
     sources: {
       opentopo: {
         type: 'raster',
-        tiles: [
-          'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
-          'https://b.tile.opentopomap.org/{z}/{x}/{y}.png',
-          'https://c.tile.opentopomap.org/{z}/{x}/{y}.png'
-        ],
+        tiles: [TOPO_TILE_TEMPLATE],
         tileSize: 256,
         maxzoom: 17,
         attribution: '© OpenStreetMap, SRTM | © OpenTopoMap'
@@ -145,52 +130,6 @@ function createTopoRasterStyle(): StyleSpecification {
         source: 'opentopo',
         minzoom: 0,
         maxzoom: 19
-      }
-    ]
-  };
-}
-
-function createOfflineVectorStyle(centerLng: number, centerLat: number): StyleSpecification {
-  return {
-    version: 8,
-    name: 'Sylva Grille Offline',
-    sources: {
-      'offline-grid': {
-        type: 'geojson',
-        data: buildOfflineGridGeoJSON(centerLng, centerLat)
-      }
-    },
-    layers: [
-      {
-        id: 'bg',
-        type: 'background',
-        paint: { 'background-color': '#0b160f' }
-      },
-      {
-        id: 'grid-minor',
-        type: 'line',
-        source: 'offline-grid',
-        filter: ['==', ['get', 'kind'], 'minor'],
-        paint: { 'line-color': '#183020', 'line-width': 1 }
-      },
-      {
-        id: 'grid-major',
-        type: 'line',
-        source: 'offline-grid',
-        filter: ['==', ['get', 'kind'], 'major'],
-        paint: { 'line-color': '#2b5539', 'line-width': 1.8 }
-      },
-      {
-        id: 'distance-rings',
-        type: 'line',
-        source: 'offline-grid',
-        filter: ['==', ['get', 'kind'], 'ring'],
-        paint: {
-          'line-color': '#f59e0b',
-          'line-width': 1.5,
-          'line-opacity': 0.55,
-          'line-dasharray': [4, 3]
-        }
       }
     ]
   };
@@ -214,6 +153,15 @@ function formatDistance(meters: number): string {
   return `${(meters / 1000).toFixed(2)} km`;
 }
 
+function loadOfflineZones(): OfflineZone[] {
+  try {
+    const raw = localStorage.getItem(OFFLINE_ZONES_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as OfflineZone[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 interface Props {
   position: { lat: number; lng: number; accuracy?: number };
   onUpdatePosition: (pos: { lat: number; lng: number; accuracy?: number }) => void;
@@ -234,12 +182,22 @@ export const MapToolsView: React.FC<Props> = ({
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const protocolRef = useRef<Protocol | null>(null);
 
-  const [mapMode, setMapMode] = useState<'vector' | 'topo' | 'offline-grid' | 'pmtiles'>(
-    navigator.onLine ? 'vector' : 'offline-grid'
-  );
+  // En mode hors ligne, on ouvre directement Topo (qui lit les tuiles téléchargées en cache !)
+  const [mapMode, setMapMode] = useState<'topo' | 'vector' | 'pmtiles'>('topo');
   const [mapStatus, setMapStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [pmtilesName, setPmtilesName] = useState<string | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string>('Position par défaut (Forêt de Fontainebleau) — clique sur GPS');
+
+  // Offline map downloader state
+  const [offlineZones, setOfflineZones] = useState<OfflineZone[]>(() => loadOfflineZones());
+  const [zoneNameInput, setZoneNameInput] = useState('');
+  const [downloadProgress, setDownloadProgress] = useState<{
+    done: number;
+    total: number;
+    bytes: number;
+  } | null>(null);
+  const [downloadMessage, setDownloadMessage] = useState<string | null>(null);
+
   const [newWpName, setNewWpName] = useState('');
   const [newWpType, setNewWpType] = useState<Waypoint['type']>('camp');
   const [pendingClickCoords, setPendingClickCoords] = useState<{ lat: number; lng: number } | null>(null);
@@ -247,6 +205,14 @@ export const MapToolsView: React.FC<Props> = ({
   const [sosActive, setSosActive] = useState(false);
   const [sosFlashOn, setSosFlashOn] = useState(false);
   const [heading, setHeading] = useState<number | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(OFFLINE_ZONES_STORAGE_KEY, JSON.stringify(offlineZones));
+    } catch {
+      // ignore quota errors
+    }
+  }, [offlineZones]);
 
   const solar = useMemo(
     () => calculateSolarInfo(position.lat, position.lng, new Date()),
@@ -283,11 +249,10 @@ export const MapToolsView: React.FC<Props> = ({
       setSosFlashOn(false);
       return;
     }
-    // Séquence Morse SOS : [on/off, durée ms]
     const pattern: [boolean, number][] = [
-      [true, 180], [false, 180], [true, 180], [false, 180], [true, 180], [false, 420], // S (...)
-      [true, 520], [false, 180], [true, 520], [false, 180], [true, 520], [false, 420], // O (---)
-      [true, 180], [false, 180], [true, 180], [false, 180], [true, 180], [false, 1200] // S (...)
+      [true, 180], [false, 180], [true, 180], [false, 180], [true, 180], [false, 420],
+      [true, 520], [false, 180], [true, 520], [false, 180], [true, 520], [false, 420],
+      [true, 180], [false, 180], [true, 180], [false, 180], [true, 180], [false, 1200]
     ];
     let idx = 0;
     let timer = 0;
@@ -309,9 +274,7 @@ export const MapToolsView: React.FC<Props> = ({
     const initialStyle: string | StyleSpecification =
       mapMode === 'vector'
         ? 'https://tiles.openfreemap.org/styles/liberty'
-        : mapMode === 'topo'
-          ? createTopoRasterStyle()
-          : createOfflineVectorStyle(position.lng, position.lat);
+        : createTopoRasterStyle();
 
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
@@ -330,8 +293,8 @@ export const MapToolsView: React.FC<Props> = ({
     });
 
     map.on('error', () => {
-      if (!navigator.onLine && (mapMode === 'vector' || mapMode === 'topo')) {
-        setMapMode('offline-grid');
+      if (mapMode === 'vector' && !navigator.onLine) {
+        setMapMode('topo');
       } else if (mapMode === 'vector') {
         setMapStatus('error');
       }
@@ -359,7 +322,6 @@ export const MapToolsView: React.FC<Props> = ({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
-    // Marqueur position utilisateur
     const userEl = document.createElement('div');
     userEl.style.width = '18px';
     userEl.style.height = '18px';
@@ -372,7 +334,6 @@ export const MapToolsView: React.FC<Props> = ({
       .addTo(map);
     markersRef.current.push(userMarker);
 
-    // Marqueurs waypoints
     waypoints.forEach((wp) => {
       const meta = WAYPOINT_META[wp.type];
       const el = document.createElement('div');
@@ -421,6 +382,126 @@ export const MapToolsView: React.FC<Props> = ({
     );
   };
 
+  // Téléchargement en 1 clic de la zone Topo visible dans le cache hors ligne du téléphone
+  const handleDownloadCurrentArea = async () => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (!('caches' in window)) {
+      setDownloadMessage('Ton navigateur ne supporte pas le stockage hors ligne (Cache API).');
+      return;
+    }
+
+    if (!navigator.onLine) {
+      setDownloadMessage('Connecte-toi en Wi-Fi / 4G avant de partir pour télécharger cette zone.');
+      return;
+    }
+
+    // Bascule sur Topo pour que les tuiles affichées correspondent exactement au cache
+    if (mapMode !== 'topo') {
+      setMapMode('topo');
+    }
+
+    const bounds = map.getBounds();
+    const center = map.getCenter();
+    const currentZoom = Math.round(map.getZoom());
+
+    if (currentZoom < 10) {
+      setDownloadMessage('La zone affichée est trop grande : zoome un peu sur ta forêt (zoom ≥ 10) avant de télécharger.');
+      return;
+    }
+
+    const minZ = Math.max(10, currentZoom - 2);
+    const maxZ = Math.min(15, Math.max(14, currentZoom + 1));
+
+    const urls = getTileUrlsForBounds(
+      bounds.getWest(),
+      bounds.getSouth(),
+      bounds.getEast(),
+      bounds.getNorth(),
+      minZ,
+      maxZ
+    );
+
+    if (urls.length > 260) {
+      setDownloadMessage(
+        `Zone encore un peu large (${urls.length} tuiles). Zoome d'un cran sur ton secteur de sortie pour garder un téléchargement rapide (< 250 tuiles).`
+      );
+      return;
+    }
+
+    setDownloadMessage(null);
+    setDownloadProgress({ done: 0, total: urls.length, bytes: 0 });
+
+    try {
+      const cache = await caches.open(TOPO_CACHE_NAME);
+      let done = 0;
+      let totalBytes = 0;
+      const batchSize = 4;
+
+      for (let i = 0; i < urls.length; i += batchSize) {
+        const batch = urls.slice(i, i + batchSize);
+        await Promise.all(
+          batch.map(async (url) => {
+            try {
+              const existing = await cache.match(url);
+              if (existing) {
+                const blob = await existing.clone().blob();
+                totalBytes += blob.size;
+              } else {
+                const res = await fetch(url, { mode: 'cors' });
+                if (res.ok) {
+                  const blob = await res.clone().blob();
+                  totalBytes += blob.size;
+                  await cache.put(url, res);
+                }
+              }
+            } catch {
+              // ignore individual failed tile
+            } finally {
+              done += 1;
+              setDownloadProgress({ done, total: urls.length, bytes: totalBytes });
+            }
+          })
+        );
+      }
+
+      const sizeMB = Number((totalBytes / (1024 * 1024)).toFixed(1));
+      const zoneLabel =
+        zoneNameInput.trim() ||
+        `Secteur ${center.lat.toFixed(3)}, ${center.lng.toFixed(3)}`;
+
+      const newZone: OfflineZone = {
+        id: `zone-${Date.now()}`,
+        name: zoneLabel,
+        lat: center.lat,
+        lng: center.lng,
+        zoom: currentZoom,
+        tilesCount: urls.length,
+        sizeMB: Math.max(0.1, sizeMB),
+        savedAt: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' })
+      };
+
+      setOfflineZones((prev) => [newZone, ...prev]);
+      setZoneNameInput('');
+      setDownloadProgress(null);
+      setDownloadMessage(
+        `Zone « ${zoneLabel} » enregistrée hors ligne (${urls.length} tuiles • ${newZone.sizeMB} Mo). Tu peux maintenant passer en mode avion sur la carte Topo !`
+      );
+    } catch {
+      setDownloadProgress(null);
+      setDownloadMessage('Erreur pendant le téléchargement hors ligne.');
+    }
+  };
+
+  const handleClearOfflineCache = async () => {
+    if ('caches' in window) {
+      await caches.delete(TOPO_CACHE_NAME);
+    }
+    setOfflineZones([]);
+    setDownloadMessage('Cache carte hors ligne vidé.');
+  };
+
   const handleLoadPMTiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !protocolRef.current) return;
@@ -434,7 +515,6 @@ export const MapToolsView: React.FC<Props> = ({
       setPmtilesName(file.name);
       setMapMode('pmtiles');
 
-      // Attendre le montage de la carte puis appliquer la source PMTiles locale
       window.setTimeout(() => {
         const map = mapRef.current;
         if (!map) return;
@@ -506,9 +586,9 @@ export const MapToolsView: React.FC<Props> = ({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="page-header" style={{ marginBottom: 0 }}>
-        <h1 className="page-title">Carte Vectorielle &amp; Outils Terrain</h1>
+        <h1 className="page-title">Carte Topo &amp; Outils GPS</h1>
         <p className="page-desc">
-          Carte vectorielle MapLibre (cache auto PWA + import <code className="mono">.pmtiles</code> hors ligne), waypoints retour au camp et éphéméride solaire.
+          Zoome sur ta forêt puis clique sur <strong>Télécharger cette zone</strong> avant de partir pour garder la vraie carte Topo en mode avion.
         </p>
       </div>
 
@@ -518,28 +598,17 @@ export const MapToolsView: React.FC<Props> = ({
           <Crosshair size={16} /> Localiser GPS
         </button>
         <button
-          className={`btn ${mapMode === 'vector' ? 'btn-primary' : ''}`}
-          onClick={() => setMapMode('vector')}
-        >
-          <Layers size={15} /> Vectoriel OSM
-        </button>
-        <button
           className={`btn ${mapMode === 'topo' ? 'btn-primary' : ''}`}
           onClick={() => setMapMode('topo')}
         >
           <Mountain size={15} /> Topo / Rando
         </button>
         <button
-          className={`btn ${mapMode === 'offline-grid' ? 'btn-primary' : ''}`}
-          onClick={() => setMapMode('offline-grid')}
+          className={`btn ${mapMode === 'vector' ? 'btn-primary' : ''}`}
+          onClick={() => setMapMode('vector')}
         >
-          <WifiOff size={15} /> Grille Offline
+          <Layers size={15} /> Vectoriel OSM
         </button>
-        <label className="btn" style={{ cursor: 'pointer' }}>
-          <FolderOpen size={15} />
-          {pmtilesName ? `PMTiles : ${pmtilesName}` : 'Ouvrir .pmtiles'}
-          <input type="file" accept=".pmtiles" onChange={handleLoadPMTiles} style={{ display: 'none' }} />
-        </label>
         <button className="btn btn-danger" style={{ marginLeft: 'auto' }} onClick={() => setSosActive(true)}>
           <Radio size={16} /> Balise SOS
         </button>
@@ -550,7 +619,7 @@ export const MapToolsView: React.FC<Props> = ({
         <span>Astuce : clique sur la carte pour placer un repère (camp, voiture, eau).</span>
       </div>
 
-      {/* MapLibre Vector Map */}
+      {/* MapLibre Map */}
       <div className="map-wrapper">
         <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
         {mapStatus === 'loading' && (
@@ -600,6 +669,150 @@ export const MapToolsView: React.FC<Props> = ({
             </button>
           </div>
         )}
+      </div>
+
+      {/* 1-Click Offline Map Zone Downloader */}
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <strong style={{ fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <HardDrive size={16} color="var(--accent-emerald)" />
+            Télécharger cette zone pour le hors-ligne
+          </strong>
+          {offlineZones.length > 0 && (
+            <button
+              className="btn"
+              style={{ minHeight: 30, padding: '0 10px', fontSize: '0.75rem', color: 'var(--accent-rose)' }}
+              onClick={handleClearOfflineCache}
+            >
+              <Trash2 size={13} /> Vider le cache
+            </button>
+          )}
+        </div>
+        <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+          Cadre ta forêt sur la carte ci-dessus (en Wi-Fi / 4G), donne-lui un nom et télécharge les tuiles <strong>Topo / Rando</strong> directement dans la mémoire du téléphone. En mode avion, la carte s’affichera normalement !
+        </p>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <input
+            type="text"
+            placeholder="Nom de la zone (ex: Forêt de Fontainebleau, Bois du Nord…)"
+            value={zoneNameInput}
+            onChange={(e) => setZoneNameInput(e.target.value)}
+            style={{
+              flex: 1,
+              minWidth: 190,
+              height: 42,
+              borderRadius: 10,
+              border: '1px solid var(--border-subtle)',
+              background: 'var(--bg-base)',
+              padding: '0 12px',
+              fontSize: '0.86rem'
+            }}
+          />
+          <button
+            className="btn btn-primary"
+            disabled={downloadProgress !== null}
+            onClick={handleDownloadCurrentArea}
+          >
+            <Download size={16} />
+            {downloadProgress ? 'Téléchargement…' : 'Télécharger cette zone'}
+          </button>
+        </div>
+
+        {downloadProgress && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+              <span>
+                Tuiles téléchargées : {downloadProgress.done} / {downloadProgress.total}
+              </span>
+              <span className="mono">{(downloadProgress.bytes / (1024 * 1024)).toFixed(1)} Mo</span>
+            </div>
+            <div style={{ height: 8, borderRadius: 99, background: 'var(--bg-elevated)', overflow: 'hidden' }}>
+              <div
+                style={{
+                  height: '100%',
+                  width: `${Math.round((downloadProgress.done / Math.max(1, downloadProgress.total)) * 100)}%`,
+                  background: 'var(--accent-emerald)',
+                  transition: 'width 0.15s ease'
+                }}
+              />
+            </div>
+          </div>
+        )}
+
+        {downloadMessage && (
+          <div className="tip-box" style={{ fontSize: '0.82rem' }}>
+            {downloadMessage}
+          </div>
+        )}
+
+        {offlineZones.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+              Zones enregistrées sur cet appareil :
+            </div>
+            {offlineZones.map((z) => (
+              <div
+                key={z.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  padding: '8px 12px',
+                  borderRadius: 10,
+                  background: 'var(--bg-elevated)'
+                }}
+              >
+                <div
+                  style={{ cursor: 'pointer', flex: 1 }}
+                  onClick={() => {
+                    setMapMode('topo');
+                    window.setTimeout(() => {
+                      mapRef.current?.flyTo({ center: [z.lng, z.lat], zoom: z.zoom });
+                    }, 120);
+                  }}
+                >
+                  <div style={{ fontWeight: 700, fontSize: '0.86rem' }}>{z.name}</div>
+                  <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--accent-emerald)' }}>
+                    Prêt hors ligne • {z.tilesCount} tuiles ({z.sizeMB} Mo) • le {z.savedAt}
+                  </div>
+                </div>
+                <button
+                  className="btn"
+                  style={{ minHeight: 32, padding: '0 10px', fontSize: '0.76rem' }}
+                  onClick={() => {
+                    setMapMode('topo');
+                    window.setTimeout(() => {
+                      mapRef.current?.flyTo({ center: [z.lng, z.lat], zoom: z.zoom });
+                    }, 120);
+                  }}
+                >
+                  Afficher
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Option avancée repliée pour ne pas encombrer l'interface novice */}
+        <details style={{ marginTop: 4, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+          <summary style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <ChevronDown size={14} /> Option avancée : importer une grande carte régionale (.pmtiles)
+          </summary>
+          <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <p style={{ margin: 0, lineHeight: 1.45 }}>
+              Pour couvrir un département ou un pays entier 100 % hors ligne, tu peux charger un fichier carte vectorielle <code className="mono">.pmtiles</code> (issu de Protomaps) stocké dans ton téléphone :
+            </p>
+            <div>
+              <label className="btn" style={{ cursor: 'pointer', minHeight: 36, fontSize: '0.8rem' }}>
+                <FolderOpen size={14} />
+                {pmtilesName ? `Fichier chargé : ${pmtilesName}` : 'Choisir un fichier .pmtiles'}
+                <input type="file" accept=".pmtiles" onChange={handleLoadPMTiles} style={{ display: 'none' }} />
+              </label>
+            </div>
+          </div>
+        </details>
       </div>
 
       {/* Quick Waypoint Creator */}

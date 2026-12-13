@@ -390,7 +390,14 @@ export const KnotsView: React.FC<Props> = ({
             </div>
 
             {/* Interactive Step Visualizer */}
-            <KnotStepDiagram knotId={activeKnot.id} stepIndex={stepIndex} />
+            <KnotStepDiagram
+              knotId={activeKnot.id}
+              stepIndex={stepIndex}
+              onSelectStep={(idx) => {
+                setIsPlaying(false);
+                setStepIndex(idx);
+              }}
+            />
 
             {/* Step Controls */}
             <div
