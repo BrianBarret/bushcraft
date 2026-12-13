@@ -111,98 +111,139 @@ const CAMP_CHECKLIST = [
 
 const TarpDiagram: React.FC<{ id: TarpConfig['id'] }> = ({ id }) => {
   return (
-    <svg viewBox="0 0 360 190" className="night-tint" style={{ width: '100%', height: 'auto', display: 'block', background: '#0c1610', borderRadius: 12 }}>
+    <svg viewBox="0 0 380 205" className="night-tint" style={{ width: '100%', height: 'auto', display: 'block', background: '#0a140e', borderRadius: 14, border: '1px solid rgba(163,198,171,0.12)' }}>
+      <defs>
+        <linearGradient id="tarp-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#12241a" />
+          <stop offset="100%" stopColor="#09120c" />
+        </linearGradient>
+        <linearGradient id="tarp-bark" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#7a5134" />
+          <stop offset="55%" stopColor="#583722" />
+          <stop offset="100%" stopColor="#3b2314" />
+        </linearGradient>
+        <linearGradient id="tarp-cloth-front" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#397a56" />
+          <stop offset="100%" stopColor="#214c35" />
+        </linearGradient>
+        <linearGradient id="tarp-cloth-back" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1f4631" />
+          <stop offset="100%" stopColor="#122b1e" />
+        </linearGradient>
+        <radialGradient id="fire-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      <rect width="380" height="205" fill="url(#tarp-sky)" />
+      {/* Background forest */}
+      <path d="M115 162 L134 102 L153 162 Z M225 162 L248 96 L271 162 Z" fill="#122419" />
       {/* Ground */}
-      <path d="M0 154 Q180 146 360 154 L360 190 L0 190 Z" fill="#16271b" />
-      <path d="M0 154 Q180 146 360 154" fill="none" stroke="#2f523a" strokeWidth="2" />
+      <path d="M0 162 Q190 152 380 162 L380 205 L0 205 Z" fill="#15271b" />
+      <path d="M0 162 Q190 152 380 162" fill="none" stroke="#2f563c" strokeWidth="2" />
 
       {id === 'a-frame' && (
         <>
-          {/* Two trees */}
-          <rect x="34" y="20" width="20" height="140" rx="4" fill="#5c3d28" />
-          <rect x="306" y="20" width="20" height="140" rx="4" fill="#5c3d28" />
+          {/* Two textured trees */}
+          <rect x="34" y="18" width="22" height="150" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
+          <rect x="324" y="18" width="22" height="150" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
           {/* Ridgeline */}
-          <line x1="44" y1="68" x2="316" y2="68" stroke="#f59e0b" strokeWidth="4" />
-          {/* Tarp Back & Front slopes */}
-          <polygon points="88,68 272,68 296,136 64,136" fill="#1e4430" stroke="#34d399" strokeWidth="1.5" opacity="0.7" />
-          <polygon points="88,68 272,68 256,144 104,144" fill="#2d6447" stroke="#6ee7b7" strokeWidth="2" />
+          <line x1="45" y1="68" x2="335" y2="68" stroke="#9a3412" strokeWidth="6.5" strokeLinecap="round" />
+          <line x1="45" y1="68" x2="335" y2="68" stroke="#fbbf24" strokeWidth="3.8" strokeLinecap="round" />
+          {/* Shelter interior shadow */}
+          <polygon points="94,148 286,148 268,162 112,162" fill="#08100a" opacity="0.65" />
+          {/* Back & Front slopes */}
+          <polygon points="92,68 288,68 312,142 68,142" fill="url(#tarp-cloth-back)" stroke="#34d399" strokeOpacity="0.45" strokeWidth="1.5" />
+          <polygon points="92,68 288,68 268,150 112,150" fill="url(#tarp-cloth-front)" stroke="#6ee7b7" strokeWidth="2" />
+          {/* Center seam */}
+          <line x1="190" y1="68" x2="190" y2="150" stroke="#6ee7b7" strokeOpacity="0.28" strokeWidth="1.4" strokeDasharray="4 3" />
           {/* Guylines to stakes */}
-          <line x1="104" y1="144" x2="72" y2="162" stroke="#38bdf8" strokeWidth="2.4" strokeDasharray="4 2" />
-          <line x1="256" y1="144" x2="288" y2="162" stroke="#38bdf8" strokeWidth="2.4" strokeDasharray="4 2" />
+          <line x1="112" y1="150" x2="74" y2="170" stroke="#38bdf8" strokeWidth="2.6" strokeDasharray="4 2" />
+          <line x1="268" y1="150" x2="306" y2="170" stroke="#38bdf8" strokeWidth="2.6" strokeDasharray="4 2" />
           {/* Stakes */}
-          <line x1="70" y1="156" x2="76" y2="170" stroke="#eab308" strokeWidth="4" strokeLinecap="round" />
-          <line x1="290" y1="156" x2="284" y2="170" stroke="#eab308" strokeWidth="4" strokeLinecap="round" />
-          {/* Rain drops */}
+          <line x1="72" y1="162" x2="78" y2="178" stroke="#eab308" strokeWidth="4.2" strokeLinecap="round" />
+          <line x1="308" y1="162" x2="302" y2="178" stroke="#eab308" strokeWidth="4.2" strokeLinecap="round" />
+          {/* Rain */}
           <g stroke="#7dd3fc" strokeWidth="1.8" strokeLinecap="round" opacity="0.65">
-            <line x1="130" y1="24" x2="124" y2="38" />
-            <line x1="180" y1="18" x2="174" y2="32" />
-            <line x1="230" y1="24" x2="224" y2="38" />
+            <line x1="132" y1="22" x2="124" y2="38" />
+            <line x1="190" y1="16" x2="182" y2="32" />
+            <line x1="248" y1="22" x2="240" y2="38" />
           </g>
-          <text x="180" y="176" textAnchor="middle" fill="#a7f3d0" fontSize="10" fontWeight="700">Espace abrité centré sous la ligne de faîte</text>
+          <rect x="64" y="180" width="252" height="19" rx="9.5" fill="#0b150f" stroke="#34d399" strokeOpacity="0.5" strokeWidth="1" />
+          <text x="190" y="193" textAnchor="middle" fill="#a7f3d0" fontSize="9.8" fontWeight="700">Toit symétrique protégé sous la ligne de faîte</text>
         </>
       )}
 
       {id === 'lean-to' && (
         <>
-          <rect x="44" y="20" width="20" height="140" rx="4" fill="#5c3d28" />
-          <rect x="242" y="20" width="20" height="140" rx="4" fill="#5c3d28" />
+          <rect x="48" y="18" width="22" height="150" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
+          <rect x="244" y="18" width="22" height="150" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
           {/* Ridgeline */}
-          <line x1="54" y1="54" x2="252" y2="54" stroke="#f59e0b" strokeWidth="4" />
+          <line x1="58" y1="54" x2="255" y2="54" stroke="#9a3412" strokeWidth="6.5" strokeLinecap="round" />
+          <line x1="58" y1="54" x2="255" y2="54" stroke="#fbbf24" strokeWidth="3.8" strokeLinecap="round" />
           {/* Sloped roof back */}
-          <polygon points="68,54 238,54 198,154 28,154" fill="#2d6447" stroke="#6ee7b7" strokeWidth="2" />
+          <polygon points="72,54 242,54 202,162 32,162" fill="url(#tarp-cloth-front)" stroke="#6ee7b7" strokeWidth="2" />
           {/* Wind arrows on back */}
-          <g stroke="#38bdf8" strokeWidth="2.2" fill="none" strokeLinecap="round">
-            <path d="M12 96 L46 96 M40 91 L46 96 L40 101" />
-            <path d="M10 116 L40 116 M34 111 L40 116 L34 121" />
+          <g stroke="#38bdf8" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10 98 L46 98 M40 93 L46 98 L40 103" />
+            <path d="M8 118 L40 118 M34 113 L40 118 L34 123" />
           </g>
-          <text x="26" y="84" fill="#7dd3fc" fontSize="9.5" fontWeight="700">VENT</text>
-          {/* Campfire in front */}
-          <path d="M312 126 C322 138 326 148 320 156 C315 162 304 162 300 156 C294 148 302 138 312 126 Z" fill="#f59e0b" />
-          <path d="M312 138 C317 146 318 152 315 156 C312 158 308 158 306 156 C303 152 307 146 312 138 Z" fill="#fef08a" />
+          <text x="26" y="86" fill="#7dd3fc" fontSize="9.2" fontWeight="800">VENT</text>
+          {/* Campfire with glow */}
+          <circle cx="326" cy="146" r="38" fill="url(#fire-glow)" />
+          <path d="M312 162 L340 162" stroke="#7c4f2b" strokeWidth="5" strokeLinecap="round" />
+          <path d="M326 122 C338 136 342 148 335 158 C330 164 322 164 317 158 C310 148 314 136 326 122 Z" fill="#f59e0b" />
+          <path d="M326 136 C332 144 333 152 330 156 C327 159 325 159 322 156 C319 152 320 144 326 136 Z" fill="#fef08a" />
           {/* Heat reflection wave */}
-          <path d="M290 132 Q252 104 202 110" fill="none" stroke="#fb923c" strokeWidth="2" strokeDasharray="4 3" />
-          <text x="312" y="176" textAnchor="middle" fill="#fde68a" fontSize="9.5" fontWeight="700">Feu (2–3 m)</text>
+          <path d="M300 132 Q256 96 202 110" fill="none" stroke="#fb923c" strokeWidth="2.2" strokeDasharray="4 3" />
+          <rect x="84" y="180" width="212" height="19" rx="9.5" fill="#0b150f" stroke="#f59e0b" strokeOpacity="0.55" strokeWidth="1" />
+          <text x="190" y="193" textAnchor="middle" fill="#fde68a" fontSize="9.8" fontWeight="700">Dos au vent • Chaleur du feu réfléchie (2–3 m)</text>
         </>
       )}
 
       {id === 'diamond' && (
         <>
-          <rect x="26" y="16" width="20" height="146" rx="4" fill="#5c3d28" />
-          <rect x="314" y="16" width="20" height="146" rx="4" fill="#5c3d28" />
+          <rect x="26" y="16" width="22" height="152" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
+          <rect x="332" y="16" width="22" height="152" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
           {/* Ridgeline */}
-          <line x1="36" y1="54" x2="324" y2="54" stroke="#f59e0b" strokeWidth="4" />
+          <line x1="37" y1="54" x2="343" y2="54" stroke="#9a3412" strokeWidth="6.5" strokeLinecap="round" />
+          <line x1="37" y1="54" x2="343" y2="54" stroke="#fbbf24" strokeWidth="3.8" strokeLinecap="round" />
           {/* Hammock silhouette under tarp */}
-          <path d="M46 86 Q180 144 314 86" fill="none" stroke="#94a3b8" strokeWidth="3.5" />
-          <path d="M98 106 Q180 142 262 106 Q180 124 98 106 Z" fill="#334155" stroke="#64748b" strokeWidth="1.5" />
+          <path d="M48 88 Q190 148 332 88" fill="none" stroke="#94a3b8" strokeWidth="3" />
+          <path d="M102 108 Q190 146 278 108 Q190 128 102 108 Z" fill="#334155" stroke="#64748b" strokeWidth="1.6" />
           {/* Diamond Tarp */}
-          <polygon points="62,54 180,108 298,54 180,34" fill="#2d6447" fillOpacity="0.88" stroke="#6ee7b7" strokeWidth="2" />
-          {/* Side guylines */}
-          <line x1="180" y1="108" x2="180" y2="162" stroke="#38bdf8" strokeWidth="2.5" strokeDasharray="4 2" />
-          <line x1="176" y1="158" x2="184" y2="170" stroke="#eab308" strokeWidth="4" strokeLinecap="round" />
-          <text x="180" y="182" textAnchor="middle" fill="#a7f3d0" fontSize="9.8" fontWeight="700">Diagonale longue (4,2 m) + 2 piquets</text>
+          <polygon points="62,54 190,114 318,54 190,32" fill="url(#tarp-cloth-front)" fillOpacity="0.92" stroke="#6ee7b7" strokeWidth="2" />
+          <line x1="62" y1="54" x2="318" y2="54" stroke="#a7f3d0" strokeOpacity="0.45" strokeWidth="1.5" />
+          {/* Side guyline & stake */}
+          <line x1="190" y1="114" x2="190" y2="168" stroke="#38bdf8" strokeWidth="2.6" strokeDasharray="4 2" />
+          <line x1="186" y1="162" x2="194" y2="176" stroke="#eab308" strokeWidth="4.2" strokeLinecap="round" />
+          <rect x="78" y="180" width="224" height="19" rx="9.5" fill="#0b150f" stroke="#34d399" strokeOpacity="0.5" strokeWidth="1" />
+          <text x="190" y="193" textAnchor="middle" fill="#a7f3d0" fontSize="9.8" fontWeight="700">Diagonale longue (4,2 m) • 2 piquets seulement</text>
         </>
       )}
 
       {id === 'plow-point' && (
         <>
-          {/* Single tree on right */}
-          <rect x="276" y="18" width="22" height="144" rx="4" fill="#5c3d28" />
-          {/* Cord to tree */}
-          <line x1="234" y1="56" x2="280" y2="48" stroke="#f59e0b" strokeWidth="4" />
+          <rect x="290" y="16" width="24" height="152" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
+          {/* Cord to single tree */}
+          <line x1="244" y1="56" x2="294" y2="48" stroke="#9a3412" strokeWidth="6.5" strokeLinecap="round" />
+          <line x1="244" y1="56" x2="294" y2="48" stroke="#fbbf24" strokeWidth="3.8" strokeLinecap="round" />
           {/* Plow point pyramid */}
-          <polygon points="234,56 54,154 218,162" fill="#235139" stroke="#6ee7b7" strokeWidth="2" />
-          <polygon points="234,56 218,162 268,142" fill="#183827" stroke="#34d399" strokeWidth="1.5" />
-          {/* Wind hitting low sloped back */}
-          <g stroke="#38bdf8" strokeWidth="2.2" fill="none" strokeLinecap="round">
-            <path d="M16 92 L78 92 M72 87 L78 92 L72 97" />
-            <path d="M16 116 L64 116 M58 111 L64 116 L58 121" />
+          <polygon points="244,56 54,160 226,170" fill="url(#tarp-cloth-front)" stroke="#6ee7b7" strokeWidth="2" />
+          <polygon points="244,56 226,170 282,148" fill="url(#tarp-cloth-back)" stroke="#34d399" strokeWidth="1.6" />
+          {/* Strong wind arrows */}
+          <g stroke="#38bdf8" strokeWidth="2.3" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M14 96 L82 96 M75 91 L82 96 L75 101" />
+            <path d="M14 120 L66 120 M59 115 L66 120 L59 125" />
           </g>
-          <text x="42" y="80" fill="#7dd3fc" fontSize="9.5" fontWeight="700">VENT FORT</text>
+          <text x="48" y="84" textAnchor="middle" fill="#7dd3fc" fontSize="9.2" fontWeight="800">VENT FORT</text>
           {/* Stakes */}
-          <circle cx="54" cy="154" r="4" fill="#eab308" />
-          <circle cx="218" cy="162" r="4" fill="#eab308" />
-          <circle cx="268" cy="142" r="4" fill="#eab308" />
-          <text x="166" y="182" textAnchor="middle" fill="#a7f3d0" fontSize="9.8" fontWeight="700">1 seul arbre • 3 côtés fermés au vent</text>
+          <circle cx="54" cy="160" r="4.5" fill="#eab308" stroke="#713f12" strokeWidth="1.4" />
+          <circle cx="226" cy="170" r="4.5" fill="#eab308" stroke="#713f12" strokeWidth="1.4" />
+          <circle cx="282" cy="148" r="4.5" fill="#eab308" stroke="#713f12" strokeWidth="1.4" />
+          <rect x="78" y="180" width="224" height="19" rx="9.5" fill="#0b150f" stroke="#38bdf8" strokeOpacity="0.5" strokeWidth="1" />
+          <text x="190" y="193" textAnchor="middle" fill="#bae6fd" fontSize="9.8" fontWeight="700">1 seul arbre • 3 côtés fermés contre la tempête</text>
         </>
       )}
     </svg>

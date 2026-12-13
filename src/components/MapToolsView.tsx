@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { StyleSpecification } from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { PMTiles, Protocol, Source } from 'pmtiles';
 import {
@@ -10,6 +11,7 @@ import {
   Layers,
   MapPin,
   Moon,
+  Mountain,
   Navigation,
   Radio,
   Sun,
@@ -19,6 +21,10 @@ import {
   Check,
   WifiOff
 } from 'lucide-react';
+
+// MapLibre GL JS v6 charge son worker en externe : on fournit explicitement l'URL bundlée par Vite
+// pour éviter une erreur 404 en production (GitHub Pages / PWA hors ligne).
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 import { Waypoint } from '../types';
 import {
   bearingDegrees,
@@ -42,6 +48,20 @@ class BrowserFileSource implements Source {
     const data = await slice.arrayBuffer();
     return { data };
   }
+}
+
+function buildCircleCoords(centerLng: number, centerLat: number, radiusMeters: number, steps = 64): [number, number][] {
+  const coords: [number, number][] = [];
+  const latDegPerM = 1 / 111320;
+  const lngDegPerM = 1 / (111320 * Math.cos((centerLat * Math.PI) / 180));
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    coords.push([
+      centerLng + Math.cos(a) * radiusMeters * lngDegPerM,
+      centerLat + Math.sin(a) * radiusMeters * latDegPerM
+    ]);
+  }
+  return coords;
 }
 
 function buildOfflineGridGeoJSON(centerLng: number, centerLat: number) {
@@ -80,7 +100,54 @@ function buildOfflineGridGeoJSON(centerLng: number, centerLat: number) {
       }
     });
   }
+
+  // Cercles de distance 250 m, 500 m, 1 km et 2 km autour de la position
+  for (const r of [250, 500, 1000, 2000]) {
+    features.push({
+      type: 'Feature',
+      properties: { kind: 'ring' },
+      geometry: {
+        type: 'LineString',
+        coordinates: buildCircleCoords(centerLng, centerLat, r)
+      }
+    });
+  }
+
   return { type: 'FeatureCollection' as const, features };
+}
+
+function createTopoRasterStyle(): StyleSpecification {
+  return {
+    version: 8,
+    name: 'Topo Rando (OpenTopoMap)',
+    sources: {
+      opentopo: {
+        type: 'raster',
+        tiles: [
+          'https://a.tile.opentopomap.org/{z}/{x}/{y}.png',
+          'https://b.tile.opentopomap.org/{z}/{x}/{y}.png',
+          'https://c.tile.opentopomap.org/{z}/{x}/{y}.png'
+        ],
+        tileSize: 256,
+        maxzoom: 17,
+        attribution: '© OpenStreetMap, SRTM | © OpenTopoMap'
+      }
+    },
+    layers: [
+      {
+        id: 'bg',
+        type: 'background',
+        paint: { 'background-color': '#0e1711' }
+      },
+      {
+        id: 'opentopo-layer',
+        type: 'raster',
+        source: 'opentopo',
+        minzoom: 0,
+        maxzoom: 19
+      }
+    ]
+  };
 }
 
 function createOfflineVectorStyle(centerLng: number, centerLat: number): StyleSpecification {
@@ -97,21 +164,33 @@ function createOfflineVectorStyle(centerLng: number, centerLat: number): StyleSp
       {
         id: 'bg',
         type: 'background',
-        paint: { 'background-color': '#0d1811' }
+        paint: { 'background-color': '#0b160f' }
       },
       {
         id: 'grid-minor',
         type: 'line',
         source: 'offline-grid',
         filter: ['==', ['get', 'kind'], 'minor'],
-        paint: { 'line-color': '#1d3625', 'line-width': 1 }
+        paint: { 'line-color': '#183020', 'line-width': 1 }
       },
       {
         id: 'grid-major',
         type: 'line',
         source: 'offline-grid',
         filter: ['==', ['get', 'kind'], 'major'],
-        paint: { 'line-color': '#2f5a3d', 'line-width': 1.8 }
+        paint: { 'line-color': '#2b5539', 'line-width': 1.8 }
+      },
+      {
+        id: 'distance-rings',
+        type: 'line',
+        source: 'offline-grid',
+        filter: ['==', ['get', 'kind'], 'ring'],
+        paint: {
+          'line-color': '#f59e0b',
+          'line-width': 1.5,
+          'line-opacity': 0.55,
+          'line-dasharray': [4, 3]
+        }
       }
     ]
   };
@@ -155,9 +234,10 @@ export const MapToolsView: React.FC<Props> = ({
   const markersRef = useRef<maplibregl.Marker[]>([]);
   const protocolRef = useRef<Protocol | null>(null);
 
-  const [mapMode, setMapMode] = useState<'vector' | 'offline-grid' | 'pmtiles'>(
+  const [mapMode, setMapMode] = useState<'vector' | 'topo' | 'offline-grid' | 'pmtiles'>(
     navigator.onLine ? 'vector' : 'offline-grid'
   );
+  const [mapStatus, setMapStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [pmtilesName, setPmtilesName] = useState<string | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string>('Position par défaut (Forêt de Fontainebleau) — clique sur GPS');
   const [newWpName, setNewWpName] = useState('');
@@ -224,11 +304,14 @@ export const MapToolsView: React.FC<Props> = ({
   // Initialisation & changement de style MapLibre GL JS
   useEffect(() => {
     if (!mapContainerRef.current) return;
+    setMapStatus('loading');
 
     const initialStyle: string | StyleSpecification =
       mapMode === 'vector'
         ? 'https://tiles.openfreemap.org/styles/liberty'
-        : createOfflineVectorStyle(position.lng, position.lat);
+        : mapMode === 'topo'
+          ? createTopoRasterStyle()
+          : createOfflineVectorStyle(position.lng, position.lat);
 
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
@@ -241,10 +324,16 @@ export const MapToolsView: React.FC<Props> = ({
     map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
     map.addControl(new maplibregl.ScaleControl({ maxWidth: 100, unit: 'metric' }), 'bottom-left');
 
+    map.on('load', () => {
+      map.resize();
+      setMapStatus('ready');
+    });
+
     map.on('error', () => {
-      // Si hors ligne et impossible de charger les tuiles en ligne, bascule douce sur la grille offline
-      if (mapMode === 'vector' && !navigator.onLine) {
+      if (!navigator.onLine && (mapMode === 'vector' || mapMode === 'topo')) {
         setMapMode('offline-grid');
+      } else if (mapMode === 'vector') {
+        setMapStatus('error');
       }
     });
 
@@ -435,10 +524,16 @@ export const MapToolsView: React.FC<Props> = ({
           <Layers size={15} /> Vectoriel OSM
         </button>
         <button
+          className={`btn ${mapMode === 'topo' ? 'btn-primary' : ''}`}
+          onClick={() => setMapMode('topo')}
+        >
+          <Mountain size={15} /> Topo / Rando
+        </button>
+        <button
           className={`btn ${mapMode === 'offline-grid' ? 'btn-primary' : ''}`}
           onClick={() => setMapMode('offline-grid')}
         >
-          <WifiOff size={15} /> Grille 100 % Offline
+          <WifiOff size={15} /> Grille Offline
         </button>
         <label className="btn" style={{ cursor: 'pointer' }}>
           <FolderOpen size={15} />
@@ -458,6 +553,53 @@ export const MapToolsView: React.FC<Props> = ({
       {/* MapLibre Vector Map */}
       <div className="map-wrapper">
         <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
+        {mapStatus === 'loading' && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 10,
+              left: 10,
+              padding: '5px 10px',
+              borderRadius: 999,
+              background: 'rgba(12,18,14,0.85)',
+              border: '1px solid var(--border-subtle)',
+              fontSize: '0.74rem',
+              color: 'var(--text-secondary)',
+              pointerEvents: 'none'
+            }}
+          >
+            Chargement de la carte…
+          </div>
+        )}
+        {mapStatus === 'error' && (
+          <div
+            style={{
+              position: 'absolute',
+              top: 10,
+              left: 10,
+              right: 52,
+              padding: '8px 12px',
+              borderRadius: 10,
+              background: 'rgba(12,18,14,0.92)',
+              border: '1px solid var(--accent-amber)',
+              fontSize: '0.76rem',
+              color: 'var(--text-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8
+            }}
+          >
+            <span>Tuiles vectorielles indisponibles.</span>
+            <button
+              className="btn btn-primary"
+              style={{ minHeight: 28, padding: '0 10px', fontSize: '0.74rem' }}
+              onClick={() => setMapMode('topo')}
+            >
+              Passer en Topo
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Quick Waypoint Creator */}
