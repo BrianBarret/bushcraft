@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0e1410"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#3c5240" stroke-width="8"/>
+  <!-- Pine tree silhouette -->
+  <path d="M256 84 L160 220 L205 220 L132 328 L192 328 L116 416 L396 416 L320 328 L380 328 L307 220 L352 220 Z" fill="#2f5d3e"/>
+  <rect x="240" y="408" width="32" height="40" rx="6" fill="#8b5a2b"/>
+  <!-- Warm campfire ember / rope accent -->
+  <circle cx="256" cy="348" r="34" fill="#0e1410"/>
+  <path d="M256 318 C272 336 278 350 272 364 C267 374 245 374 240 364 C234 350 240 336 256 318 Z" fill="#f59e0b"/>
+  <path d="M256 338 C264 348 265 356 261 363 C258 368 254 368 251 363 C247 356 248 348 256 338 Z" fill="#fef08a"/>
+</svg>
