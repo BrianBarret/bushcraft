@@ -78,19 +78,23 @@ export const KNOTS: KnotItem[] = [
     steps: [
       {
         title: 'Faire le tour de l’arbre',
-        instruction: 'Passe la corde autour du tronc. Garde le brin libre (orange) d’environ 40 cm sur ta droite et le dormant (vert) vers le 2e arbre.'
+        instruction: 'Passe la corde autour du tronc (même avec des gants d’hiver). Garde le brin libre d’environ 40 cm sur ta main et le dormant vers le 2e arbre.',
+        timeSec: 0
       },
       {
-        title: 'Former une boucle croisée sur la main',
-        instruction: 'Pose le brin libre sur le dormant, puis passe ta main par-dessous pour créer une boucle en « 8 » autour du dormant.'
+        title: 'Former la boucle croisée sur la main',
+        instruction: 'Croise le brin libre autour du dormant en passant la main par-dessous pour créer une boucle ouverte autour de la ligne principale.',
+        timeSec: 5.0
       },
       {
-        title: 'Passer une ganse (boucle doublée)',
-        instruction: 'Saisis le brin libre plié en deux (une ganse) et fais-le passer à travers la boucle formée sur le dormant.'
+        title: 'Passer la ganse doublée dans la boucle',
+        instruction: 'Saisis le brin libre plié en deux (une ganse) et fais-le traverser la boucle autour du dormant.',
+        timeSec: 10.5
       },
       {
-        title: 'Serrer et faire glisser contre le tronc',
-        instruction: 'Tire sur la ligne principale pour serrer le nœud contre l’arbre. Pour défaire : tire simplement sur l’extrémité libre !'
+        title: 'Serrer contre le tronc (largage 1 sec)',
+        instruction: 'Tire sur la ligne principale pour bloquer le nœud contre l’écorce. Pour tout libérer en 1 seconde : tire simplement sur le bout libre !',
+        timeSec: 15.0
       }
     ]
   },
@@ -113,20 +117,34 @@ export const KNOTS: KnotItem[] = [
     scenarios: ['ridgeline-trees'],
     steps: [
       {
-        title: 'Créer la boucle-poulie (nœud coulant)',
-        instruction: 'À ~60 cm du 2e arbre, fais une boucle en vrillant le dormant et passe une ganse dedans pour former une boucle qui ne glisse pas vers l’arbre.'
+        title: 'Plier la corde en ganse sur le dormant',
+        instruction: 'À ~60 cm du 2e arbre, forme une grande ganse (pli) sur le dormant de ta ligne.',
+        timeSec: 0.4
       },
       {
-        title: 'Contourner le 2e arbre',
-        instruction: 'Passe le brin libre (orange) autour du second tronc et ramène-le vers ta boucle-poulie.'
+        title: 'Enrouler la boucle supérieure (début poulie)',
+        instruction: 'Replie la ganse pour former une première boucle sur le dormant qui servira de support à la poulie.',
+        timeSec: 2.5
       },
       {
-        title: 'Passer dans la poulie et tendre',
-        instruction: 'Enfile le brin libre dans la boucle-poulie et tire fort vers l’arbre : l’effet palan multiplie ta force.'
+        title: 'Verrouiller la boucle-poulie',
+        instruction: 'Fais passer la corde autour du col pour créer une boucle-poulie solide qui ne s’effondrera pas quand tu tireras fort.',
+        timeSec: 4.55
       },
       {
-        title: 'Verrouiller avec une demi-clé gansée',
-        instruction: 'Pince la jonction avec le pouce pour garder la tension, puis fais 2 demi-clés (la dernière gansée) autour des deux brins.'
+        title: 'Serrer la boucle-poulie en place',
+        instruction: 'Ajuste le nœud de la boucle supérieure : tu obtiens un œil ouvert prêt à recevoir le retour de la corde.',
+        timeSec: 6.6
+      },
+      {
+        title: 'Contourner le 2e arbre et passer dans la poulie',
+        instruction: 'Passe le brin libre autour du 2e tronc, ramène-le vers ta boucle-poulie et enfile-le à travers l’œil.',
+        timeSec: 8.65
+      },
+      {
+        title: 'Tendre fort (palan 3:1) et verrouiller',
+        instruction: 'Tire fermement sur le brin libre pour tendre la ligne comme une corde de guitare, puis verrouille par 2 demi-clés gansées.',
+        timeSec: 10.7
       }
     ]
   },
@@ -149,20 +167,34 @@ export const KNOTS: KnotItem[] = [
     scenarios: ['tarp-slide', 'ridgeline-trees'],
     steps: [
       {
-        title: 'Préparer un anneau fermé',
-        instruction: 'Utilise une petite boucle de cordelette (30–40 cm) fermée par un nœud de pêcheur double, posée par-dessus la ridgeline.'
+        title: 'Poser l’anneau sous la ligne de faîte',
+        instruction: 'Place ta petite boucle de cordelette fermée (anneau de Prusik) perpendiculairement sous la corde principale.',
+        timeSec: 0.4
       },
       {
-        title: 'Premier passage en tête d’alouette',
-        instruction: 'Passe l’extrémité de la boucle sous la ridgeline puis à travers l’autre bout de l’anneau.'
+        title: '1er passage (tête d’alouette)',
+        instruction: 'Fais passer l’extrémité de la boucle par-dessus la ligne puis à travers l’autre bout de l’anneau.',
+        timeSec: 2.5
       },
       {
-        title: 'Ajouter 2 tours intérieurs (3 au total)',
-        instruction: 'Refais passer l’anneau encore 2 fois à l’intérieur de la boucle principale, en rangeant bien les spires côte à côte.'
+        title: 'Amorcer le 2e tour intérieur',
+        instruction: 'Ramène l’extrémité de la boucle de nouveau par-dessous la ligne principale pour l’enfiler à l’intérieur du premier tour.',
+        timeSec: 4.55
       },
       {
-        title: 'Serrer et tester le blocage',
-        instruction: 'Tire sur la boucle pendante : le Prusik mord la ligne. Pousse le corps du nœud avec les doigts : il coulisse librement.'
+        title: 'Compléter le 2e tour bien à plat',
+        instruction: 'Range les deux spires côte à côte sans qu’elles se chevauchent.',
+        timeSec: 6.6
+      },
+      {
+        title: 'Ajouter le 3e tour (indispensable sur paracorde)',
+        instruction: 'Refais passer l’anneau une 3e fois à l’intérieur de la boucle principale pour obtenir 3 tours complets bien ordonnés.',
+        timeSec: 8.65
+      },
+      {
+        title: 'Serrer et tester blocage / coulissement',
+        instruction: 'Tire sur la boucle pendante : le nœud mord net. Pousse les spires avec les doigts : il coulisse librement.',
+        timeSec: 10.7
       }
     ]
   },
@@ -185,20 +217,34 @@ export const KNOTS: KnotItem[] = [
     scenarios: ['tarp-guyline'],
     steps: [
       {
-        title: 'Passer autour du piquet',
-        instruction: 'Contourne le piquet avec le brin libre (orange) et ramène-le le long du dormant (vert) sur ~30 cm.'
+        title: 'Contourner le piquet',
+        instruction: 'Passe le brin libre autour du piquet et ramène-le vers le tarp le long du dormant.',
+        timeSec: 0.4
       },
       {
-        title: '2 tours à l’intérieur de la boucle',
-        instruction: 'Enroule le brin libre 2 fois autour du dormant en progressant vers le piquet (à l’intérieur de la grande boucle).'
+        title: '1er tour à l’intérieur de la boucle',
+        instruction: 'Enroule le brin libre une première fois autour du dormant, à l’intérieur de la boucle côté piquet.',
+        timeSec: 2.5
       },
       {
-        title: '1 tour à l’extérieur',
-        instruction: 'Passe par-dessus les 2 tours pour faire une demi-clé à l’extérieur (côté tarp), dans le même sens d’enroulement.'
+        title: '2e tour intérieur serré contre le 1er',
+        instruction: 'Fais un deuxième tour complet autour du dormant dans le même sens, toujours à l’intérieur de la boucle.',
+        timeSec: 4.55
+      },
+      {
+        title: 'Passer devant pour la demi-clé extérieure',
+        instruction: 'Amène le brin libre par-dessus le dormant vers l’extérieur de la boucle (côté tarp).',
+        timeSec: 6.6
+      },
+      {
+        title: 'Refermer la demi-clé extérieure',
+        instruction: 'Glisse l’extrémité sous son propre passage pour verrouiller la demi-clé dans le même sens que les 2 premiers tours.',
+        timeSec: 8.65
       },
       {
         title: 'Serrer et faire coulisser',
-        instruction: 'Serre le nœud sur lui-même, puis fais-le glisser le long du dormant pour ajuster la tension du hauban.'
+        instruction: 'Serre bien les spires sur elles-mêmes, puis fais glisser le nœud le long du dormant pour tendre ton hauban.',
+        timeSec: 10.7
       }
     ]
   },
@@ -220,20 +266,29 @@ export const KNOTS: KnotItem[] = [
     scenarios: ['tarp-guyline'],
     steps: [
       {
-        title: 'Tourner autour du piquet',
-        instruction: 'Passe le brin libre autour du piquet et ramène-le parallèlement au dormant.'
+        title: 'Former la boucle autour du point d’ancrage',
+        instruction: 'Contourne le piquet et croise le brin libre par-dessus le dormant.',
+        timeSec: 0.4
       },
       {
-        title: '1er tour intérieur',
-        instruction: 'Fais un premier tour autour du dormant à l’intérieur de la boucle.'
+        title: '1er tour intérieur autour du dormant',
+        instruction: 'Enroule le brin libre une première fois à l’intérieur de la boucle.',
+        timeSec: 2.5
       },
       {
-        title: '2e tour par-dessus le 1er (verrouillage)',
-        instruction: 'Fais le 2e tour intérieur en recouvrant et pinçant le 1er tour pour créer un effet de blocage.'
+        title: '2e tour en « tente » par-dessus le 1er (verrou)',
+        instruction: 'Fais le 2e tour intérieur en recouvrant et pinçant le 1er tour : c’est ce croisement qui empêche tout glissement.',
+        timeSec: 4.55
       },
       {
-        title: 'Demi-clé extérieure et réglage',
-        instruction: 'Termine par une demi-clé à l’extérieur côté tarp, serre bien et ajuste la tension en coulissant.'
+        title: 'Ajouter la demi-clé à l’extérieur',
+        instruction: 'Passe à l’extérieur de la boucle (côté tarp) pour faire une demi-clé finale autour du dormant.',
+        timeSec: 6.6
+      },
+      {
+        title: 'Serrer et régler la tension',
+        instruction: 'Serre bien l’ensemble : le Midshipman coulisse à la main mais reste bloqué même sous de fortes rafales.',
+        timeSec: 8.65
       }
     ]
   },
@@ -257,19 +312,23 @@ export const KNOTS: KnotItem[] = [
     steps: [
       {
         title: 'Former le « puits »',
-        instruction: 'Sur le dormant (vert), forme une petite boucle en passant le brin du bas par-dessus celui du haut.'
+        instruction: 'Sur le dormant, forme une petite boucle en passant le brin du bas par-dessus celui du haut.',
+        timeSec: 0
       },
       {
         title: 'Le serpent sort du puits',
-        instruction: 'Fais monter le brin libre (orange) par-dessous à travers la petite boucle.'
+        instruction: 'Fais monter le brin libre par-dessous à travers la petite boucle.',
+        timeSec: 3.2
       },
       {
-        title: 'Tour de l’arbre',
-        instruction: 'Passe le brin libre derrière le dormant (l’arbre) en contournant par l’arrière.'
+        title: 'Tour de l’arbre par derrière',
+        instruction: 'Contourne le dormant (l’arbre) en passant par l’arrière.',
+        timeSec: 6.5
       },
       {
         title: 'Replonger dans le puits et serrer',
-        instruction: 'Redescends le brin libre dans le puits en parallèle de sa montée, puis tire sur le dormant et la boucle pour serrer.'
+        instruction: 'Redescends le brin libre dans le puits en parallèle de sa montée, puis tire sur le dormant et la boucle pour serrer.',
+        timeSec: 9.8
       }
     ]
   },
@@ -293,19 +352,23 @@ export const KNOTS: KnotItem[] = [
     steps: [
       {
         title: 'Doubler la corde (ganse)',
-        instruction: 'Plie l’extrémité de la corde en deux sur environ 30 cm pour former une ganse.'
+        instruction: 'Plie l’extrémité de la corde en deux sur environ 30 cm pour travailler en double.',
+        timeSec: 0
       },
       {
-        title: 'Former une demi-boucle',
-        instruction: 'Fais passer l’extrémité doublée par-dessus les brins principaux pour former une boucle.'
+        title: 'Former la demi-boucle par-dessus',
+        instruction: 'Croise la ganse par-dessus les deux brins principaux pour amorcer la boucle.',
+        timeSec: 5.5
       },
       {
-        title: 'Passer derrière pour faire un 8',
-        instruction: 'Contourne les brins par l’arrière afin de dessiner la forme d’un chiffre 8.'
+        title: 'Passer derrière pour dessiner le 8',
+        instruction: 'Contourne les brins par l’arrière afin de tracer la forme complète du chiffre 8.',
+        timeSec: 11.0
       },
       {
         title: 'Entrer dans l’œil du 8 et serrer',
-        instruction: 'Enfile la ganse dans la boucle supérieure du 8 et serre fermement en alignant bien les brins.'
+        instruction: 'Enfile la ganse dans la boucle supérieure du 8 et serre fermement en gardant les brins bien parallèles.',
+        timeSec: 16.0
       }
     ]
   },
@@ -327,20 +390,24 @@ export const KNOTS: KnotItem[] = [
     scenarios: ['join-ropes'],
     steps: [
       {
-        title: 'Chevaucher les 2 cordes',
-        instruction: 'Pose les deux extrémités tête-bêche (orange vers la droite, bleu vers la gauche) sur ~25 cm.'
+        title: '1er tour de la corde verte autour de la rouge',
+        instruction: 'Une fois le 1er double nœud noué d’un côté (rouge), enroule la 2e corde (verte) par-dessus puis sous la corde rouge.',
+        timeSec: 0.4
       },
       {
-        title: '2 tours en X avec la corde 1',
-        instruction: 'Enroule le brin orange 2 fois autour du brin bleu en revenant vers le centre, puis passe l’extrémité sous les 2 tours.'
+        title: '2e tour en X en revenant vers le centre',
+        instruction: 'Fais un deuxième tour complet en croisant en X sur le dessus de la corde rouge.',
+        timeSec: 2.5
       },
       {
-        title: 'Même opération avec la corde 2',
-        instruction: 'Répète exactement le même double nœud avec le brin bleu autour de la corde orange.'
+        title: 'Glisser l’extrémité sous les 2 tours',
+        instruction: 'Enfile le bout libre vert à travers les deux spires que tu viens de former.',
+        timeSec: 4.55
       },
       {
         title: 'Faire coulisser jusqu’à la butée',
-        instruction: 'Tire sur les deux brins principaux : les deux nœuds glissent et viennent se bloquer fermement l’un contre l’autre.'
+        instruction: 'Serre chaque nœud puis tire sur les deux brins principaux : ils glissent et se bloquent fermement l’un contre l’autre.',
+        timeSec: 6.6
       }
     ]
   },
@@ -363,20 +430,24 @@ export const KNOTS: KnotItem[] = [
     scenarios: ['join-ropes'],
     steps: [
       {
-        title: 'Faire une ganse avec la plus grosse corde',
-        instruction: 'Plie simplement la corde la plus épaisse (bleu) en U sans la nouer.'
-      },
-      {
-        title: 'Entrer par-dessous avec la fine corde',
-        instruction: 'Passe la corde plus fine (orange) par-dessous dans le U.'
+        title: 'Former le U et entrer par-dessous',
+        instruction: 'Plie la corde verte en U et fais entrer la corde jaune par-dessous à travers le U.',
+        timeSec: 0.4
       },
       {
         title: 'Contourner les deux brins par l’arrière',
-        instruction: 'Fais le tour complet derrière les deux branches du U.'
+        instruction: 'Fais le tour complet derrière les deux branches de la corde verte.',
+        timeSec: 2.5
       },
       {
-        title: 'Glisser sous elle-même et serrer',
-        instruction: 'Passe le brin orange sous sa propre entrée (pas dans le U) et serre : les 2 brins libres sortent du même côté.'
+        title: 'Glisser sous sa propre entrée',
+        instruction: 'Passe le bout jaune sous son propre brin (et pas dans le U vert).',
+        timeSec: 4.55
+      },
+      {
+        title: 'Serrer (les 2 bouts du même côté)',
+        instruction: 'Serre fermement : vérifie que les deux extrémités libres sortent bien du même côté du nœud.',
+        timeSec: 6.6
       }
     ]
   },
@@ -399,20 +470,34 @@ export const KNOTS: KnotItem[] = [
     scenarios: ['lashing-poles'],
     steps: [
       {
-        title: 'Premier tour autour de la perche',
-        instruction: 'Enroule la corde une première fois autour de la perche en bois.'
+        title: 'Former une 1re boucle simple',
+        instruction: 'Crée une première boucle dans la corde en passant le brin supérieur au-dessus.',
+        timeSec: 0.4
       },
       {
-        title: 'Croiser en diagonale par-dessus',
-        instruction: 'Ramène le brin libre en diagonale par-dessus le dormant pour former un X visible.'
+        title: 'Former une 2e boucle identique dessous',
+        instruction: 'Crée une deuxième boucle juste en dessous, exactement dans le même sens d’enroulement.',
+        timeSec: 2.5
       },
       {
-        title: 'Second tour et passage sous le X',
-        instruction: 'Fais un deuxième tour complet et glisse le brin libre sous la diagonale du X.'
+        title: 'Rapprocher les deux boucles',
+        instruction: 'Tiens les deux boucles côte à côte (méthode ultra-rapide dès que le bout de la perche est accessible).',
+        timeSec: 4.55
       },
       {
-        title: 'Serrer des deux côtés',
-        instruction: 'Tire simultanément sur le dormant et le brin libre pour bloquer les spires sur l’écorce.'
+        title: 'Glisser la 2e boucle DERRIÈRE la 1re',
+        instruction: 'Superpose la boucle du bas en la passant derrière la boucle du haut sans la retourner.',
+        timeSec: 6.6
+      },
+      {
+        title: 'Aligner les deux boucles superposées',
+        instruction: 'Tu obtiens un double anneau croisé en X prêt à être enfilé d’un seul geste sur le piquet ou la perche.',
+        timeSec: 8.65
+      },
+      {
+        title: 'Enfiler sur la perche et serrer',
+        instruction: 'Passe la perche au centre et tire simultanément sur les deux brins pour bloquer le cabestan sur l’écorce.',
+        timeSec: 10.7
       }
     ]
   },
@@ -434,20 +519,29 @@ export const KNOTS: KnotItem[] = [
     scenarios: ['lashing-poles'],
     steps: [
       {
-        title: 'Ancrer par un cabestan',
-        instruction: 'Pose la perche horizontale sur la verticale et fais un nœud de cabestan sur la perche verticale juste sous le croisement.'
+        title: 'Ancrer par un cabestan sous le croisement',
+        instruction: 'Pose la perche horizontale sur la verticale et démarre par un cabestan sur la perche verticale juste sous la jonction.',
+        timeSec: 0.4
       },
       {
         title: 'Enrouler 3 à 4 tours d’assemblage',
-        instruction: 'Passe devant la barre horizontale, derrière la verticale, devant la horizontale… en serrant fort à chaque passage (3 à 4 fois).'
+        instruction: 'Passe devant la barre horizontale, derrière la verticale, devant l’horizontale… en serrant fort à chaque tour.',
+        timeSec: 2.5
       },
       {
         title: 'Serrer par 2 tours de frappe (frapping)',
-        instruction: 'Enroule la corde 2 fois très fermement ENTRE les deux perches, autour des brins existants, pour les comprimer au maximum.'
+        instruction: 'Enroule la corde 2 fois très fermement ENTRE les deux perches pour comprimer les tours d’assemblage au maximum.',
+        timeSec: 4.55
       },
       {
-        title: 'Terminer par un cabestan',
-        instruction: 'Verrouille l’ensemble avec un nœud de cabestan sur la perche horizontale.'
+        title: 'Amorcer le cabestan final sur la barre',
+        instruction: 'Fais deux demi-clés successives sur la perche horizontale juste à côté du brêlage.',
+        timeSec: 6.6
+      },
+      {
+        title: 'Serrer le verrouillage à 90°',
+        instruction: 'Serre le cabestan final : les deux perches forment maintenant une structure rigide et solide.',
+        timeSec: 8.65
       }
     ]
   },
@@ -470,19 +564,23 @@ export const KNOTS: KnotItem[] = [
     steps: [
       {
         title: 'Former une boucle simple',
-        instruction: 'Crée une boucle sur la corde en croisant le brin du bas sur celui du haut.'
+        instruction: 'Crée une boucle sur la corde en croisant le brin du bas sur celui du haut.',
+        timeSec: 0.4
       },
       {
         title: 'Rabattre la boucle sur le dormant',
-        instruction: 'Rabats le haut de la boucle vers le bas par-dessus le dormant (comme un bretzel ouvert).'
+        instruction: 'Rabats le haut de la boucle vers le bas par-dessus le dormant (comme un bretzel ouvert).',
+        timeSec: 2.5
       },
       {
         title: 'Glisser le bâtonnet (toggle)',
-        instruction: 'Passe un petit bâton solide par-dessous le brin central qui traverse la boucle.'
+        instruction: 'Passe un petit bâton solide par-dessous le brin central qui traverse la boucle.',
+        timeSec: 4.55
       },
       {
         title: 'Tendre la corde',
-        instruction: 'Tire sur la corde : elle se bloque fermement autour du bâtonnet. Retire le bâtonnet pour tout libérer.'
+        instruction: 'Tire sur la corde : elle se bloque fermement autour du bâtonnet. Retire le bâtonnet pour tout libérer.',
+        timeSec: 6.6
       }
     ]
   }
