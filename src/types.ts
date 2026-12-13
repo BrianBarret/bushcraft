@@ -21,6 +21,7 @@ export interface KnotScenario {
 export interface KnotStep {
   title: string;
   instruction: string;
+  timeSec: number;
 }
 
 export interface KnotItem {
