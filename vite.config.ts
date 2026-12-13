@@ -30,7 +30,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,mjs,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,jpg,jpeg,woff2}'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/tiles\.openfreemap\.org\/.*/i,
@@ -49,8 +50,8 @@ export default defineConfig({
             options: {
               cacheName: 'topo-map-tiles',
               expiration: {
-                maxEntries: 600,
-                maxAgeSeconds: 60 * 60 * 24 * 30
+                maxEntries: 2000,
+                maxAgeSeconds: 60 * 60 * 24 * 60
               }
             }
           },
