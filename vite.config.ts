@@ -10,10 +10,10 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'logo-header.png'],
       manifest: {
-        name: 'Sylva — Guide Bushcraft Hors Ligne',
-        short_name: 'Sylva Bushcraft',
+        name: 'Bivouac & Braise — Guide Bushcraft Hors Ligne',
+        short_name: 'Bivouac & Braise',
         description: 'Compagnon de terrain bushcraft 100 % hors ligne : préparation dynamique, abri, feu, eau, 12 nœuds vidéo, lexique et carte topo offline.',
         theme_color: '#e2d1b2',
         background_color: '#eadcc1',
@@ -22,9 +22,15 @@ export default defineConfig({
         lang: 'fr',
         icons: [
           {
-            src: 'icon.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
+            src: 'icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any'
+          },
+          {
+            src: 'icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
             purpose: 'any maskable'
           }
         ]
