@@ -230,7 +230,8 @@ export const MapToolsView: React.FC<Props> = ({
   const [pmtilesName, setPmtilesName] = useState<string | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string>('Position par défaut (Forêt de Fontainebleau) — clique sur GPS');
 
-  // Offline map downloader state
+  // Offline map downloader state (replié par défaut pour laisser "Nouveau repère" juste sous la carte)
+  const [offlinePanelOpen, setOfflinePanelOpen] = useState(false);
   const [offlineZones, setOfflineZones] = useState<OfflineZone[]>(() => loadOfflineZones());
   const [zoneNameInput, setZoneNameInput] = useState('');
   const [downloadProgress, setDownloadProgress] = useState<{
@@ -834,154 +835,244 @@ export const MapToolsView: React.FC<Props> = ({
             </button>
           </div>
         )}
+        {pendingClickCoords && (
+          <div
+            style={{
+              position: 'absolute',
+              bottom: 10,
+              left: 10,
+              right: 10,
+              padding: '7px 11px',
+              borderRadius: 11,
+              background: 'var(--bg-surface)',
+              border: '1.5px solid var(--accent-amber)',
+              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.28)',
+              fontSize: '0.76rem',
+              fontWeight: 700,
+              color: 'var(--text-primary)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8
+            }}
+          >
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+              <MapPin size={14} color="var(--accent-amber)" style={{ flexShrink: 0 }} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                Point cliqué prêt — valide le repère juste dessous
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setPendingClickCoords(null)}
+              aria-label="Annuler le point cliqué"
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: 'var(--text-muted)',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                padding: 2
+              }}
+            >
+              <X size={14} />
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* 1-Click Offline Map Zone Downloader */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-          <strong style={{ fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-            <HardDrive size={16} color="var(--accent-emerald)" />
-            Télécharger cette zone pour le hors-ligne
-          </strong>
-          {offlineZones.length > 0 && (
-            <button
-              className="btn"
-              style={{ minHeight: 30, padding: '0 10px', fontSize: '0.75rem', color: 'var(--accent-rose)' }}
-              onClick={handleClearOfflineCache}
-            >
-              <Trash2 size={13} /> Vider le cache
-            </button>
-          )}
-        </div>
-        <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-          Cadre ta forêt sur la carte ci-dessus (en Wi-Fi / 4G), donne-lui un nom et télécharge les tuiles <strong>Topo / Rando</strong> directement dans la mémoire du téléphone. En mode avion, la carte s’affichera normalement !
-        </p>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <input
-            type="text"
-            placeholder="Nom de la zone (ex: Forêt de Fontainebleau, Bois du Nord…)"
-            value={zoneNameInput}
-            onChange={(e) => setZoneNameInput(e.target.value)}
-            style={{
-              flex: 1,
-              minWidth: 190,
-              height: 42,
-              borderRadius: 10,
-              border: '1px solid var(--border-subtle)',
-              background: 'var(--bg-base)',
-              padding: '0 12px',
-              fontSize: '0.86rem'
-            }}
-          />
-          <button
-            className="btn btn-primary"
-            disabled={downloadProgress !== null}
-            onClick={handleDownloadCurrentArea}
-          >
-            <Download size={16} />
-            {downloadProgress ? 'Téléchargement…' : 'Télécharger cette zone'}
-          </button>
-        </div>
-
-        {downloadProgress && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-              <span>
-                Tuiles téléchargées : {downloadProgress.done} / {downloadProgress.total}
+      {/* 1-Click Offline Map Zone Downloader (replié par défaut pour garder "Nouveau repère" visible) */}
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: offlinePanelOpen || downloadProgress ? 10 : 0 }}>
+        <button
+          type="button"
+          onClick={() => setOfflinePanelOpen((o) => !o)}
+          aria-expanded={offlinePanelOpen || downloadProgress !== null}
+          style={{
+            width: '100%',
+            border: 'none',
+            background: 'transparent',
+            padding: 0,
+            color: 'var(--text-primary)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+            cursor: 'pointer',
+            textAlign: 'left'
+          }}
+        >
+          <span style={{ fontSize: '0.92rem', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
+            <HardDrive size={16} color="var(--accent-emerald)" style={{ flexShrink: 0 }} />
+            <span>Télécharger cette zone (hors ligne)</span>
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+            {offlineZones.length > 0 && (
+              <span className="badge badge-emerald" style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
+                {offlineZones.length} zone{offlineZones.length > 1 ? 's' : ''}
               </span>
-              <span className="mono">{(downloadProgress.bytes / (1024 * 1024)).toFixed(1)} Mo</span>
-            </div>
-            <div style={{ height: 8, borderRadius: 99, background: 'var(--bg-elevated)', overflow: 'hidden' }}>
-              <div
+            )}
+            <ChevronDown
+              size={17}
+              color="var(--text-secondary)"
+              style={{
+                transform: offlinePanelOpen || downloadProgress ? 'rotate(180deg)' : 'rotate(0deg)',
+                transition: 'transform 0.18s ease'
+              }}
+            />
+          </span>
+        </button>
+
+        {(offlinePanelOpen || downloadProgress !== null) && (
+          <>
+            <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
+              Cadre ta forêt sur la carte ci-dessus (en Wi-Fi / 4G), donne-lui un nom et télécharge les tuiles <strong>Topo / Rando</strong> directement dans la mémoire du téléphone. En mode avion, la carte s’affichera normalement !
+            </p>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <input
+                type="text"
+                placeholder="Nom de la zone (ex: Forêt de Fontainebleau, Bois du Nord…)"
+                value={zoneNameInput}
+                onChange={(e) => setZoneNameInput(e.target.value)}
                 style={{
-                  height: '100%',
-                  width: `${Math.round((downloadProgress.done / Math.max(1, downloadProgress.total)) * 100)}%`,
-                  background: 'var(--accent-emerald)',
-                  transition: 'width 0.15s ease'
+                  flex: 1,
+                  minWidth: 190,
+                  height: 42,
+                  borderRadius: 10,
+                  border: '1px solid var(--border-subtle)',
+                  background: 'var(--bg-base)',
+                  padding: '0 12px',
+                  fontSize: '0.86rem'
                 }}
               />
-            </div>
-          </div>
-        )}
-
-        {downloadMessage && (
-          <div className="tip-box" style={{ fontSize: '0.82rem' }}>
-            {downloadMessage}
-          </div>
-        )}
-
-        {offlineZones.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-              Zones enregistrées sur cet appareil :
-            </div>
-            {offlineZones.map((z) => (
-              <div
-                key={z.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                  padding: '8px 12px',
-                  borderRadius: 10,
-                  background: 'var(--bg-elevated)'
-                }}
+              <button
+                className="btn btn-primary"
+                disabled={downloadProgress !== null}
+                onClick={handleDownloadCurrentArea}
               >
-                <div
-                  style={{ cursor: 'pointer', flex: 1 }}
-                  onClick={() => {
-                    setMapMode('topo');
-                    window.setTimeout(() => {
-                      mapRef.current?.flyTo({ center: [z.lng, z.lat], zoom: z.zoom });
-                    }, 120);
-                  }}
-                >
-                  <div style={{ fontWeight: 700, fontSize: '0.86rem' }}>{z.name}</div>
-                  <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--accent-emerald)' }}>
-                    Prêt hors ligne • {z.tilesCount} tuiles ({z.sizeMB} Mo) • le {z.savedAt}
-                  </div>
-                </div>
-                <button
-                  className="btn"
-                  style={{ minHeight: 32, padding: '0 10px', fontSize: '0.76rem' }}
-                  onClick={() => {
-                    setMapMode('topo');
-                    window.setTimeout(() => {
-                      mapRef.current?.flyTo({ center: [z.lng, z.lat], zoom: z.zoom });
-                    }, 120);
-                  }}
-                >
-                  Afficher
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Option avancée repliée pour ne pas encombrer l'interface novice */}
-        <details style={{ marginTop: 4, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-          <summary style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <ChevronDown size={14} /> Option avancée : importer une grande carte régionale (.pmtiles)
-          </summary>
-          <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <p style={{ margin: 0, lineHeight: 1.45 }}>
-              Pour couvrir un département ou un pays entier 100 % hors ligne, tu peux charger un fichier carte vectorielle <code className="mono">.pmtiles</code> (issu de Protomaps) stocké dans ton téléphone :
-            </p>
-            <div>
-              <label className="btn" style={{ cursor: 'pointer', minHeight: 36, fontSize: '0.8rem' }}>
-                <FolderOpen size={14} />
-                {pmtilesName ? `Fichier chargé : ${pmtilesName}` : 'Choisir un fichier .pmtiles'}
-                <input type="file" accept=".pmtiles" onChange={handleLoadPMTiles} style={{ display: 'none' }} />
-              </label>
+                <Download size={16} />
+                {downloadProgress ? 'Téléchargement…' : 'Télécharger cette zone'}
+              </button>
             </div>
-          </div>
-        </details>
+
+            {downloadProgress && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <span>
+                    Tuiles téléchargées : {downloadProgress.done} / {downloadProgress.total}
+                  </span>
+                  <span className="mono">{(downloadProgress.bytes / (1024 * 1024)).toFixed(1)} Mo</span>
+                </div>
+                <div style={{ height: 8, borderRadius: 99, background: 'var(--bg-elevated)', overflow: 'hidden' }}>
+                  <div
+                    style={{
+                      height: '100%',
+                      width: `${Math.round((downloadProgress.done / Math.max(1, downloadProgress.total)) * 100)}%`,
+                      background: 'var(--accent-emerald)',
+                      transition: 'width 0.15s ease'
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {downloadMessage && (
+              <div className="tip-box" style={{ fontSize: '0.82rem' }}>
+                {downloadMessage}
+              </div>
+            )}
+
+            {offlineZones.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+                    Zones enregistrées sur cet appareil :
+                  </span>
+                  <button
+                    className="btn"
+                    style={{ minHeight: 28, padding: '0 9px', fontSize: '0.73rem', color: 'var(--accent-rose)' }}
+                    onClick={handleClearOfflineCache}
+                  >
+                    <Trash2 size={13} /> Vider le cache
+                  </button>
+                </div>
+                {offlineZones.map((z) => (
+                  <div
+                    key={z.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                      padding: '8px 12px',
+                      borderRadius: 10,
+                      background: 'var(--bg-elevated)'
+                    }}
+                  >
+                    <div
+                      style={{ cursor: 'pointer', flex: 1 }}
+                      onClick={() => {
+                        setMapMode('topo');
+                        window.setTimeout(() => {
+                          mapRef.current?.flyTo({ center: [z.lng, z.lat], zoom: z.zoom });
+                        }, 120);
+                      }}
+                    >
+                      <div style={{ fontWeight: 700, fontSize: '0.86rem' }}>{z.name}</div>
+                      <div className="mono" style={{ fontSize: '0.74rem', color: 'var(--accent-emerald)' }}>
+                        Prêt hors ligne • {z.tilesCount} tuiles ({z.sizeMB} Mo) • le {z.savedAt}
+                      </div>
+                    </div>
+                    <button
+                      className="btn"
+                      style={{ minHeight: 32, padding: '0 10px', fontSize: '0.76rem' }}
+                      onClick={() => {
+                        setMapMode('topo');
+                        window.setTimeout(() => {
+                          mapRef.current?.flyTo({ center: [z.lng, z.lat], zoom: z.zoom });
+                        }, 120);
+                      }}
+                    >
+                      Afficher
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Option avancée repliée pour ne pas encombrer l'interface novice */}
+            <details style={{ marginTop: 4, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <summary style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <ChevronDown size={14} /> Option avancée : importer une grande carte régionale (.pmtiles)
+              </summary>
+              <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <p style={{ margin: 0, lineHeight: 1.45 }}>
+                  Pour couvrir un département ou un pays entier 100 % hors ligne, tu peux charger un fichier carte vectorielle <code className="mono">.pmtiles</code> (issu de Protomaps) stocké dans ton téléphone :
+                </p>
+                <div>
+                  <label className="btn" style={{ cursor: 'pointer', minHeight: 36, fontSize: '0.8rem' }}>
+                    <FolderOpen size={14} />
+                    {pmtilesName ? `Fichier chargé : ${pmtilesName}` : 'Choisir un fichier .pmtiles'}
+                    <input type="file" accept=".pmtiles" onChange={handleLoadPMTiles} style={{ display: 'none' }} />
+                  </label>
+                </div>
+              </div>
+            </details>
+          </>
+        )}
       </div>
 
       {/* Quick Waypoint Creator */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div
+        className="card"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+          borderColor: pendingClickCoords ? 'var(--accent-amber)' : undefined,
+          boxShadow: pendingClickCoords ? '0 0 0 2px var(--accent-amber-soft)' : undefined
+        }}
+      >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <strong style={{ fontSize: '0.94rem', display: 'flex', alignItems: 'center', gap: 6 }}>
             <MapPin size={16} color="var(--accent-amber)" />
