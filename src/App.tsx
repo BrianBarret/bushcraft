@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen, Download, Sunset, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Download, Palette, Sunset, X } from 'lucide-react';
 import {
   BivouacEnv,
   ChoiceGuideData,
@@ -26,7 +26,7 @@ import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 
-export const APP_VERSION = '2.5.2';
+export const APP_VERSION = '2.6.0';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
@@ -95,6 +95,22 @@ export const App: React.FC = () => {
     const saved = localStorage.getItem(STORAGE_KEYS.theme);
     return saved === 'sombre' || saved === 'nuit' || saved === 'savane' ? saved : 'savane';
   });
+  const [themeModalOpen, setThemeModalOpen] = useState(false);
+  const [themeBeforeModal, setThemeBeforeModal] = useState<ThemeId>('savane');
+
+  const openThemeModal = () => {
+    setThemeBeforeModal(theme);
+    setThemeModalOpen(true);
+  };
+
+  const cancelThemeModal = () => {
+    setTheme(themeBeforeModal);
+    setThemeModalOpen(false);
+  };
+
+  const confirmThemeModal = () => {
+    setThemeModalOpen(false);
+  };
 
   // Toujours le choix de gauche ("prep") sélectionné par défaut au démarrage (selon croquis)
   const [situation, setSituation] = useState<SituationId>('prep');
@@ -331,7 +347,7 @@ export const App: React.FC = () => {
 
   return (
     <div className={`app-shell ${showInstallPill ? 'has-install-pill' : ''}`}>
-      {/* EN-TÊTE UNIQUE : Logo + Nom de l'appli (ou Retour ←) + 3 Thèmes (Savane / Sombre / Nuit) */}
+      {/* EN-TÊTE UNIQUE : Logo + Bivouac & Braise + Version (ou Retour ←) + Bouton Thème */}
       <header className="app-header">
         <div className="header-left">
           {currentPage !== 'home' ? (
@@ -350,20 +366,18 @@ export const App: React.FC = () => {
               ? activeGuideItem.guideTitle
               : PAGE_TITLES[currentPage]}
           </div>
+          {currentPage === 'home' && <span className="app-version-tag">v{APP_VERSION}</span>}
         </div>
 
-        <div className="theme-switch" role="group" aria-label="Thème visuel">
-          {(['savane', 'sombre', 'nuit'] as ThemeId[]).map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={`theme-pill ${theme === t ? 'active' : ''}`}
-              onClick={() => setTheme(t)}
-            >
-              {t === 'savane' ? 'Savane' : t === 'sombre' ? 'Sombre' : 'Nuit'}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          className="theme-open-btn"
+          onClick={openThemeModal}
+          aria-label="Choisir le thème visuel"
+        >
+          <Palette size={14} color="var(--accent-amber)" />
+          <span>Thème</span>
+        </button>
       </header>
 
       {/* PILULE TEMPORAIRE INSTALLER L'APPLI (disparaît dès installation PWA) */}
@@ -514,24 +528,29 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* PIED DE PAGE PERMANENT : 📖 LEXIQUE + HEURE DE COUCHER MISE EN ÉVIDENCE */}
+      {/* PIED DE PAGE AFFINÉ : LEXIQUE + HORS LIGNE ✓ + HEURE DE COUCHER */}
       <footer className="app-footer">
         <button
           type="button"
           className="lex-footer-btn"
           onClick={() => openLexique(null)}
-          title={isOnline ? 'Prêt hors ligne — Ouvrir le Lexique' : 'Mode 100 % hors ligne actif — Ouvrir le Lexique'}
+          title="Ouvrir le Lexique bushcraft"
         >
-          <span className={`offline-dot ${!isOnline ? 'is-offline' : ''}`} />
           <BookOpen size={14} />
           Lexique
         </button>
 
-        <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>v{APP_VERSION}</span>
+        <span
+          className="offline-footer-pill"
+          title={isOnline ? 'Guide prêt à fonctionner sans réseau' : 'Mode 100 % hors ligne actif'}
+        >
+          <span className={`offline-dot ${!isOnline ? 'is-offline' : ''}`} />
+          {isOnline ? 'Hors ligne ✓' : 'Mode hors ligne ✓'}
+        </span>
 
         <button
           type="button"
-          className="sunset-pill mono"
+          className="sunset-pill"
           onClick={() => navigateTo('map')}
           title="Ouvrir l’éphéméride solaire et la carte GPS"
         >
@@ -539,6 +558,70 @@ export const App: React.FC = () => {
           Coucher {formatTime(solar.sunset)}
         </button>
       </footer>
+
+      {/* Mini fenêtre Thème : aperçu en direct sur l'arrière-plan + validation (0 backdrop-filter) */}
+      {themeModalOpen && (
+        <div
+          className="theme-modal-backdrop"
+          onClick={cancelThemeModal}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Choisir l'apparence du guide"
+        >
+          <div className="theme-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="theme-modal-title">Apparence du guide</div>
+            <div className="theme-modal-options">
+              {(
+                [
+                  {
+                    id: 'savane' as ThemeId,
+                    label: 'Savane (Jour)',
+                    desc: 'Sable sec et mat, forte lisibilité soleil',
+                    swatch: '#eadcc1'
+                  },
+                  {
+                    id: 'sombre' as ThemeId,
+                    label: 'Sombre (Forêt)',
+                    desc: 'Vert sapin doux pour sous-bois',
+                    swatch: '#133021'
+                  },
+                  {
+                    id: 'nuit' as ThemeId,
+                    label: 'Nuit (Rouge)',
+                    desc: 'Préserve la vision nocturne',
+                    swatch: '#180606'
+                  }
+                ]
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`theme-modal-opt ${theme === opt.id ? 'active' : ''}`}
+                  onClick={() => setTheme(opt.id)}
+                >
+                  <div className="theme-modal-opt-left">
+                    <span className="theme-swatch" style={{ background: opt.swatch }} />
+                    <div>
+                      <strong>{opt.label}</strong>
+                      <small>{opt.desc}</small>
+                    </div>
+                  </div>
+                  {theme === opt.id && <Check size={16} color="var(--accent-amber)" />}
+                </button>
+              ))}
+            </div>
+
+            <div className="theme-modal-actions">
+              <button type="button" className="theme-btn-cancel" onClick={cancelThemeModal}>
+                Annuler
+              </button>
+              <button type="button" className="theme-btn-validate" onClick={confirmThemeModal}>
+                Valider
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modale d'aide installation iOS / Android (sans backdrop-filter) */}
       {showInstallHelp && (

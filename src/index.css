@@ -77,8 +77,8 @@
   --sketch-filter: grayscale(1) contrast(1.18) sepia(0.28);
   --sketch-blend: multiply;
 
-  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -321,7 +321,7 @@ html.ios-standalone select {
 /* Header principal */
 .app-header {
   flex-shrink: 0;
-  padding: 11px 14px 10px;
+  padding: 9px 13px 9px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -335,27 +335,40 @@ html.ios-standalone select {
 .header-left {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
 }
 
 .app-title-main {
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: 1.04rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   line-height: 1.15;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.app-version-tag {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-chip);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
 .app-header-logo {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 8px;
   object-fit: cover;
   flex-shrink: 0;
@@ -363,8 +376,8 @@ html.ios-standalone select {
 }
 
 .back-btn {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 10px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
@@ -379,32 +392,142 @@ html.ios-standalone select {
   border-color: var(--accent-amber);
 }
 
-/* Sélecteur 3 thèmes (Savane / Sombre / Nuit) */
-.theme-switch {
-  display: inline-flex;
-  background: var(--bg-base);
-  border: 1px solid var(--border-subtle);
+/* Bouton unique Thème (ouvre la mini fenêtre d'aperçu + validation) */
+.theme-open-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   border-radius: 999px;
-  padding: 2px;
-  gap: 2px;
+  height: 31px;
+  padding: 0 11px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.theme-open-btn:hover {
+  border-color: var(--accent-amber);
+  background: var(--bg-card-hover);
+}
+
+/* Mini fenêtre Thème : voile léger SANS backdrop-filter pour voir le thème changer en direct */
+.theme-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 90;
+  background: rgba(8, 10, 8, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.theme-modal-card {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 320px;
+  background: var(--bg-surface);
+  border: 2px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42);
+}
+
+.theme-modal-title {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.theme-modal-options {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.theme-modal-opt {
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  border-radius: 12px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.theme-modal-opt.active {
+  border-color: var(--accent-amber);
+  box-shadow: 0 0 0 2px var(--accent-amber-soft);
+}
+
+.theme-modal-opt-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.theme-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
   flex-shrink: 0;
 }
 
-.theme-pill {
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.72rem;
+.theme-modal-opt strong {
+  display: block;
+  font-size: 0.87rem;
   font-weight: 700;
-  padding: 5px 9px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: all 0.14s ease;
 }
 
-.theme-pill.active {
+.theme-modal-opt small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.theme-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 8px;
+}
+
+.theme-btn-cancel {
+  height: 38px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.83rem;
+  cursor: pointer;
+}
+
+.theme-btn-validate {
+  height: 38px;
+  border-radius: 11px;
+  border: none;
   background: var(--accent-amber);
   color: var(--accent-ink);
+  font-weight: 800;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
 /* Pilule temporaire Installer l'appli (masquée en standalone) */
@@ -569,10 +692,10 @@ html.ios-standalone select {
 
 .slice-title {
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   font-weight: 700;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
+  line-height: 1.13;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
 }
 
@@ -591,33 +714,36 @@ html.ios-standalone select {
 }
 
 /* Marges de sécurité calées sur la géométrie de chaque tranche */
-.sc-1 .blk-ico { position: absolute; top: 15px; left: 14px; }
-.sc-1 .blk-txt { position: absolute; top: 54%; left: 14px; width: 24%; transform: translateY(-38%); }
-.sc-1 .blk-bot { position: absolute; bottom: 13px; left: 14px; width: 22%; }
+.sc-1 .blk-ico { position: absolute; top: 14px; left: 14px; }
+.sc-1 .blk-txt { position: absolute; top: 53%; left: 13px; width: 26%; transform: translateY(-38%); }
+.sc-1 .blk-bot { position: absolute; bottom: 13px; left: 14px; width: 23%; }
 
-.sc-2 .blk-ico { position: absolute; top: 15px; left: 53.5%; transform: translateX(-50%); }
-.sc-2 .blk-txt { position: absolute; top: 54%; left: 49.5%; width: 23%; transform: translate(-50%, -38%); text-align: center; }
-.sc-2 .blk-bot { position: absolute; bottom: 13px; left: 45.5%; width: 22%; transform: translateX(-50%); text-align: center; }
+.sc-2 .blk-ico { position: absolute; top: 14px; left: 53.5%; transform: translateX(-50%); }
+.sc-2 .blk-txt { position: absolute; top: 53%; left: 49.5%; width: 25%; transform: translate(-50%, -38%); text-align: center; }
+.sc-2 .blk-bot { position: absolute; bottom: 13px; left: 45.5%; width: 23%; transform: translateX(-50%); text-align: center; }
 
-.sc-3 .blk-ico { position: absolute; top: 15px; right: 15px; }
-.sc-3 .blk-txt { position: absolute; top: 54%; right: 15px; width: 26%; transform: translateY(-38%); text-align: right; }
+.sc-3 .blk-ico { position: absolute; top: 14px; right: 15px; }
+.sc-3 .blk-txt { position: absolute; top: 53%; right: 13px; width: 28%; transform: translateY(-38%); text-align: right; }
 .sc-3 .blk-bot { position: absolute; bottom: 13px; right: 15px; width: 28%; text-align: right; }
 
-/* 2) Panneau de contexte : HAUTEUR STRICTEMENT FIXE (88px dans les 3 situations) */
+/* 2) Panneau de contexte : HAUTEUR STRICTEMENT FIXE (94px, ligne 1 = 44px, ligne 2 = 30px) */
 .context-panel {
   flex-shrink: 0;
-  height: 88px;
+  height: 94px;
   background: var(--bg-surface-grad);
   box-shadow: var(--card-highlight);
   border: 1px solid var(--border-subtle);
   border-radius: 13px;
-  padding: 8px 10px;
+  padding: 7px 9px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 6px;
 }
 
 .segmented-2 {
+  height: 44px;
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
@@ -632,9 +758,9 @@ html.ios-standalone select {
   background: transparent;
   color: var(--text-secondary);
   border-radius: 8px;
-  height: 30px;
+  height: 100%;
   padding: 0 7px;
-  font-size: 0.76rem;
+  font-size: 0.79rem;
   font-weight: 700;
   cursor: pointer;
   display: flex;
@@ -659,7 +785,7 @@ html.ios-standalone select {
 }
 
 .ctx-row-2 {
-  height: 32px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -667,98 +793,57 @@ html.ios-standalone select {
   flex-shrink: 0;
 }
 
-/* Interrupteur Pluie BLEU FROID — 1 ligne fixe (zéro scroll) */
-.rain-toggle-row {
+/* Simple coche Pluie centrée dans la ligne 2 (30px) */
+.rain-simple-check {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 10px;
-  border-radius: 9px;
-  border: 1.5px dashed var(--accent-sky-border);
-  background: var(--accent-sky-soft);
+  justify-content: center;
+  gap: 7px;
   cursor: pointer;
-  flex-shrink: 0;
-  opacity: 0.9;
-  transition: all 0.16s ease;
+  user-select: none;
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  border-radius: 8px;
+  transition: color 0.14s ease;
 }
 
-.rain-toggle-row.on {
-  border-style: solid;
-  border-color: var(--accent-sky-strong);
-  box-shadow: 0 0 0 2px var(--accent-sky-soft);
-  opacity: 1;
-}
-
-.rain-title {
-  font-size: 0.78rem;
-  font-weight: 800;
+.rain-simple-check.on {
   color: var(--accent-sky);
-  display: flex;
+}
+
+.rain-checkbox-box {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1.8px solid var(--border-strong);
+  background: var(--bg-surface);
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
-  white-space: nowrap;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #ffffff;
+  transition: all 0.14s ease;
 }
 
-.rain-status {
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: var(--accent-sky);
-  margin-left: auto;
-  margin-right: 4px;
-}
-
-.switch-track {
-  width: 36px;
-  height: 20px;
-  border-radius: 999px;
-  background: rgba(21, 88, 166, 0.30);
-  position: relative;
-  flex-shrink: 0;
-  transition: background 0.16s ease;
-}
-
-.rain-toggle-row.on .switch-track {
+.rain-simple-check.on .rain-checkbox-box {
   background: var(--accent-sky-strong);
+  border-color: var(--accent-sky-strong);
 }
 
-.switch-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  transition: transform 0.16s ease;
-}
-
-.rain-toggle-row.on .switch-thumb {
-  transform: translateX(16px);
-}
-
-.biv-info-bar {
+.biv-micro-note {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 0 10px;
-  border-radius: 9px;
-  background: var(--accent-emerald-soft);
-  border: 1px solid var(--border-subtle);
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 600;
   color: var(--text-secondary);
-  font-size: 0.73rem;
-  font-weight: 700;
   white-space: nowrap;
-  overflow: hidden;
-}
-
-.biv-info-bar > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -843,13 +928,16 @@ html.ios-standalone select {
 
 .section-head {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  font-size: 0.67rem;
-  font-weight: 800;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--text-muted);
+  color: var(--text-primary);
+  line-height: 1.18;
   flex-shrink: 0;
 }
 
@@ -1081,7 +1169,7 @@ html.ios-standalone select {
     border-radius: 8px;
   }
   .slice-title {
-    font-size: 0.81rem;
+    font-size: 0.85rem;
   }
   .sc-1 .blk-ico,
   .sc-2 .blk-ico,
@@ -1094,15 +1182,18 @@ html.ios-standalone select {
     bottom: 9px;
   }
   .context-panel {
-    height: 76px;
+    height: 82px;
     padding: 6px 8px;
+    gap: 5px;
+  }
+  .segmented-2 {
+    height: 38px;
   }
   .seg-choice {
-    height: 26px;
-    font-size: 0.71rem;
+    font-size: 0.73rem;
   }
   .ctx-row-2 {
-    height: 28px;
+    height: 26px;
   }
   .evac-dur-group,
   .people-stepper {
@@ -1530,31 +1621,31 @@ html.ios-standalone .checklist-scroll {
 }
 
 /* =========================================================================
-   PIED DE PAGE PERMANENT : LEXIQUE + HEURE DE COUCHER MISE EN ÉVIDENCE
+   PIED DE PAGE AFFINÉ : LEXIQUE + HORS LIGNE ✓ + HEURE DE COUCHER
    ========================================================================= */
 .app-footer {
   flex-shrink: 0;
-  padding: 8px 13px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 5px 11px calc(6px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-header);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   z-index: 10;
 }
 
 .lex-footer-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
+  gap: 5px;
+  padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   color: var(--text-primary);
   font-size: 0.76rem;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -1563,9 +1654,22 @@ html.ios-standalone .checklist-scroll {
   color: var(--accent-amber);
 }
 
+.offline-footer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  padding: 4px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
 .offline-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: var(--accent-emerald);
   display: inline-block;
@@ -1579,15 +1683,17 @@ html.ios-standalone .checklist-scroll {
   border: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
+  gap: 5px;
+  padding: 4px 10px;
   border-radius: 999px;
   background: var(--sunset-bg);
   color: var(--sunset-ink);
-  font-size: 0.79rem;
-  font-weight: 800;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.76rem;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
 }
 
 /* =========================================================================
