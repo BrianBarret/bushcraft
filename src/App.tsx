@@ -26,7 +26,7 @@ import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 
-export const APP_VERSION = '2.4.1';
+export const APP_VERSION = '2.4.3';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
@@ -58,7 +58,7 @@ function loadJSON<T>(key: string, fallback: T): T {
 }
 
 const PAGE_TITLES: Record<PageId, string> = {
-  home: '🧭 Où en es-tu ?',
+  home: 'Bivouac & Braise',
   'checklist-materiel': 'Checklist Matériel',
   'checklist-vetements': 'Checklist Vêtements',
   'checklist-alimentation': 'Checklist Alimentation',
@@ -327,16 +327,23 @@ export const App: React.FC = () => {
   };
 
   const showInstallPill = currentPage === 'home' && !isStandalone;
+  const baseUrl = import.meta.env.BASE_URL || '/';
 
   return (
     <div className={`app-shell ${showInstallPill ? 'has-install-pill' : ''}`}>
-      {/* EN-TÊTE UNIQUE : Titre parlant (ou Retour ←) + 3 Thèmes (Savane / Sombre / Nuit) */}
+      {/* EN-TÊTE UNIQUE : Logo + Nom de l'appli (ou Retour ←) + 3 Thèmes (Savane / Sombre / Nuit) */}
       <header className="app-header">
         <div className="header-left">
-          {currentPage !== 'home' && (
+          {currentPage !== 'home' ? (
             <button type="button" className="back-btn" onClick={goBack} aria-label="Retour">
               <ArrowLeft size={18} />
             </button>
+          ) : (
+            <img
+              src={`${baseUrl}logo-header.png`}
+              alt="Logo"
+              className="app-header-logo"
+            />
           )}
           <div className="app-title-main">
             {currentPage === 'choice-guide' && activeGuideItem
@@ -539,7 +546,7 @@ export const App: React.FC = () => {
           <div className="modal-sheet" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <strong className="display-font" style={{ fontSize: '1.08rem' }}>
-                Installer Sylva hors ligne (v{APP_VERSION})
+                Installer Bivouac &amp; Braise hors ligne (v{APP_VERSION})
               </strong>
               <button type="button" className="back-btn" onClick={() => setShowInstallHelp(false)}>
                 <X size={17} />

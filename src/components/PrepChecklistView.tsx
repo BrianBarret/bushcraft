@@ -147,16 +147,18 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
                 onClick={() => onToggleItem(item.id)}
                 style={{ cursor: 'pointer' }}
               >
+                {/* Ligne 1 : Titre complet (jamais poussé par un badge) */}
                 <div className="check-name">
-                  {item.fiveC && <span className="five-c-badge">5C • {item.fiveC}</span>}
                   {isRainItem ? '🌧️ ' : ''}
                   {name}
                 </div>
-                <div className="check-note">
-                  <strong className="mono" style={{ color: 'var(--accent-amber)' }}>
-                    ~{formatWeight(w)}
-                  </strong>
-                  {zLabel ? ` • ${zLabel}` : ''} — {note}
+                {/* Ligne 2 : Détail complet de l'item */}
+                <div className="check-note">{note}</div>
+                {/* Ligne 3 : Pilules 5C, masse & zone de rangement */}
+                <div className="check-meta-row">
+                  {item.fiveC && <span className="five-c-badge">5C • {item.fiveC}</span>}
+                  {w > 0 && <span className="check-chip weight mono">~{formatWeight(w)}</span>}
+                  {zLabel && <span className="check-chip">{zLabel}</span>}
                 </div>
               </div>
               <button
