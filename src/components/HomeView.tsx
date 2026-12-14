@@ -532,7 +532,7 @@ export const HomeView: React.FC<Props> = ({
               </div>
               <div className="biv-title">Tente / Tarp</div>
               <div className="biv-desc">
-                {isForet ? 'A-Frame, Appentis, Diamant, Tente' : 'Pyramide sans arbre & Tente'}
+                {isForet ? 'Tarp 2 arbres & Tente' : 'Pyramide & Tente'}
               </div>
             </button>
 
@@ -543,7 +543,7 @@ export const HomeView: React.FC<Props> = ({
               </div>
               <div className="biv-title">Feu</div>
               <div className="biv-desc">
-                {isForet ? 'Firesteel, briquet & foyers' : 'Foyer Dakota coupe-vent'}
+                {isForet ? 'Firesteel & 3 foyers' : 'Foyer Dakota coupe-vent'}
               </div>
             </button>
 
@@ -554,7 +554,7 @@ export const HomeView: React.FC<Props> = ({
               </div>
               <div className="biv-title">Eau</div>
               <div className="biv-desc">
-                {isForet ? 'Sources, filtre & ébullition' : 'Réserves, rosée & purification'}
+                {isForet ? 'Sources & purification' : 'Réserves & purification'}
               </div>
             </button>
 
@@ -564,7 +564,7 @@ export const HomeView: React.FC<Props> = ({
                 <Compass size={26} />
               </div>
               <div className="biv-title">Nœuds</div>
-              <div className="biv-desc">Par situation + 12 vidéos</div>
+              <div className="biv-desc">Situations &amp; 12 vidéos</div>
             </button>
 
             <button type="button" className="biv-card full" onClick={() => onNavigate('map')}>
