@@ -167,21 +167,11 @@ export const HomeView: React.FC<Props> = ({
         ? '39.5,1 72.5,1 60.5,99 27.5,99'
         : '72.5,1 99,1 99,99 60.5,99';
 
-  const evacWaterTotal =
-    evacMode === 'sac'
-      ? 2 * (evacDuration === '48h' ? 2 : 1) * evacPeople
-      : 3 * (maisonHorizon === '15j' ? 15 : 7) * evacPeople;
-
   return (
     <div className="home-body">
       {/* 1) MENU PRINCIPAL EN BIAIS — GRAVURE TOPO (hauteurs strictement fixes) */}
       <div className="slash-deck-wrap">
-        <div className="section-head">
-          <span>1. Ma situation principale</span>
-          <span>
-            {situation === 'prep' ? 'Préparation' : situation === 'bivouac' ? 'Terrain' : 'Autonomie'}
-          </span>
-        </div>
+        <div className="section-head">1. Ma situation</div>
 
         <div className="slash-deck" role="tablist" aria-label="Situation principale">
           {/* Tranche 1 : Préparer ma sortie */}
@@ -351,20 +341,23 @@ export const HomeView: React.FC<Props> = ({
 
           <div className="ctx-row-2">
             <div
-              className={`rain-toggle-row ${rain ? 'on' : ''}`}
-              role="switch"
+              className={`rain-simple-check ${rain ? 'on' : ''}`}
+              role="checkbox"
               aria-checked={rain}
               tabIndex={0}
               onClick={onToggleRain}
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onToggleRain()}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onToggleRain();
+                }
+              }}
             >
-              <span className="rain-title">
-                <CloudRain size={15} /> Pluie possible
+              <span className="rain-checkbox-box" aria-hidden="true">
+                {rain ? '✓' : ''}
               </span>
-              <span className="rain-status">{rain ? 'Activée' : 'Option'}</span>
-              <div className="switch-track">
-                <div className="switch-thumb" />
-              </div>
+              <CloudRain size={15} />
+              <span>Pluie possible</span>
             </div>
           </div>
         </div>
@@ -390,13 +383,10 @@ export const HomeView: React.FC<Props> = ({
           </div>
 
           <div className="ctx-row-2">
-            <div className="biv-info-bar">
-              <span>
-                {isForet
-                  ? '🌲 Abri 2 arbres, foyer classique & sources'
-                  : '🏜️ Abri bas sur bâton, foyer tranchée & eau'}
-              </span>
-              <span style={{ color: 'var(--accent-emerald)', flexShrink: 0 }}>Adapté</span>
+            <div className="biv-micro-note">
+              {isForet
+                ? '🌲 Abri 2 arbres, foyer classique & sources'
+                : '🏜️ Abri bas sur bâton, foyer tranchée & eau'}
             </div>
           </div>
         </div>
@@ -488,13 +478,7 @@ export const HomeView: React.FC<Props> = ({
       {/* 3) MOITIÉ INFÉRIEURE : CHECKLISTS COMPACTES OU MODULES TERRAIN CENTRÉS & AGRANDIS */}
       {situation === 'prep' && (
         <div className="proposals-zone">
-          <div className="section-head">
-            <span>2. Mes 3 checklists dédiées</span>
-            <span>
-              {season === 'ete' ? 'Été' : '3 saisons'}
-              {rain ? ' + Pluie' : ''}
-            </span>
-          </div>
+          <div className="section-head">2. Mes 3 checklists dédiées</div>
 
           <div className="prep-list">
             {CHECKLIST_CATEGORIES.map((cat) => {
@@ -533,23 +517,12 @@ export const HomeView: React.FC<Props> = ({
               );
             })}
           </div>
-
-          <div className="sub-summary-strip">
-            <span>
-              📌 {season === 'ete' ? '1 nuit estivale' : '1–2 nuits 3 saisons'}
-              {rain ? ' • Pluie activée' : ''}
-            </span>
-            <strong style={{ color: 'var(--accent-amber)', whiteSpace: 'nowrap' }}>Hors ligne ✓</strong>
-          </div>
         </div>
       )}
 
       {situation === 'bivouac' && (
         <div className="proposals-zone">
-          <div className="section-head">
-            <span>2. Modules terrain (choix rapide)</span>
-            <span>{isForet ? 'Arboré' : 'Désert / Ouvert'}</span>
-          </div>
+          <div className="section-head">2. Modules terrain</div>
 
           <div className="biv-grid">
             <button type="button" className="biv-card" onClick={() => onNavigate('tarp')}>
@@ -611,12 +584,7 @@ export const HomeView: React.FC<Props> = ({
       {situation === 'evac' && (
         <div className="proposals-zone">
           <div className="section-head">
-            <span>{evacMode === 'sac' ? '2. Checklists sac d’évacuation' : '2. Checklists réserves maison'}</span>
-            <span>
-              {evacMode === 'sac' ? (evacDuration === '48h' ? '48 h' : '24 h') : horizonLabel(maisonHorizon)}
-              {' • '}
-              {evacPeople === 1 ? 'Seul' : `×${evacPeople}`}
-            </span>
+            {evacMode === 'sac' ? '2. Checklists sac d’évacuation' : '2. Checklists réserves maison'}
           </div>
 
           <div className="prep-list">
@@ -657,20 +625,8 @@ export const HomeView: React.FC<Props> = ({
               );
             })}
           </div>
-
-          <div className="sub-summary-strip">
-            <span>
-              📌 {evacMode === 'sac' ? `Sac ${evacDuration}` : `Maison ${horizonLabel(maisonHorizon)}`} •{' '}
-              <strong>{evacWaterTotal} L</strong> d’eau ({evacPeople === 1 ? '1 pers.' : `${evacPeople} pers.`})
-            </span>
-            <strong style={{ color: 'var(--accent-amber)', whiteSpace: 'nowrap' }}>Hors ligne ✓</strong>
-          </div>
         </div>
       )}
     </div>
   );
 };
-
-function horizonLabel(h: MaisonHorizon): string {
-  return h === '15j' ? '15 jours' : '7 jours';
-}
