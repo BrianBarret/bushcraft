@@ -839,9 +839,10 @@ export const MapToolsView: React.FC<Props> = ({
           <div
             style={{
               position: 'absolute',
-              bottom: 10,
+              top: 10,
               left: 10,
-              right: 10,
+              right: 52,
+              zIndex: 5,
               padding: '7px 11px',
               borderRadius: 11,
               background: 'var(--bg-surface)',
@@ -859,7 +860,7 @@ export const MapToolsView: React.FC<Props> = ({
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
               <MapPin size={14} color="var(--accent-amber)" style={{ flexShrink: 0 }} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                Point cliqué prêt — valide le repère juste dessous
+                Point cliqué — valide ci-dessous
               </span>
             </span>
             <button
