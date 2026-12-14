@@ -1,4 +1,23 @@
-export type TabId = 'home' | 'knots' | 'tarp' | 'fire' | 'survival' | 'map';
+export type ThemeId = 'savane' | 'sombre' | 'nuit';
+
+export type SituationId = 'prep' | 'bivouac';
+export type PrepSeason = 'ete' | '3s';
+export type BivouacEnv = 'foret' | 'ouvert';
+
+export type ChecklistCategoryId = 'materiel' | 'vetements' | 'alimentation';
+
+export type PageId =
+  | 'home'
+  | 'checklist-materiel'
+  | 'checklist-vetements'
+  | 'checklist-alimentation'
+  | 'choice-guide'
+  | 'lexique'
+  | 'tarp'
+  | 'fire'
+  | 'water'
+  | 'knots'
+  | 'map';
 
 export type ScenarioId =
   | 'ridgeline-trees'
@@ -50,15 +69,32 @@ export interface Waypoint {
   createdAt: string;
 }
 
-export interface ChecklistItem {
-  id: string;
-  label: string;
-  checked: boolean;
+export interface PrepGuideSection {
+  heading: string;
+  points: string[];
 }
 
-export interface ChecklistGroup {
+export interface PrepItemDef {
   id: string;
-  title: string;
-  subtitle: string;
-  items: ChecklistItem[];
+  category: ChecklistCategoryId;
+  nameEte: string;
+  name3s?: string;
+  noteEte: string;
+  note3s?: string;
+  noteRain?: string;
+  onlySeason?: PrepSeason;
+  onlyRain?: boolean;
+  guideTitle: string;
+  guideSummary: string;
+  guideSections: PrepGuideSection[];
+  guideMistake: string;
+}
+
+export interface LexiqueEntry {
+  id: string;
+  term: string;
+  aliases?: string[];
+  category: 'Abri & Cordes' | 'Nœuds' | 'Feu' | 'Couchage & Camp' | 'Eau & Sécurité';
+  definition: string;
+  example?: string;
 }

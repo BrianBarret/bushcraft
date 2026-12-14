@@ -1,213 +1,297 @@
-import React, { useMemo, useState } from 'react';
-import {
-  ChevronRight,
-  Flame,
-  HeartPulse,
-  Map as MapIcon,
-  Search,
-  Star,
-  Sunset,
-  Tent,
-  Compass
-} from 'lucide-react';
-import { KNOTS, KNOT_SCENARIOS } from '../data/knots';
-import { ScenarioId, TabId } from '../types';
-import { calculateSolarInfo, formatTime } from '../utils/solar';
-import { KnotScenarioIllustration } from './KnotScenarioIllustrations';
+import React from 'react';
+import { Backpack, CloudRain, Compass, Droplets, Flame, MapPin, Shirt, Tent, Utensils } from 'lucide-react';
+import { CHECKLIST_CATEGORIES, getActivePrepItems } from '../data/preparation';
+import { BivouacEnv, ChecklistCategoryId, PageId, PrepSeason, SituationId } from '../types';
 
 interface Props {
-  position: { lat: number; lng: number };
-  favorites: string[];
-  onNavigate: (tab: TabId) => void;
-  onOpenScenario: (id: ScenarioId) => void;
-  onOpenKnot: (id: string) => void;
+  situation: SituationId;
+  onChangeSituation: (s: SituationId) => void;
+  season: PrepSeason;
+  onChangeSeason: (s: PrepSeason) => void;
+  rain: boolean;
+  onToggleRain: () => void;
+  bivEnv: BivouacEnv;
+  onChangeBivEnv: (e: BivouacEnv) => void;
+  checkedIds: Record<string, boolean>;
+  onNavigate: (page: PageId) => void;
 }
 
+const CAT_ICON: Record<ChecklistCategoryId, { icon: React.ReactNode; bg: string; color: string }> = {
+  materiel: {
+    icon: <Backpack size={21} />,
+    bg: 'var(--accent-amber-soft)',
+    color: 'var(--accent-amber)'
+  },
+  vetements: {
+    icon: <Shirt size={21} />,
+    bg: 'var(--accent-emerald-soft)',
+    color: 'var(--accent-emerald)'
+  },
+  alimentation: {
+    icon: <Utensils size={21} />,
+    bg: 'var(--accent-sky-soft)',
+    color: 'var(--accent-sky)'
+  }
+};
+
 export const HomeView: React.FC<Props> = ({
-  position,
-  favorites,
-  onNavigate,
-  onOpenScenario,
-  onOpenKnot
+  situation,
+  onChangeSituation,
+  season,
+  onChangeSeason,
+  rain,
+  onToggleRain,
+  bivEnv,
+  onChangeBivEnv,
+  checkedIds,
+  onNavigate
 }) => {
-  const [query, setQuery] = useState('');
+  const isForet = bivEnv === 'foret';
 
-  const solar = useMemo(
-    () => calculateSolarInfo(position.lat, position.lng, new Date()),
-    [position.lat, position.lng]
-  );
-
-  const searchResults = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return KNOTS.filter(
-      (k) =>
-        k.name.toLowerCase().includes(q) ||
-        k.category.toLowerCase().includes(q) ||
-        k.summary.toLowerCase().includes(q)
-    ).slice(0, 5);
-  }, [query]);
-
-  const favKnots = KNOTS.filter((k) => favorites.includes(k.id));
+  const getCategorySubtitle = (catId: ChecklistCategoryId) => {
+    if (catId === 'materiel') {
+      return (
+        (season === 'ete'
+          ? 'Sac 35 L, couteau, paracorde, tarp, duvet été'
+          : 'Sac 50 L, couteau, tapis R≥3,5, duvet 0–5 °C') +
+        (rain ? ' + étanchéité pluie' : '')
+      );
+    }
+    if (catId === 'vetements') {
+      return (
+        (season === 'ete'
+          ? 'Textile technique (0 coton), polaire légère, chaussures'
+          : 'Mérinos, polaire, doudoune, bonnet, gants, tenue nuit') +
+        (rain ? ' + veste imperméable' : '')
+      );
+    }
+    return (
+      (season === 'ete'
+        ? 'Gourde 2 L, filtre/pastilles, popote, repas 1 soir'
+        : 'Rations 2 jours, réchaud, gourde inox + réserve') +
+      (rain ? ' + boisson chaude' : '')
+    );
+  };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* Hero Field Bar: Sunset Countdown + Quick Search */}
-      <div
-        className="card"
-        style={{
-          background: 'linear-gradient(145deg, var(--bg-elevated), var(--bg-surface))',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 14
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <div>
-            <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
-              Pense-bête Bushcraft
-            </h1>
-            <p style={{ margin: '2px 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-              100 % hors ligne • Accès direct aux gestes de terrain
-            </p>
-          </div>
+    <div className="home-body">
+      {/* MOITIÉ SUPÉRIEURE : 2 Situations (gauche sélectionnée par défaut) + Contexte */}
+      <div className="situation-zone">
+        <div className="sit-grid">
           <button
-            className="icon-pill-btn"
-            style={{ background: 'var(--accent-amber-soft)', borderColor: 'var(--accent-amber)', color: 'var(--accent-amber)' }}
-            onClick={() => onNavigate('map')}
+            type="button"
+            className={`sit-card ${situation === 'prep' ? 'active' : ''}`}
+            onClick={() => onChangeSituation('prep')}
           >
-            <Sunset size={15} />
-            Coucher {formatTime(solar.sunset)}
+            <span className="sit-badge">À la maison</span>
+            <span className="sit-title">Je prépare ma sortie</span>
+            <span className="sit-hint">Checklists &amp; guides choix</span>
+            <span className="sit-arrow" />
+          </button>
+
+          <button
+            type="button"
+            className={`sit-card ${situation === 'bivouac' ? 'active' : ''}`}
+            onClick={() => onChangeSituation('bivouac')}
+          >
+            <span className="sit-badge">Sur le terrain</span>
+            <span className="sit-title">Sur mon lieu de Bivouac</span>
+            <span className="sit-hint">Abri, feu, eau, nœuds, GPS</span>
+            <span className="sit-arrow" />
           </button>
         </div>
 
-        <div className="search-box">
-          <Search size={18} color="var(--text-muted)" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Recherche rapide (ex: chaise, tarp, prusik, tendeur…)"
-          />
-        </div>
-
-        {searchResults.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {searchResults.map((k) => (
+        {situation === 'prep' ? (
+          <div className="context-panel">
+            <div className="context-label">Durée / Saison</div>
+            <div className="segmented-2">
               <button
-                key={k.id}
-                onClick={() => onOpenKnot(k.id)}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: '10px 12px',
-                  borderRadius: 10,
-                  border: '1px solid var(--border-subtle)',
-                  background: 'var(--bg-base)',
-                  cursor: 'pointer',
-                  textAlign: 'left'
-                }}
+                type="button"
+                className={`seg-choice ${season === 'ete' ? 'selected' : ''}`}
+                onClick={() => onChangeSeason('ete')}
               >
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{k.name}</div>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>{k.category}</div>
-                </div>
-                <ChevronRight size={16} color="var(--accent-amber)" />
+                ☀️ 1 nuit estivale
               </button>
-            ))}
+              <button
+                type="button"
+                className={`seg-choice ${season === '3s' ? 'selected' : ''}`}
+                onClick={() => onChangeSeason('3s')}
+              >
+                🍂 1–2 nuits 3 saisons
+              </button>
+            </div>
+
+            {/* Option cumulative BLEU FROID — 1 ligne fixe (zéro scroll) */}
+            <div
+              className={`rain-toggle-row ${rain ? 'on' : ''}`}
+              role="switch"
+              aria-checked={rain}
+              tabIndex={0}
+              onClick={onToggleRain}
+              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onToggleRain()}
+            >
+              <span className="rain-title">
+                <CloudRain size={15} /> Pluie possible
+              </span>
+              <span className="rain-status">{rain ? 'Activé' : 'Option'}</span>
+              <div className="switch-track">
+                <div className="switch-thumb" />
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="context-panel">
+            <div className="context-label">Mon milieu (adapte les montages d’abri &amp; le feu)</div>
+            <div className="segmented-2">
+              <button
+                type="button"
+                className={`seg-choice ${isForet ? 'selected' : ''}`}
+                onClick={() => onChangeBivEnv('foret')}
+              >
+                🌲 Milieu arboré
+              </button>
+              <button
+                type="button"
+                className={`seg-choice ${!isForet ? 'selected' : ''}`}
+                onClick={() => onChangeBivEnv('ouvert')}
+              >
+                🏜️ Désert / Ouvert
+              </button>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Visual Scenario Preview: "Quelle est ta situation ?" */}
-      <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 7 }}>
-            <Compass size={18} color="var(--accent-amber)" /> Quel nœud pour ma situation ?
-          </h2>
-          <button
-            onClick={() => onNavigate('knots')}
-            style={{ border: 'none', background: 'transparent', color: 'var(--accent-amber)', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
-          >
-            Voir les 6 cas →
-          </button>
-        </div>
+      {/* MOITIÉ INFÉRIEURE : Propositions liées à la situation */}
+      {situation === 'prep' ? (
+        <div className="proposals-zone">
+          <div className="section-head">
+            <span>Mes 3 checklists dédiées</span>
+            <span>
+              {season === 'ete' ? 'Été' : '3 saisons'}
+              {rain ? ' + Pluie' : ''}
+            </span>
+          </div>
 
-        <div className="scenario-grid">
-          {KNOT_SCENARIOS.slice(0, 3).map((sc) => (
-            <button key={sc.id} className="scenario-card" onClick={() => onOpenScenario(sc.id)}>
-              <div className="scenario-visual">
-                <KnotScenarioIllustration scenarioId={sc.id} />
+          <div className="prep-list">
+            {CHECKLIST_CATEGORIES.map((cat) => {
+              const items = getActivePrepItems(cat.id, season, rain);
+              const done = items.filter((it) => checkedIds[it.id]).length;
+              const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+              const visual = CAT_ICON[cat.id];
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className="prep-card"
+                  onClick={() => onNavigate(cat.pageId)}
+                >
+                  <div className="card-ico" style={{ background: visual.bg, color: visual.color }}>
+                    {visual.icon}
+                  </div>
+                  <div className="prep-info">
+                    <div className="prep-title">
+                      <span>{cat.title}</span>
+                      {rain && <span className="rain-badge">{cat.rainBadge}</span>}
+                    </div>
+                    <div className="prep-sub">{getCategorySubtitle(cat.id)}</div>
+                    <div className="prep-meta">
+                      <span>
+                        {done} / {items.length} prêts
+                      </span>
+                      <span className="mini-bar">
+                        <span style={{ width: `${pct}%` }} />
+                      </span>
+                    </div>
+                  </div>
+                  <span style={{ color: 'var(--accent-amber)', fontWeight: 800, fontSize: '1.1rem' }}>›</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <div className="proposals-zone">
+          <div className="section-head">
+            <span>Modules terrain (5 accès)</span>
+            <span>{isForet ? 'Arboré' : 'Désert / Ouvert'}</span>
+          </div>
+
+          <div className="biv-grid">
+            <button type="button" className="biv-card" onClick={() => onNavigate('tarp')}>
+              <div className="biv-top">
+                <Tent size={21} color="var(--accent-emerald)" />
+                <span className="biv-tag">{isForet ? '2 arbres' : 'Sans arbre'}</span>
               </div>
-              <div className="scenario-body">
-                <h3 className="scenario-title">{sc.title}</h3>
-                <p className="scenario-sub">{sc.subtitle}</p>
+              <div>
+                <div className="biv-title">Tente / Tarp</div>
+                <div className="biv-desc">
+                  {isForet
+                    ? 'A-Frame, Appentis, Diamant entre arbres'
+                    : 'Tente autoportante ou Tarp bas sur bâtons'}
+                </div>
               </div>
             </button>
-          ))}
-        </div>
-      </div>
 
-      {/* Quick Module Shortcuts */}
-      <div className="grid-2">
-        <div className="card card-interactive" onClick={() => onNavigate('tarp')} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 46, height: 46, borderRadius: 14, background: 'var(--accent-emerald-soft)', color: 'var(--accent-emerald)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-            <Tent size={22} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>Montage de Tarp</div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>A-Frame, Appentis, Diamant, Vent fort</div>
-          </div>
-          <ChevronRight size={18} color="var(--text-muted)" />
-        </div>
+            <button type="button" className="biv-card" onClick={() => onNavigate('fire')}>
+              <div className="biv-top">
+                <Flame size={21} color="var(--accent-amber)" />
+                <span className="biv-tag">3 méthodes</span>
+              </div>
+              <div>
+                <div className="biv-title">Feu</div>
+                <div className="biv-desc">
+                  {isForet
+                    ? 'Trouver combustible, démarrer et entretenir'
+                    : 'Foyer tranchée / Dakota coupe-vent, bois sec'}
+                </div>
+              </div>
+            </button>
 
-        <div className="card card-interactive" onClick={() => onNavigate('fire')} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 46, height: 46, borderRadius: 14, background: 'var(--accent-amber-soft)', color: 'var(--accent-amber)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-            <Flame size={22} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>Faire un feu (3 méthodes)</div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Firesteel, temps humide, arc à feu</div>
-          </div>
-          <ChevronRight size={18} color="var(--text-muted)" />
-        </div>
+            <button type="button" className="biv-card" onClick={() => onNavigate('water')}>
+              <div className="biv-top">
+                <Droplets size={21} color="var(--accent-sky)" />
+                <span className="biv-tag ok">Vital</span>
+              </div>
+              <div>
+                <div className="biv-title">Eau</div>
+                <div className="biv-desc">
+                  {isForet
+                    ? 'Sources, filtration, ébullition, pastilles'
+                    : 'Réserves, oueds, rosée & purification'}
+                </div>
+              </div>
+            </button>
 
-        <div className="card card-interactive" onClick={() => onNavigate('survival')} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 46, height: 46, borderRadius: 14, background: 'var(--accent-rose-soft)', color: 'var(--accent-rose)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-            <HeartPulse size={22} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>Eau, Secours &amp; Sac</div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Purification, urgences, bois, checklists</div>
-          </div>
-          <ChevronRight size={18} color="var(--text-muted)" />
-        </div>
+            <button type="button" className="biv-card" onClick={() => onNavigate('knots')}>
+              <div className="biv-top">
+                <Compass size={21} color="var(--accent-amber)" />
+                <span className="biv-tag">Les 12</span>
+              </div>
+              <div>
+                <div className="biv-title">Nœuds</div>
+                <div className="biv-desc">Choisir par cas + 12 vidéos hors ligne</div>
+              </div>
+            </button>
 
-        <div className="card card-interactive" onClick={() => onNavigate('map')} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 46, height: 46, borderRadius: 14, background: 'var(--accent-sky-soft)', color: 'var(--accent-sky)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-            <MapIcon size={22} />
-          </div>
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: '0.98rem' }}>Carte Vectorielle &amp; SOS</div>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>MapLibre, PMTiles, waypoints, GPS</div>
-          </div>
-          <ChevronRight size={18} color="var(--text-muted)" />
-        </div>
-      </div>
-
-      {/* Pinned Favorite Knots */}
-      {favKnots.length > 0 && (
-        <div className="card">
-          <div style={{ fontWeight: 700, fontSize: '0.94rem', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Star size={16} color="var(--accent-amber)" fill="var(--accent-amber)" /> Mes nœuds favoris
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {favKnots.map((k) => (
-              <button key={k.id} className="btn" onClick={() => onOpenKnot(k.id)}>
-                {k.name}
-              </button>
-            ))}
+            <button type="button" className="biv-card full" onClick={() => onNavigate('map')}>
+              <div
+                className="card-ico"
+                style={{
+                  background: 'var(--accent-sky-soft)',
+                  color: 'var(--accent-sky)',
+                  width: 40,
+                  height: 40
+                }}
+              >
+                <MapPin size={20} />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="biv-title">GPS — Carte Topo &amp; Repères</div>
+                <div className="biv-desc">Marquer des points (camp, voiture, eau) + géolocalisation + SOS</div>
+              </div>
+              <span style={{ color: 'var(--accent-amber)', fontWeight: 800, fontSize: '1.1rem' }}>›</span>
+            </button>
           </div>
         </div>
       )}

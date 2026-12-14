@@ -630,10 +630,10 @@ export const MapToolsView: React.FC<Props> = ({
               left: 10,
               padding: '5px 10px',
               borderRadius: 999,
-              background: 'rgba(12,18,14,0.85)',
+              background: 'var(--bg-surface)',
               border: '1px solid var(--border-subtle)',
               fontSize: '0.74rem',
-              color: 'var(--text-secondary)',
+              color: 'var(--text-primary)',
               pointerEvents: 'none'
             }}
           >
@@ -649,7 +649,7 @@ export const MapToolsView: React.FC<Props> = ({
               right: 52,
               padding: '8px 12px',
               borderRadius: 10,
-              background: 'rgba(12,18,14,0.92)',
+              background: 'var(--bg-surface)',
               border: '1px solid var(--accent-amber)',
               fontSize: '0.76rem',
               color: 'var(--text-primary)',

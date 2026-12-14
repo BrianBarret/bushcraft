@@ -1,28 +1,42 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, BookOpen, Download, Sunset, X } from 'lucide-react';
 import {
-  Compass,
-  Eye,
-  Flame,
-  HeartPulse,
-  Home,
-  Map as MapIcon,
-  Tent,
-  Trees
-} from 'lucide-react';
-import { ChecklistGroup, ScenarioId, TabId, Waypoint } from './types';
+  BivouacEnv,
+  PageId,
+  PrepItemDef,
+  PrepSeason,
+  ScenarioId,
+  SituationId,
+  ThemeId,
+  Waypoint
+} from './types';
 import { HomeView } from './components/HomeView';
+import { ChoiceGuideView, PrepChecklistView } from './components/PrepChecklistView';
+import { LexiqueView } from './components/LexiqueView';
 import { KnotsView } from './components/KnotsView';
 import { TarpView } from './components/TarpView';
 import { FireView } from './components/FireView';
-import { DEFAULT_CHECKLISTS, SurvivalView } from './components/SurvivalView';
+import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
+import { calculateSolarInfo, formatTime } from './utils/solar';
+
+export const APP_VERSION = '2.0.0';
 
 const STORAGE_KEYS = {
+  theme: 'sylva_theme_v2',
+  situation: 'sylva_situation_v2',
+  season: 'sylva_season_v2',
+  rain: 'sylva_rain_v2',
+  bivEnv: 'sylva_biv_env_v2',
+  prepChecked: 'sylva_prep_checked_v2',
   favorites: 'sylva_favorites_v1',
-  waypoints: 'sylva_waypoints_v1',
-  checklists: 'sylva_checklists_v1',
-  night: 'sylva_night_mode_v1'
+  waypoints: 'sylva_waypoints_v1'
 };
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
 
 function loadJSON<T>(key: string, fallback: T): T {
   try {
@@ -33,12 +47,59 @@ function loadJSON<T>(key: string, fallback: T): T {
   }
 }
 
+const PAGE_TITLES: Record<PageId, string> = {
+  home: '🧭 Où en es-tu ?',
+  'checklist-materiel': 'Checklist Matériel',
+  'checklist-vetements': 'Checklist Vêtements',
+  'checklist-alimentation': 'Checklist Alimentation',
+  'choice-guide': 'Aide au choix',
+  lexique: '📖 Lexique Bushcraft',
+  tarp: 'Tente / Tarp',
+  fire: 'Feu',
+  water: 'Eau & Secours',
+  knots: 'Les 12 Nœuds',
+  map: 'GPS & Carte Topo'
+};
+
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<TabId>('home');
-  const [nightMode, setNightMode] = useState<boolean>(() =>
-    loadJSON<boolean>(STORAGE_KEYS.night, false)
+  const [pageStack, setPageStack] = useState<PageId[]>(['home']);
+  const currentPage = pageStack[pageStack.length - 1];
+
+  const [theme, setTheme] = useState<ThemeId>(() => {
+    const saved = localStorage.getItem(STORAGE_KEYS.theme);
+    return saved === 'sombre' || saved === 'nuit' || saved === 'savane' ? saved : 'savane';
+  });
+
+  // Toujours le choix de gauche ("prep") sélectionné par défaut au démarrage (selon croquis)
+  const [situation, setSituation] = useState<SituationId>('prep');
+  const [season, setSeason] = useState<PrepSeason>(() =>
+    loadJSON<PrepSeason>(STORAGE_KEYS.season, 'ete')
   );
+  const [rain, setRain] = useState<boolean>(() =>
+    loadJSON<boolean>(STORAGE_KEYS.rain, false)
+  );
+  const [bivEnv, setBivEnv] = useState<BivouacEnv>(() =>
+    loadJSON<BivouacEnv>(STORAGE_KEYS.bivEnv, 'foret')
+  );
+
+  const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>(() =>
+    loadJSON<Record<string, boolean>>(STORAGE_KEYS.prepChecked, {
+      'mat-sac': true,
+      'mat-couteau': true
+    })
+  );
+
+  const [activeGuideItem, setActiveGuideItem] = useState<PrepItemDef | null>(null);
+  const [highlightTermId, setHighlightTermId] = useState<string | null>(null);
+
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
+  const [isStandalone, setIsStandalone] = useState<boolean>(() => {
+    const mq = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+    const navStandalone = (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    return mq || navStandalone;
+  });
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
 
   const [favorites, setFavorites] = useState<string[]>(() =>
     loadJSON<string[]>(STORAGE_KEYS.favorites, ['siberian-hitch', 'truckers-hitch', 'prusik', 'bowline'])
@@ -55,10 +116,6 @@ export const App: React.FC = () => {
       }
     ])
   );
-  const [checklists, setChecklists] = useState<ChecklistGroup[]>(() =>
-    loadJSON<ChecklistGroup[]>(STORAGE_KEYS.checklists, DEFAULT_CHECKLISTS)
-  );
-  // Position par défaut : Forêt de Fontainebleau (remplacée dès que l'utilisateur clique GPS)
   const [position, setPosition] = useState<{ lat: number; lng: number; accuracy?: number }>({
     lat: 48.4047,
     lng: 2.7016
@@ -67,21 +124,114 @@ export const App: React.FC = () => {
   const [pendingScenario, setPendingScenario] = useState<ScenarioId | null>(null);
   const [pendingKnotId, setPendingKnotId] = useState<string | null>(null);
 
+  // Sync thème + meta theme-color
   useEffect(() => {
-    document.documentElement.dataset.night = nightMode ? 'true' : 'false';
-    localStorage.setItem(STORAGE_KEYS.night, JSON.stringify(nightMode));
-  }, [nightMode]);
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(STORAGE_KEYS.theme, theme);
+    const colors: Record<ThemeId, string> = {
+      savane: '#e2d1b2',
+      sombre: '#0e2519',
+      nuit: '#000000'
+    };
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', colors[theme]);
+  }, [theme]);
 
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.season, JSON.stringify(season));
+  }, [season]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.rain, JSON.stringify(rain));
+  }, [rain]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.bivEnv, JSON.stringify(bivEnv));
+  }, [bivEnv]);
+
+  // Réseau + cycle d'installation PWA (playbook pwa-mobile-terrain)
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
+    const onBip = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setIsStandalone(true);
+      setDeferredPrompt(null);
+      setShowInstallHelp(false);
+    };
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+    window.addEventListener('beforeinstallprompt', onBip);
+    window.addEventListener('appinstalled', onInstalled);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      window.removeEventListener('beforeinstallprompt', onBip);
+      window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
+
+  // Recalage viewport iOS après fermeture clavier virtuel (playbook pwa-mobile-terrain)
+  useEffect(() => {
+    const onFocusOut = (e: FocusEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+        const reset = () => window.scrollTo(0, 0);
+        reset();
+        window.setTimeout(reset, 120);
+        window.setTimeout(reset, 350);
+      }
+    };
+    document.addEventListener('focusout', onFocusOut);
+    return () => document.removeEventListener('focusout', onFocusOut);
+  }, []);
+
+  const solar = useMemo(
+    () => calculateSolarInfo(position.lat, position.lng, new Date()),
+    [position.lat, position.lng]
+  );
+
+  const navigateTo = (page: PageId) => {
+    setPageStack((prev) => {
+      if (prev[prev.length - 1] === page) return prev;
+      if (page === 'home') return ['home'];
+      return [...prev, page];
+    });
+  };
+
+  const goBack = () => {
+    setPageStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : ['home']));
+  };
+
+  const openLexique = (termId: string | null = null) => {
+    setHighlightTermId(termId);
+    navigateTo('lexique');
+  };
+
+  const openChoiceGuide = (item: PrepItemDef) => {
+    setActiveGuideItem(item);
+    navigateTo('choice-guide');
+  };
+
+  const togglePrepItem = (id: string) => {
+    setCheckedIds((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      localStorage.setItem(STORAGE_KEYS.prepChecked, JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const resetPrepCategory = (ids: string[]) => {
+    setCheckedIds((prev) => {
+      const next = { ...prev };
+      ids.forEach((id) => {
+        next[id] = false;
+      });
+      localStorage.setItem(STORAGE_KEYS.prepChecked, JSON.stringify(next));
+      return next;
+    });
+  };
 
   const toggleFavorite = (id: string) => {
     setFavorites((prev) => {
@@ -107,80 +257,147 @@ export const App: React.FC = () => {
     });
   };
 
-  const updateChecklists = (next: ChecklistGroup[]) => {
-    setChecklists(next);
-    localStorage.setItem(STORAGE_KEYS.checklists, JSON.stringify(next));
-  };
-
-  const openScenario = (id: ScenarioId) => {
-    setPendingScenario(id);
-    setActiveTab('knots');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const openKnot = (id: string) => {
     setPendingKnotId(id);
-    setActiveTab('knots');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateTo('knots');
   };
 
-  const navItems: { id: TabId; label: string; icon: React.ReactNode }[] = [
-    { id: 'home', label: 'Accueil', icon: <Home size={20} /> },
-    { id: 'knots', label: 'Nœuds', icon: <Compass size={20} /> },
-    { id: 'tarp', label: 'Tarp', icon: <Tent size={20} /> },
-    { id: 'fire', label: 'Feu', icon: <Flame size={20} /> },
-    { id: 'survival', label: 'Terrain', icon: <HeartPulse size={20} /> },
-    { id: 'map', label: 'Carte', icon: <MapIcon size={20} /> }
-  ];
+  const handleInstallClick = async () => {
+    if (deferredPrompt) {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setIsStandalone(true);
+      }
+      setDeferredPrompt(null);
+    } else {
+      setShowInstallHelp(true);
+    }
+  };
+
+  const showInstallPill = currentPage === 'home' && !isStandalone;
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${showInstallPill ? 'has-install-pill' : ''}`}>
+      {/* EN-TÊTE UNIQUE : Titre parlant (ou Retour ←) + 3 Thèmes (Savane / Sombre / Nuit) */}
       <header className="app-header">
-        <button className="brand" onClick={() => setActiveTab('home')}>
-          <div className="brand-badge">
-            <Trees size={19} />
+        <div className="header-left">
+          {currentPage !== 'home' && (
+            <button type="button" className="back-btn" onClick={goBack} aria-label="Retour">
+              <ArrowLeft size={18} />
+            </button>
+          )}
+          <div className="app-title-main">
+            {currentPage === 'choice-guide' && activeGuideItem
+              ? activeGuideItem.guideTitle
+              : PAGE_TITLES[currentPage]}
           </div>
-          <div>
-            <div className="brand-title">Sylva</div>
-            <span className="brand-sub">Guide Bushcraft</span>
-          </div>
-        </button>
+        </div>
 
-        <div className="header-actions">
-          <div
-            className="icon-pill-btn"
-            style={{ cursor: 'default', pointerEvents: 'none' }}
-            title={isOnline ? 'Prêt hors ligne (cache actif)' : 'Mode 100 % hors ligne actif'}
-          >
-            <span className={`offline-dot ${!isOnline ? 'is-offline' : ''}`} />
-            {isOnline ? 'Prêt offline' : 'Hors ligne'}
-          </div>
-          <button
-            className={`icon-pill-btn ${nightMode ? 'active' : ''}`}
-            onClick={() => setNightMode((n) => !n)}
-            title="Mode Vision Nocturne (lumière rouge)"
-          >
-            <Eye size={15} />
-            {nightMode ? 'Nuit ON' : 'Nuit'}
-          </button>
+        <div className="theme-switch" role="group" aria-label="Thème visuel">
+          {(['savane', 'sombre', 'nuit'] as ThemeId[]).map((t) => (
+            <button
+              key={t}
+              type="button"
+              className={`theme-pill ${theme === t ? 'active' : ''}`}
+              onClick={() => setTheme(t)}
+            >
+              {t === 'savane' ? 'Savane' : t === 'sombre' ? 'Sombre' : 'Nuit'}
+            </button>
+          ))}
         </div>
       </header>
 
-      <main className="app-main">
-        {activeTab === 'home' && (
-          <HomeView
-            position={position}
-            favorites={favorites}
-            onNavigate={(t) => {
-              setActiveTab(t);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onOpenScenario={openScenario}
-            onOpenKnot={openKnot}
-          />
-        )}
+      {/* PILULE TEMPORAIRE INSTALLER L'APPLI (disparaît dès installation PWA) */}
+      {showInstallPill && (
+        <div className="install-pill">
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Download size={14} /> Installer l’appli hors ligne
+          </span>
+          <button type="button" className="install-pill-btn" onClick={handleInstallClick}>
+            Installer
+          </button>
+        </div>
+      )}
 
-        {activeTab === 'knots' && (
+      {/* CONTENU PRINCIPAL */}
+      {currentPage === 'home' && (
+        <HomeView
+          situation={situation}
+          onChangeSituation={setSituation}
+          season={season}
+          onChangeSeason={setSeason}
+          rain={rain}
+          onToggleRain={() => setRain((r) => !r)}
+          bivEnv={bivEnv}
+          onChangeBivEnv={setBivEnv}
+          checkedIds={checkedIds}
+          onNavigate={navigateTo}
+        />
+      )}
+
+      {currentPage === 'checklist-materiel' && (
+        <PrepChecklistView
+          category="materiel"
+          season={season}
+          rain={rain}
+          checkedIds={checkedIds}
+          onToggleItem={togglePrepItem}
+          onResetCategory={resetPrepCategory}
+          onOpenGuide={openChoiceGuide}
+        />
+      )}
+
+      {currentPage === 'checklist-vetements' && (
+        <PrepChecklistView
+          category="vetements"
+          season={season}
+          rain={rain}
+          checkedIds={checkedIds}
+          onToggleItem={togglePrepItem}
+          onResetCategory={resetPrepCategory}
+          onOpenGuide={openChoiceGuide}
+        />
+      )}
+
+      {currentPage === 'checklist-alimentation' && (
+        <PrepChecklistView
+          category="alimentation"
+          season={season}
+          rain={rain}
+          checkedIds={checkedIds}
+          onToggleItem={togglePrepItem}
+          onResetCategory={resetPrepCategory}
+          onOpenGuide={openChoiceGuide}
+        />
+      )}
+
+      {currentPage === 'choice-guide' && activeGuideItem && (
+        <ChoiceGuideView
+          item={activeGuideItem}
+          onOpenTerm={(termId) => openLexique(termId)}
+          onOpenLexique={() => openLexique(null)}
+        />
+      )}
+
+      {currentPage === 'lexique' && <LexiqueView highlightTermId={highlightTermId} />}
+
+      {currentPage === 'tarp' && (
+        <div className="page-scroll">
+          <TarpView bivEnv={bivEnv} onOpenKnot={openKnot} />
+        </div>
+      )}
+
+      {currentPage === 'fire' && (
+        <div className="page-scroll">
+          <FireView bivEnv={bivEnv} />
+        </div>
+      )}
+
+      {currentPage === 'water' && <WaterView bivEnv={bivEnv} />}
+
+      {currentPage === 'knots' && (
+        <div className="page-scroll">
           <KnotsView
             favorites={favorites}
             onToggleFavorite={toggleFavorite}
@@ -191,17 +408,11 @@ export const App: React.FC = () => {
               setPendingKnotId(null);
             }}
           />
-        )}
+        </div>
+      )}
 
-        {activeTab === 'tarp' && <TarpView onOpenKnot={openKnot} />}
-
-        {activeTab === 'fire' && <FireView />}
-
-        {activeTab === 'survival' && (
-          <SurvivalView checklists={checklists} onUpdateChecklists={updateChecklists} />
-        )}
-
-        {activeTab === 'map' && (
+      {currentPage === 'map' && (
+        <div className="page-scroll">
           <MapToolsView
             position={position}
             onUpdatePosition={setPosition}
@@ -209,24 +420,66 @@ export const App: React.FC = () => {
             onAddWaypoint={addWaypoint}
             onDeleteWaypoint={deleteWaypoint}
           />
-        )}
-      </main>
+        </div>
+      )}
 
-      <nav className="bottom-nav" aria-label="Navigation principale">
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            className={`nav-btn ${activeTab === item.id ? 'active' : ''}`}
-            onClick={() => {
-              setActiveTab(item.id);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          >
-            {item.icon}
-            <span>{item.label}</span>
-          </button>
-        ))}
-      </nav>
+      {/* PIED DE PAGE PERMANENT : 📖 LEXIQUE + HEURE DE COUCHER MISE EN ÉVIDENCE */}
+      <footer className="app-footer">
+        <button
+          type="button"
+          className="lex-footer-btn"
+          onClick={() => openLexique(null)}
+          title={isOnline ? 'Prêt hors ligne — Ouvrir le Lexique' : 'Mode 100 % hors ligne actif — Ouvrir le Lexique'}
+        >
+          <span className={`offline-dot ${!isOnline ? 'is-offline' : ''}`} />
+          <BookOpen size={14} />
+          Lexique
+        </button>
+
+        <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>v{APP_VERSION}</span>
+
+        <button
+          type="button"
+          className="sunset-pill mono"
+          onClick={() => navigateTo('map')}
+          title="Ouvrir l’éphéméride solaire et la carte GPS"
+        >
+          <Sunset size={14} />
+          Coucher {formatTime(solar.sunset)}
+        </button>
+      </footer>
+
+      {/* Modale d'aide installation iOS / Android (sans backdrop-filter) */}
+      {showInstallHelp && (
+        <div className="modal-backdrop" onClick={() => setShowInstallHelp(false)}>
+          <div className="modal-sheet" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <strong className="display-font" style={{ fontSize: '1.08rem' }}>
+                Installer Sylva hors ligne (v{APP_VERSION})
+              </strong>
+              <button type="button" className="back-btn" onClick={() => setShowInstallHelp(false)}>
+                <X size={17} />
+              </button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: '0.88rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
+              <div className="card">
+                <strong style={{ color: 'var(--text-primary)' }}>Sur iPhone (Safari) :</strong>
+                <br />
+                1. Touche le bouton <strong>Partager</strong> (carré avec flèche vers le haut) en bas de Safari.
+                <br />
+                2. Choisis <strong>« Sur l’écran d’accueil »</strong> puis <strong>Ajouter</strong>.
+              </div>
+              <div className="card">
+                <strong style={{ color: 'var(--text-primary)' }}>Sur Android (Chrome) :</strong>
+                <br />
+                1. Touche le menu <strong>⋮</strong> en haut à droite.
+                <br />
+                2. Choisis <strong>« Installer l’application »</strong> ou <strong>« Ajouter à l’écran d’accueil »</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

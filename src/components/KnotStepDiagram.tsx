@@ -146,7 +146,7 @@ export const KnotStepDiagram: React.FC<Props> = ({
   return (
     <div
       style={{
-        background: '#0b140e',
+        background: 'var(--bg-elevated)',
         border: '1px solid var(--border-subtle)',
         borderRadius: 16,
         overflow: 'hidden'
@@ -374,8 +374,8 @@ export const KnotStepDiagram: React.FC<Props> = ({
           gridTemplateColumns: `repeat(${steps.length}, 1fr)`,
           gap: 5,
           padding: '8px 12px',
-          background: 'rgba(0,0,0,0.34)',
-          borderTop: '1px solid rgba(163,198,171,0.08)'
+          background: 'var(--bg-surface)',
+          borderTop: '1px solid var(--border-subtle)'
         }}
       >
         {steps.map((st, idx) => {
@@ -405,7 +405,8 @@ export const KnotStepDiagram: React.FC<Props> = ({
       <div
         style={{
           padding: '4px 10px 6px',
-          background: 'rgba(0,0,0,0.45)',
+          background: 'var(--bg-elevated)',
+          borderTop: '1px solid var(--border-subtle)',
           fontSize: '0.66rem',
           color: 'var(--text-muted)',
           textAlign: 'center'

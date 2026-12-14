@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Wind, CloudRain, Trees, CheckCircle2, AlertTriangle, Link2 } from 'lucide-react';
+import { BivouacEnv } from '../types';
 
 interface TarpConfig {
   id: 'a-frame' | 'lean-to' | 'diamond' | 'plow-point';
@@ -251,21 +252,42 @@ const TarpDiagram: React.FC<{ id: TarpConfig['id'] }> = ({ id }) => {
 };
 
 interface Props {
+  bivEnv: BivouacEnv;
   onOpenKnot: (knotId: string) => void;
 }
 
-export const TarpView: React.FC<Props> = ({ onOpenKnot }) => {
-  const [selectedId, setSelectedId] = useState<TarpConfig['id']>('a-frame');
+export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
+  const [selectedId, setSelectedId] = useState<TarpConfig['id']>(
+    bivEnv === 'ouvert' ? 'plow-point' : 'a-frame'
+  );
+
+  useEffect(() => {
+    setSelectedId(bivEnv === 'ouvert' ? 'plow-point' : 'a-frame');
+  }, [bivEnv]);
+
   const active = TARP_CONFIGS.find((c) => c.id === selectedId) ?? TARP_CONFIGS[0];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="page-header" style={{ marginBottom: 4 }}>
-        <h1 className="page-title">Montage de Tarp &amp; Abri</h1>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="page-header" style={{ marginBottom: 2 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+          <h1 className="page-title">Montage de Tarp &amp; Abri</h1>
+          <span className="badge badge-emerald">
+            {bivEnv === 'foret' ? '🌲 Milieu arboré' : '🏜️ Désert / Milieu ouvert'}
+          </span>
+        </div>
         <p className="page-desc">
-          4 montages essentiels selon la météo et les arbres disponibles, reliés directement aux bons nœuds.
+          {bivEnv === 'foret'
+            ? '4 montages entre arbres selon la météo, reliés directement aux bons nœuds.'
+            : 'Sans arbres : privilégie la Pyramide basse sur 1 bâton de marche (ou une tente autoportante) orientée dos au vent.'}
         </p>
       </div>
+
+      {bivEnv === 'ouvert' && (
+        <div className="tip-box">
+          <strong>Adaptation Milieu ouvert / Désert :</strong> sans troncs pour tendre une ridgeline, plante un bâton de marche (ou une branche morte) incliné pour soutenir la pointe de la <strong>Pyramide</strong>, ancre les 3 coins au ras du sol avec des pierres lourdes si le sol est sableux/rocheux, et oriente toujours le dos face au vent dominant.
+        </div>
+      )}
 
       {/* Config Selector */}
       <div className="segmented" style={{ marginBottom: 0 }}>

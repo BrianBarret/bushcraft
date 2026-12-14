@@ -14,9 +14,9 @@ export default defineConfig({
       manifest: {
         name: 'Sylva — Guide Bushcraft Hors Ligne',
         short_name: 'Sylva Bushcraft',
-        description: 'Compagnon de terrain bushcraft 100 % hors ligne : nœuds par situation, tarp, feu, eau, secours et carte vectorielle offline.',
-        theme_color: '#0e1410',
-        background_color: '#0e1410',
+        description: 'Compagnon de terrain bushcraft 100 % hors ligne : préparation dynamique, abri, feu, eau, 12 nœuds vidéo, lexique et carte topo offline.',
+        theme_color: '#e2d1b2',
+        background_color: '#eadcc1',
         display: 'standalone',
         orientation: 'portrait-primary',
         lang: 'fr',

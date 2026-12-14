@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Flame, ShieldAlert, Sparkles, Trees } from 'lucide-react';
+import { BivouacEnv } from '../types';
 
 interface FireMethod {
   id: 'firesteel' | 'wet-match' | 'bow-drill';
@@ -173,18 +174,33 @@ const FireMethodSvg: React.FC<{ id: FireMethod['id'] }> = ({ id }) => (
   </svg>
 );
 
-export const FireView: React.FC = () => {
+interface Props {
+  bivEnv: BivouacEnv;
+}
+
+export const FireView: React.FC<Props> = ({ bivEnv }) => {
   const [methodId, setMethodId] = useState<FireMethod['id']>('firesteel');
   const active = FIRE_METHODS.find((m) => m.id === methodId) ?? FIRE_METHODS[0];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="page-header" style={{ marginBottom: 4 }}>
-        <h1 className="page-title">Faire un feu</h1>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="page-header" style={{ marginBottom: 2 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+          <h1 className="page-title">Faire un feu</h1>
+          <span className="badge badge-emerald">
+            {bivEnv === 'foret' ? '🌲 Milieu arboré' : '🏜️ Désert / Milieu ouvert'}
+          </span>
+        </div>
         <p className="page-desc">
-          3 méthodes d’allumage progressives, la règle des calibres de bois et les meilleurs types de foyers.
+          Trouver le bon combustible, démarrer (3 méthodes) et entretenir son foyer en sécurité.
         </p>
       </div>
+
+      {bivEnv === 'ouvert' && (
+        <div className="tip-box">
+          <strong>Adaptation Milieu ouvert / Vent :</strong> creuse un <strong>foyer Dakota (trou)</strong> ou un muret coupe-vent en pierres sèches pour protéger la flamme et économiser le peu de bois disponible (broussailles sèches, racines, herbes sèches).
+        </div>
+      )}
 
       {/* Method Selector */}
       <div className="segmented" style={{ marginBottom: 0 }}>
