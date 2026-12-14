@@ -1,6 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Wind, CloudRain, Trees, CheckCircle2, AlertTriangle, Link2 } from 'lucide-react';
+import { Wind, CloudRain, Trees, CheckCircle2, AlertTriangle, ChevronRight } from 'lucide-react';
 import { BivouacEnv } from '../types';
+
+interface TarpKnotPin {
+  num: number;
+  id: string;
+  name: string;
+  openLabel: string;
+  role: string;
+  px: number;
+  py: number;
+  tx: number;
+  ty: number;
+}
 
 interface TarpConfig {
   id: 'a-frame' | 'lean-to' | 'diamond' | 'plow-point';
@@ -10,7 +22,12 @@ interface TarpConfig {
   treesNeeded: string;
   stakesNeeded: string;
   ridgelineHeight: string;
-  knotsUsed: { id: string; label: string }[];
+  imageFile: string;
+  imageFileOuvert?: string;
+  caption: string;
+  captionOuvert?: string;
+  knotsUsed: TarpKnotPin[];
+  knotsUsedOuvert?: TarpKnotPin[];
   steps: string[];
   proTip: string;
 }
@@ -24,11 +41,13 @@ const TARP_CONFIGS: TarpConfig[] = [
     treesNeeded: '2 arbres (espacés de 3,5 à 5 m)',
     stakesNeeded: '4 à 6 piquets',
     ridgelineHeight: 'Hauteur de taille / poitrine (1 m – 1,3 m)',
+    imageFile: 'illustrations/tarp-aframe.jpg',
+    caption: '2 ARBRES • LIGNE DE FAÎTE + PRUSIK + 4–6 PIQUETS',
     knotsUsed: [
-      { id: 'siberian-hitch', label: 'Sibérien (arbre 1)' },
-      { id: 'truckers-hitch', label: 'Camionneur (arbre 2)' },
-      { id: 'prusik', label: 'Prusik (tarp)' },
-      { id: 'tautline-hitch', label: 'Tendeur (piquets)' }
+      { num: 1, id: 'siberian-hitch', name: 'Nœud Sibérien', openLabel: 'du Nœud Sibérien', role: 'Arbre départ (largage 1 s)', px: 6.5, py: 21, tx: 14.5, ty: 21 },
+      { num: 2, id: 'truckers-hitch', name: 'Camionneur', openLabel: 'du Nœud de Camionneur', role: 'Arbre arrivée (tension)', px: 93.5, py: 21, tx: 85.5, ty: 21 },
+      { num: 3, id: 'prusik', name: 'Prusik + bâton', openLabel: 'du Prusik', role: 'Support haut sur la ligne', px: 47.5, py: 9.5, tx: 47.5, ty: 22.5 },
+      { num: 4, id: 'tautline-hitch', name: 'Nœud Tendeur', openLabel: 'du Nœud Tendeur', role: 'Hauban réglable au sol', px: 11.5, py: 88, tx: 22.5, ty: 83.5 }
     ],
     steps: [
       'Choisis 2 arbres sains distants de 3,5 à 5 m. Vérifie qu’aucune branche morte (widowmaker) ne surplombe le camp.',
@@ -46,10 +65,13 @@ const TARP_CONFIGS: TarpConfig[] = [
     treesNeeded: '2 arbres',
     stakesNeeded: '3 à 5 piquets',
     ridgelineHeight: 'Hauteur d’épaule (1,4 m – 1,6 m)',
+    imageFile: 'illustrations/tarp-leanto.jpg',
+    caption: '2 ARBRES • DOS AU VENT • OUVERT SUR LE FEU',
     knotsUsed: [
-      { id: 'siberian-hitch', label: 'Sibérien' },
-      { id: 'truckers-hitch', label: 'Camionneur' },
-      { id: 'tautline-hitch', label: 'Tendeur' }
+      { num: 1, id: 'siberian-hitch', name: 'Nœud Sibérien', openLabel: 'du Nœud Sibérien', role: 'Arbre départ (largage 1 s)', px: 14, py: 21, tx: 23, ty: 21 },
+      { num: 2, id: 'truckers-hitch', name: 'Camionneur', openLabel: 'du Nœud de Camionneur', role: 'Arbre arrivée (tension)', px: 88, py: 21, tx: 79, ty: 21 },
+      { num: 3, id: 'prusik', name: 'Prusik + bâton', openLabel: 'du Prusik', role: 'Maintien haut sur la ligne', px: 52, py: 11, tx: 54.5, ty: 24.5 },
+      { num: 4, id: 'tautline-hitch', name: 'Nœud Tendeur', openLabel: 'du Nœud Tendeur', role: 'Ancrage bas côté vent', px: 8.5, py: 80, tx: 12, ty: 72 }
     ],
     steps: [
       'Oriente impérativement le DOS du tarp face au vent dominant.',
@@ -67,10 +89,11 @@ const TARP_CONFIGS: TarpConfig[] = [
     treesNeeded: '2 arbres',
     stakesNeeded: '2 piquets seulement',
     ridgelineHeight: 'Hauteur d’épaule / tête',
+    imageFile: 'illustrations/tarp-diamond.jpg',
+    caption: 'DIAGONALE LONGUE AU-DESSUS DU HAMAC • 2 PIQUETS',
     knotsUsed: [
-      { id: 'siberian-hitch', label: 'Sibérien' },
-      { id: 'prusik', label: 'Prusik' },
-      { id: 'tautline-hitch', label: 'Tendeur' }
+      { num: 1, id: 'siberian-hitch', name: 'Nœud Sibérien', openLabel: 'du Nœud Sibérien', role: 'Ancrage sur les troncs', px: 9, py: 19, tx: 18, ty: 20 },
+      { num: 2, id: 'tautline-hitch', name: 'Nœud Tendeur', openLabel: 'du Nœud Tendeur', role: 'Haubans latéraux (2 piquets)', px: 22, py: 88, tx: 30, ty: 85 }
     ],
     steps: [
       'Tends ta ligne de faîte entre les 2 arbres.',
@@ -88,9 +111,17 @@ const TARP_CONFIGS: TarpConfig[] = [
     treesNeeded: '1 seul arbre (ou 1 bâton de marche)',
     stakesNeeded: '5 piquets',
     ridgelineHeight: '1,2 m – 1,5 m sur un seul tronc',
+    imageFile: 'illustrations/tarp-plow-tree.jpg',
+    imageFileOuvert: 'illustrations/tarp-plow-pole.jpg',
+    caption: '1 SEUL ARBRE • ABRI AÉRODYNAMIQUE 3 CÔTÉS FERMÉS',
+    captionOuvert: 'SANS ARBRE • BÂTON DE MARCHE + ANCRAGE PIERRES',
     knotsUsed: [
-      { id: 'bowline', label: 'Nœud de chaise' },
-      { id: 'tautline-hitch', label: 'Tendeur' }
+      { num: 1, id: 'bowline', name: 'Sibérien / Chaise', openLabel: 'du Nœud de Chaise', role: 'Ancrage haut sur le tronc', px: 71, py: 11, tx: 81, ty: 15 },
+      { num: 2, id: 'tautline-hitch', name: 'Nœud Tendeur', openLabel: 'du Nœud Tendeur', role: 'Tension des piquets au sol', px: 11, py: 86, tx: 22.5, ty: 78 }
+    ],
+    knotsUsedOuvert: [
+      { num: 1, id: 'clove-hitch', name: 'Cabestan', openLabel: 'du Nœud de Cabestan', role: 'Blocage sous la poignée du bâton', px: 25, py: 14, tx: 37, ty: 21 },
+      { num: 2, id: 'tautline-hitch', name: 'Tendeur / Chaise', openLabel: 'du Nœud Tendeur', role: 'Ancrage sur pierre lourde', px: 8.5, py: 82, tx: 17.5, ty: 81 }
     ],
     steps: [
       'Fixe 1 seul coin du tarp en hauteur contre un tronc d’arbre (ou au sommet d’un bâton haubané), dos au vent.',
@@ -110,216 +141,6 @@ const CAMP_CHECKLIST = [
   { title: '5. Distance du feu', desc: 'Garde au moins 2 à 3 m entre le feu et un tarp synthétique pour éviter les trous d’escarbilles.' }
 ];
 
-const TarpDiagram: React.FC<{ id: TarpConfig['id']; bivEnv: BivouacEnv }> = ({ id, bivEnv }) => {
-  const uid = `tarp-${id}-${bivEnv}`;
-  const isOuvert = bivEnv === 'ouvert';
-  return (
-    <svg
-      viewBox="0 0 380 205"
-      style={{
-        width: '100%',
-        height: 'auto',
-        display: 'block',
-        background: 'var(--illus-bg)',
-        borderRadius: 14,
-        border: '1px solid var(--border-subtle)'
-      }}
-    >
-      <defs>
-        <pattern id={`${uid}-hatch`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-          <line x1="0" y1="0" x2="0" y2="10" stroke="var(--illus-grid)" strokeWidth="1.2" />
-        </pattern>
-        <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--illus-rope-2)" />
-        </marker>
-        <marker id={`${uid}-arrow-warm`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
-          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--illus-flame)" />
-        </marker>
-      </defs>
-
-      {/* Fond papier/plan topo + courbes discrètes + repères d'angles */}
-      <rect width="380" height="205" fill="var(--illus-bg)" />
-      <path d="M-10 46 Q95 28 190 48 T395 36" fill="none" stroke="var(--illus-grid)" strokeWidth="1.1" />
-      <path d="M-10 92 Q110 74 215 96 T395 82" fill="none" stroke="var(--illus-grid)" strokeWidth="1.1" strokeDasharray="5 4" />
-      <path d="M10 22 L10 10 L22 10 M370 22 L370 10 L358 10" fill="none" stroke="var(--illus-ink-soft)" strokeWidth="1.2" opacity="0.6" />
-
-      {/* Sol technique hachuré */}
-      <path d="M0 162 Q190 156 380 162 L380 205 L0 205 Z" fill="var(--illus-ground)" />
-      <path d="M0 162 Q190 156 380 162 L380 205 L0 205 Z" fill={`url(#${uid}-hatch)`} />
-      <path d="M0 162 Q190 156 380 162" fill="none" stroke="var(--illus-ink)" strokeWidth="1.7" />
-
-      {id === 'a-frame' && (
-        <>
-          {/* Arbre gauche & Arbre droit (dessin technique bicolore) */}
-          <g stroke="var(--illus-ink)" strokeWidth="1.6" strokeLinejoin="round">
-            <rect x="34" y="20" width="20" height="144" rx="2" fill="var(--illus-wood)" />
-            <rect x="46" y="20" width="8" height="144" fill="var(--illus-wood-shade)" stroke="none" />
-            <rect x="34" y="20" width="20" height="144" rx="2" fill="none" />
-            <path d="M40 36 L40 152 M49 48 L49 144" stroke="var(--illus-ink-soft)" strokeWidth="1" opacity="0.5" />
-
-            <rect x="326" y="20" width="20" height="144" rx="2" fill="var(--illus-wood)" />
-            <rect x="338" y="20" width="8" height="144" fill="var(--illus-wood-shade)" stroke="none" />
-            <rect x="326" y="20" width="20" height="144" rx="2" fill="none" />
-            <path d="M332 36 L332 152 M341 48 L341 144" stroke="var(--illus-ink-soft)" strokeWidth="1" opacity="0.5" />
-          </g>
-
-          {/* Ligne de faîte + boucles sur troncs */}
-          <path d="M33 66 Q44 71 55 66 L325 66 Q336 71 347 66" fill="none" stroke="var(--illus-ink)" strokeWidth="4.4" strokeLinecap="round" />
-          <path d="M33 66 Q44 71 55 66 L325 66 Q336 71 347 66" fill="none" stroke="var(--illus-rope)" strokeWidth="2.4" strokeLinecap="round" />
-
-          {/* Pan arrière ombré + pan avant */}
-          <polygon points="94,66 286,66 308,142 72,142" fill="var(--illus-fabric-shade)" stroke="var(--illus-ink)" strokeWidth="1.5" strokeLinejoin="round" />
-          <polygon points="94,66 286,66 266,152 114,152" fill="var(--illus-fabric)" stroke="var(--illus-ink)" strokeWidth="1.8" strokeLinejoin="round" />
-          {/* Coutures & axe */}
-          <line x1="190" y1="66" x2="190" y2="152" stroke="var(--illus-ink)" strokeWidth="1.1" strokeDasharray="4 3" opacity="0.55" />
-          {/* Prusik points */}
-          <circle cx="98" cy="66" r="4" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.4" />
-          <circle cx="282" cy="66" r="4" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.4" />
-
-          {/* Haubans 45° + piquets */}
-          <line x1="114" y1="152" x2="78" y2="169" stroke="var(--illus-rope-2)" strokeWidth="2" strokeDasharray="4 2" />
-          <line x1="266" y1="152" x2="302" y2="169" stroke="var(--illus-rope-2)" strokeWidth="2" strokeDasharray="4 2" />
-          <line x1="74" y1="157" x2="81" y2="177" stroke="var(--illus-ink)" strokeWidth="3.2" strokeLinecap="round" />
-          <line x1="306" y1="157" x2="299" y2="177" stroke="var(--illus-ink)" strokeWidth="3.2" strokeLinecap="round" />
-
-          {/* Cote hauteur indicative */}
-          <path d="M22 66 L22 162 M18 66 L26 66 M18 162 L26 162" stroke="var(--illus-ink-soft)" strokeWidth="1.1" />
-          <text x="16" y="116" textAnchor="middle" fill="var(--illus-ink-soft)" fontSize="8" fontFamily="var(--font-mono)" transform="rotate(-90 16 116)">1,1 m</text>
-
-          {/* Pluie vectorielle discrète */}
-          <g stroke="var(--illus-rope-2)" strokeWidth="1.5" strokeLinecap="round" opacity="0.7">
-            <line x1="138" y1="22" x2="131" y2="37" />
-            <line x1="190" y1="18" x2="183" y2="33" />
-            <line x1="242" y1="22" x2="235" y2="37" />
-          </g>
-
-          <rect x="64" y="179" width="252" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
-          <text x="190" y="191.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)">A-FRAME • TOIT SYMÉTRIQUE SOUS FAÎTAGE</text>
-        </>
-      )}
-
-      {id === 'lean-to' && (
-        <>
-          <g stroke="var(--illus-ink)" strokeWidth="1.6">
-            <rect x="48" y="20" width="20" height="144" rx="2" fill="var(--illus-wood)" />
-            <rect x="60" y="20" width="8" height="144" fill="var(--illus-wood-shade)" stroke="none" />
-            <rect x="48" y="20" width="20" height="144" rx="2" fill="none" />
-
-            <rect x="236" y="20" width="20" height="144" rx="2" fill="var(--illus-wood)" />
-            <rect x="248" y="20" width="8" height="144" fill="var(--illus-wood-shade)" stroke="none" />
-            <rect x="236" y="20" width="20" height="144" rx="2" fill="none" />
-          </g>
-
-          {/* Ligne de faîte */}
-          <line x1="58" y1="54" x2="246" y2="54" stroke="var(--illus-ink)" strokeWidth="4.4" strokeLinecap="round" />
-          <line x1="58" y1="54" x2="246" y2="54" stroke="var(--illus-rope)" strokeWidth="2.4" strokeLinecap="round" />
-
-          {/* Pan incliné vers le vent + ombre interne */}
-          <polygon points="74,54 230,54 192,161 36,161" fill="var(--illus-fabric)" stroke="var(--illus-ink)" strokeWidth="1.8" strokeLinejoin="round" />
-          <polygon points="74,54 152,54 114,161 36,161" fill="var(--illus-fabric-shade)" opacity="0.35" />
-          <line x1="48" y1="154" x2="40" y2="174" stroke="var(--illus-ink)" strokeWidth="3" strokeLinecap="round" />
-          <line x1="196" y1="154" x2="188" y2="174" stroke="var(--illus-ink)" strokeWidth="3" strokeLinecap="round" />
-
-          {/* Vecteurs vent sur le dos */}
-          <g stroke="var(--illus-rope-2)" strokeWidth="2" fill="none" markerEnd={`url(#${uid}-arrow)`}>
-            <path d="M8 94 L42 94" />
-            <path d="M8 116 L36 116" />
-          </g>
-          <text x="10" y="83" fill="var(--illus-rope-2)" fontSize="8.8" fontWeight="800" fontFamily="var(--font-mono)">VENT</text>
-
-          {/* Foyer devant à 2-3 m + réflexion thermique */}
-          <line x1="308" y1="162" x2="340" y2="162" stroke="var(--illus-wood-shade)" strokeWidth="4.5" strokeLinecap="round" />
-          <path d="M324 126 C334 138 337 149 331 158 C327 162 321 162 317 158 C311 149 314 138 324 126 Z" fill="var(--illus-flame)" stroke="var(--illus-ink)" strokeWidth="1.4" />
-          <path d="M324 140 C329 147 330 153 327 157 C325 159 323 159 321 157 C318 153 319 147 324 140 Z" fill="var(--illus-flame-core)" />
-          <path d="M298 134 Q256 104 202 114" fill="none" stroke="var(--illus-flame)" strokeWidth="2" strokeDasharray="4 3" markerEnd={`url(#${uid}-arrow-warm)`} />
-          <text x="275" y="152" textAnchor="middle" fill="var(--illus-ink-soft)" fontSize="8.2" fontFamily="var(--font-mono)">2–3 m</text>
-
-          <rect x="64" y="179" width="252" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
-          <text x="190" y="191.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)">APPENTIS • DOS AU VENT + RÉFLEXION FEU</text>
-        </>
-      )}
-
-      {id === 'diamond' && (
-        <>
-          <g stroke="var(--illus-ink)" strokeWidth="1.6">
-            <rect x="26" y="18" width="20" height="146" rx="2" fill="var(--illus-wood)" />
-            <rect x="38" y="18" width="8" height="146" fill="var(--illus-wood-shade)" stroke="none" />
-            <rect x="26" y="18" width="20" height="146" rx="2" fill="none" />
-
-            <rect x="334" y="18" width="20" height="146" rx="2" fill="var(--illus-wood)" />
-            <rect x="346" y="18" width="8" height="146" fill="var(--illus-wood-shade)" stroke="none" />
-            <rect x="334" y="18" width="20" height="146" rx="2" fill="none" />
-          </g>
-
-          {/* Ligne de faîte */}
-          <line x1="36" y1="52" x2="344" y2="52" stroke="var(--illus-ink)" strokeWidth="4.4" strokeLinecap="round" />
-          <line x1="36" y1="52" x2="344" y2="52" stroke="var(--illus-rope)" strokeWidth="2.4" strokeLinecap="round" />
-
-          {/* Hamac suspendu dessous */}
-          <path d="M46 84 Q190 144 334 84" fill="none" stroke="var(--illus-ink-soft)" strokeWidth="2.4" />
-          <path d="M100 104 Q190 140 280 104 Q190 124 100 104 Z" fill="var(--illus-ground)" stroke="var(--illus-ink)" strokeWidth="1.6" />
-
-          {/* Tarp en pointe de diamant (diagonale) */}
-          <polygon points="62,52 190,114 318,52 190,32" fill="var(--illus-fabric)" fillOpacity="0.92" stroke="var(--illus-ink)" strokeWidth="1.8" strokeLinejoin="round" />
-          <polygon points="62,52 190,114 318,52" fill="var(--illus-fabric-shade)" opacity="0.28" />
-          <line x1="62" y1="52" x2="318" y2="52" stroke="var(--illus-ink)" strokeWidth="1.2" strokeDasharray="4 3" />
-
-          {/* Hauban latéral + piquet */}
-          <line x1="190" y1="114" x2="190" y2="167" stroke="var(--illus-rope-2)" strokeWidth="2.2" strokeDasharray="4 2" />
-          <line x1="186" y1="158" x2="194" y2="176" stroke="var(--illus-ink)" strokeWidth="3.2" strokeLinecap="round" />
-
-          <rect x="64" y="179" width="252" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
-          <text x="190" y="191.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)">DIAGONALE 4,2 m • 2 PIQUETS SEULEMENT</text>
-        </>
-      )}
-
-      {id === 'plow-point' && (
-        <>
-          {isOuvert ? (
-            /* Milieu ouvert / Désert : Bâton de marche planté + rocher d'ancrage */
-            <g>
-              <line x1="252" y1="54" x2="294" y2="162" stroke="var(--illus-ink)" strokeWidth="6" strokeLinecap="round" />
-              <line x1="252" y1="54" x2="294" y2="162" stroke="var(--illus-wood)" strokeWidth="3.5" strokeLinecap="round" />
-              <line x1="252" y1="54" x2="328" y2="158" stroke="var(--illus-rope)" strokeWidth="2.2" />
-              <ellipse cx="330" cy="158" rx="14" ry="8" fill="var(--illus-wood-shade)" stroke="var(--illus-ink)" strokeWidth="1.5" />
-            </g>
-          ) : (
-            /* Milieu arboré : 1 seul tronc */
-            <g stroke="var(--illus-ink)" strokeWidth="1.6">
-              <rect x="292" y="18" width="22" height="146" rx="2" fill="var(--illus-wood)" />
-              <rect x="305" y="18" width="9" height="146" fill="var(--illus-wood-shade)" stroke="none" />
-              <rect x="292" y="18" width="22" height="146" rx="2" fill="none" />
-              <line x1="246" y1="56" x2="303" y2="46" stroke="var(--illus-ink)" strokeWidth="4.4" strokeLinecap="round" />
-              <line x1="246" y1="56" x2="303" y2="46" stroke="var(--illus-rope)" strokeWidth="2.4" strokeLinecap="round" />
-            </g>
-          )}
-
-          {/* Pyramide aérodynamique */}
-          <polygon points="246,56 54,159 224,169" fill="var(--illus-fabric)" stroke="var(--illus-ink)" strokeWidth="1.8" strokeLinejoin="round" />
-          <polygon points="246,56 224,169 278,148" fill="var(--illus-fabric-shade)" stroke="var(--illus-ink)" strokeWidth="1.6" strokeLinejoin="round" />
-
-          {/* Vecteurs vent fort */}
-          <g stroke="var(--illus-rope-2)" strokeWidth="2" fill="none" markerEnd={`url(#${uid}-arrow)`}>
-            <path d="M12 94 L82 94" />
-            <path d="M12 116 L66 116" />
-          </g>
-          <text x="14" y="83" fill="var(--illus-rope-2)" fontSize="8.8" fontWeight="800" fontFamily="var(--font-mono)">VENT FORT</text>
-
-          {/* Points d'ancrage au sol */}
-          <circle cx="54" cy="159" r="4.2" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.5" />
-          <circle cx="224" cy="169" r="4.2" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.5" />
-          <circle cx="278" cy="148" r="4.2" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.5" />
-
-          <rect x="52" y="179" width="276" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
-          <text x="190" y="191.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)">
-            {isOuvert ? 'BÂTON + PIERRES • 3 CÔTÉS COUPE-VENT' : '1 SEUL ARBRE • ABRI TEMPÊTE 3 CÔTÉS'}
-          </text>
-        </>
-      )}
-    </svg>
-  );
-};
-
 interface Props {
   bivEnv: BivouacEnv;
   onOpenKnot: (knotId: string) => void;
@@ -329,12 +150,21 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
   const [selectedId, setSelectedId] = useState<TarpConfig['id']>(
     bivEnv === 'ouvert' ? 'plow-point' : 'a-frame'
   );
+  const [activePinNum, setActivePinNum] = useState<number | null>(null);
 
   useEffect(() => {
     setSelectedId(bivEnv === 'ouvert' ? 'plow-point' : 'a-frame');
+    setActivePinNum(null);
   }, [bivEnv]);
 
   const active = TARP_CONFIGS.find((c) => c.id === selectedId) ?? TARP_CONFIGS[0];
+  const isOuvert = bivEnv === 'ouvert';
+  const baseUrl = import.meta.env.BASE_URL || '/';
+
+  const imgPath = isOuvert && active.imageFileOuvert ? active.imageFileOuvert : active.imageFile;
+  const caption = isOuvert && active.captionOuvert ? active.captionOuvert : active.caption;
+  const pins = isOuvert && active.knotsUsedOuvert ? active.knotsUsedOuvert : active.knotsUsed;
+  const chosenPin = pins.find((k) => k.num === activePinNum) ?? null;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -364,7 +194,10 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
           <button
             key={cfg.id}
             className={`seg-btn ${cfg.id === selectedId ? 'active' : ''}`}
-            onClick={() => setSelectedId(cfg.id)}
+            onClick={() => {
+              setSelectedId(cfg.id);
+              setActivePinNum(null);
+            }}
           >
             {cfg.name.split(' ')[0]}
           </button>
@@ -372,18 +205,92 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
       </div>
 
       {/* Active Config Card */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 13 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.2rem' }}>{active.name}</h2>
-            <p style={{ margin: '2px 0 0', color: 'var(--text-secondary)', fontSize: '0.88rem' }}>{active.tagline}</p>
+            <h2 style={{ margin: 0, fontSize: '1.16rem' }}>{active.name}</h2>
+            <p style={{ margin: '2px 0 0', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>{active.tagline}</p>
           </div>
           <span className="badge badge-sky">
             <CloudRain size={13} /> {active.weather}
           </span>
         </div>
 
-        <TarpDiagram id={active.id} bivEnv={bivEnv} />
+        {/* Gravure technique + repères numérotés interactifs en marge */}
+        <div className="sketch-plate">
+          <div className="sketch-stage">
+            <img src={`${baseUrl}${imgPath}`} alt={active.name} />
+            <svg className="callout-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              {pins.map((k) => (
+                <g key={k.num}>
+                  <line
+                    x1={k.px}
+                    y1={k.py}
+                    x2={k.tx}
+                    y2={k.ty}
+                    stroke="var(--accent-amber)"
+                    strokeWidth={activePinNum === k.num ? 2.2 : 1.4}
+                    strokeDasharray="2.5 2"
+                    vectorEffect="non-scaling-stroke"
+                    opacity={activePinNum === k.num ? 1 : 0.82}
+                  />
+                  <circle cx={k.tx} cy={k.ty} r="1.15" fill="var(--accent-amber)" />
+                </g>
+              ))}
+            </svg>
+            {pins.map((k) => (
+              <button
+                key={k.num}
+                type="button"
+                className={`callout-pin ${activePinNum === k.num ? 'active' : ''}`}
+                style={{ left: `${k.px}%`, top: `${k.py}%` }}
+                onClick={() => setActivePinNum(k.num)}
+                title={`${k.num}. ${k.name} — ${k.role}`}
+                aria-label={`${k.num}. ${k.name}`}
+              >
+                {k.num}
+              </button>
+            ))}
+          </div>
+          <div className="sketch-caption">{caption}</div>
+        </div>
+
+        {/* Raccourcis numérotés sous la gravure */}
+        <div>
+          <div style={{ fontSize: '0.74rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)', marginBottom: 7 }}>
+            Nœuds du montage
+          </div>
+          <div className="knot-shortcuts">
+            {pins.map((k) => (
+              <button
+                key={k.num}
+                type="button"
+                className={`knot-btn ${activePinNum === k.num ? 'active' : ''}`}
+                onClick={() => setActivePinNum(k.num)}
+              >
+                <span className="knot-num">{k.num}</span>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 800, lineHeight: 1.15 }}>{k.name}</div>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', lineHeight: 1.2, marginTop: 1 }}>{k.role}</div>
+                </div>
+                <ChevronRight size={15} color="var(--accent-amber)" style={{ flexShrink: 0 }} />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {chosenPin && (
+          <button
+            type="button"
+            className="knot-open-bar"
+            onClick={() => onOpenKnot(chosenPin.id)}
+          >
+            <span>
+              ▶ Ouvre la fiche <strong>{chosenPin.openLabel}</strong>
+            </span>
+            <ChevronRight size={18} color="var(--accent-amber)" style={{ flexShrink: 0 }} />
+          </button>
+        )}
 
         {/* Quick Specs */}
         <div className="grid-3">
@@ -402,26 +309,6 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
           <div style={{ background: 'var(--bg-elevated)', padding: 10, borderRadius: 10 }}>
             <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Piquets requis</div>
             <div style={{ fontSize: '0.84rem', fontWeight: 600, marginTop: 3 }}>{active.stakesNeeded}</div>
-          </div>
-        </div>
-
-        {/* Linked Knots */}
-        <div>
-          <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: 8 }}>
-            Nœuds utilisés (clique pour ouvrir la fiche) :
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {active.knotsUsed.map((k) => (
-              <button
-                key={k.id + k.label}
-                className="btn"
-                style={{ minHeight: 36, padding: '0 12px', fontSize: '0.82rem' }}
-                onClick={() => onOpenKnot(k.id)}
-              >
-                <Link2 size={14} color="var(--accent-amber)" />
-                {k.label}
-              </button>
-            ))}
           </div>
         </div>
 

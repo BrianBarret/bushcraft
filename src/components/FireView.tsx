@@ -56,7 +56,7 @@ const FIRE_METHODS: Record<'firesteel' | 'wet-match', FireMethod> = {
   },
   'wet-match': {
     id: 'wet-match',
-    name: 'Allumer en milieu humide',
+    name: 'Briquet & allumettes (milieu humide)',
     badge: 'Sous pluie',
     bestFor: 'Atteindre le cœur sec du bois quand la forêt est trempée',
     imageFile: 'illustrations/fire-wetwood.jpg',
@@ -227,7 +227,7 @@ export const FireView: React.FC<Props> = ({ bivEnv }) => {
           className={`fire-tab ${tab === 'wet-match' ? 'active' : ''}`}
           onClick={() => setTab('wet-match')}
         >
-          <CloudRain size={14} /> Humide
+          <CloudRain size={14} /> Briquet
         </button>
         <button
           type="button"

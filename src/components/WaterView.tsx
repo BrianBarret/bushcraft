@@ -26,7 +26,8 @@ const WATER_METHODS = [
 const FIRST_AID_CARDS = [
   {
     title: 'Coupure franche (couteau / hachette)',
-    urgency: 'Haute',
+    urgency: 'Urgence haute',
+    level: 'high' as const,
     steps: [
       'Comprime immédiatement la plaie avec une compresse ou un tissu propre (pression ferme 5–10 min).',
       'Surélève le membre blessé au-dessus du cœur.',
@@ -36,7 +37,8 @@ const FIRST_AID_CARDS = [
   },
   {
     title: 'Hypothermie (frissons, confusion, maladresse)',
-    urgency: 'Critique',
+    urgency: 'Urgence vitale',
+    level: 'critical' as const,
     steps: [
       'Mettre immédiatement à l’abri du vent et isoler du sol.',
       'Retirer les vêtements mouillés et enfiler des couches sèches + duvet + bonnet.',
@@ -46,7 +48,8 @@ const FIRST_AID_CARDS = [
   },
   {
     title: 'Morsure de tique',
-    urgency: 'Modérée',
+    urgency: 'À surveiller',
+    level: 'moderate' as const,
     steps: [
       'Retire-la au plus vite avec un tire-tique (tourner doucement sans tirer d’un coup sec).',
       'Ne mets JAMAIS d’éther, d’huile ou d’alcool avant retrait (fait régurgiter la bactérie).',
@@ -149,7 +152,15 @@ export const WaterView: React.FC<Props> = ({ bivEnv }) => {
                 <strong style={{ fontSize: '0.94rem', display: 'flex', alignItems: 'center', gap: 6 }}>
                   <HeartPulse size={16} color="var(--accent-rose)" /> {card.title}
                 </strong>
-                <span className={`badge ${card.urgency === 'Critique' ? 'badge-rose' : 'badge-amber'}`}>
+                <span
+                  className={`badge ${
+                    card.level === 'critical'
+                      ? 'badge-rose'
+                      : card.level === 'high'
+                        ? 'badge-amber'
+                        : 'badge-emerald'
+                  }`}
+                >
                   {card.urgency}
                 </span>
               </div>

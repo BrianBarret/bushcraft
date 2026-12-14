@@ -564,13 +564,13 @@ export const HomeView: React.FC<Props> = ({
             </button>
 
             <button type="button" className="biv-card" onClick={() => onNavigate('fire')}>
-              <span className="biv-tag">3 méthodes</span>
+              <span className="biv-tag">Feu &amp; foyers</span>
               <div className="biv-ico-lg" style={{ background: 'var(--accent-amber-soft)', color: 'var(--accent-amber)' }}>
                 <Flame size={26} />
               </div>
               <div className="biv-title">Feu</div>
               <div className="biv-desc">
-                {isForet ? 'Combustible, allumage & foyer' : 'Foyer Dakota coupe-vent'}
+                {isForet ? 'Firesteel, briquet & foyers' : 'Foyer Dakota coupe-vent'}
               </div>
             </button>
 
