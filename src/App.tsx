@@ -16,6 +16,7 @@ import {
 } from './types';
 import { HomeView } from './components/HomeView';
 import { ChoiceGuideView, PrepChecklistView } from './components/PrepChecklistView';
+import { PackGuideView } from './components/PackGuideView';
 import { EvacChecklistView } from './components/EvacChecklistView';
 import { LexiqueView } from './components/LexiqueView';
 import { KnotsView } from './components/KnotsView';
@@ -25,7 +26,7 @@ import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 
-export const APP_VERSION = '2.3.0';
+export const APP_VERSION = '2.4.1';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
@@ -67,6 +68,7 @@ const PAGE_TITLES: Record<PageId, string> = {
   'checklist-maison-stock': 'Maison — Eau & Stock',
   'checklist-maison-energie': 'Maison — Énergie & Chaleur',
   'checklist-maison-sante': 'Maison — Santé & Autonomie',
+  'pack-guide': '🎒 Sac : Poids & Répartition',
   'choice-guide': 'Aide au choix',
   lexique: '📖 Lexique Bushcraft',
   tarp: 'Tente / Tarp',
@@ -402,6 +404,7 @@ export const App: React.FC = () => {
           onToggleItem={togglePrepItem}
           onResetCategory={resetPrepCategory}
           onOpenGuide={openChoiceGuide}
+          onOpenPackGuide={() => navigateTo('pack-guide')}
         />
       )}
 
@@ -414,6 +417,7 @@ export const App: React.FC = () => {
           onToggleItem={togglePrepItem}
           onResetCategory={resetPrepCategory}
           onOpenGuide={openChoiceGuide}
+          onOpenPackGuide={() => navigateTo('pack-guide')}
         />
       )}
 
@@ -426,6 +430,16 @@ export const App: React.FC = () => {
           onToggleItem={togglePrepItem}
           onResetCategory={resetPrepCategory}
           onOpenGuide={openChoiceGuide}
+          onOpenPackGuide={() => navigateTo('pack-guide')}
+        />
+      )}
+
+      {currentPage === 'pack-guide' && (
+        <PackGuideView
+          season={season}
+          rain={rain}
+          checkedIds={checkedIds}
+          onToggleItem={togglePrepItem}
         />
       )}
 

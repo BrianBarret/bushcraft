@@ -9,6 +9,7 @@ export type EvacDuration = '24h' | '48h';
 export type MaisonHorizon = '7j' | '15j';
 
 export type ChecklistCategoryId = 'materiel' | 'vetements' | 'alimentation';
+export type PackZone = 'fond' | 'dos' | 'milieu' | 'haut' | 'porte';
 export type EvacCategoryId =
   | 'evac-eau'
   | 'evac-abri'
@@ -28,6 +29,7 @@ export type PageId =
   | 'checklist-maison-stock'
   | 'checklist-maison-energie'
   | 'checklist-maison-sante'
+  | 'pack-guide'
   | 'choice-guide'
   | 'lexique'
   | 'tarp'
@@ -108,6 +110,10 @@ export interface PrepItemDef extends ChoiceGuideData {
   noteRain?: string;
   onlySeason?: PrepSeason;
   onlyRain?: boolean;
+  weightEteG?: number;
+  weight3sG?: number;
+  packZone?: PackZone;
+  fiveC?: 'Coupant' | 'Combustion' | 'Couvrant' | 'Contenant' | 'Cordage';
 }
 
 export interface EvacItemDef extends ChoiceGuideData {

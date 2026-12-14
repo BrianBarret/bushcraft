@@ -1,9 +1,13 @@
 import React from 'react';
-import { AlertTriangle, BookOpen, Check, CloudRain, RotateCcw } from 'lucide-react';
+import { AlertTriangle, BookOpen, Check, CloudRain, RotateCcw, Scale } from 'lucide-react';
 import {
   CHECKLIST_CATEGORIES,
+  computePackSummary,
+  formatWeight,
   getActivePrepItems,
-  getPrepItemDisplay
+  getPrepItemDisplay,
+  getPrepItemWeightG,
+  PACK_ZONES_META
 } from '../data/preparation';
 import { ChecklistCategoryId, ChoiceGuideData, PrepItemDef, PrepSeason } from '../types';
 import { LexText } from './LexText';
@@ -16,6 +20,7 @@ interface ChecklistProps {
   onToggleItem: (id: string) => void;
   onResetCategory: (ids: string[]) => void;
   onOpenGuide: (item: PrepItemDef) => void;
+  onOpenPackGuide: () => void;
 }
 
 export const PrepChecklistView: React.FC<ChecklistProps> = ({
@@ -25,11 +30,15 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
   checkedIds,
   onToggleItem,
   onResetCategory,
-  onOpenGuide
+  onOpenGuide,
+  onOpenPackGuide
 }) => {
   const meta = CHECKLIST_CATEGORIES.find((c) => c.id === category) ?? CHECKLIST_CATEGORIES[0];
   const items = getActivePrepItems(category, season, rain);
   const doneCount = items.filter((it) => checkedIds[it.id]).length;
+  const packSummary = computePackSummary(season, rain, checkedIds);
+  const zoneLabelMap = Object.fromEntries(PACK_ZONES_META.map((z) => [z.id, z.shortLabel]));
+  const weightOver = packSummary.carriedCheckedG > packSummary.targetMaxG;
 
   return (
     <div style={{ flex: '1 1 0%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -74,18 +83,55 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
         </div>
       </div>
 
-      {/* Compact scrollable checklist (8–9 items visible, flex-shrink: 0 garanti) */}
+      {/* Barre compacte Poids & Répartition du sac (ouvre la page dédiée) */}
+      <button
+        type="button"
+        onClick={onOpenPackGuide}
+        style={{
+          flexShrink: 0,
+          width: '100%',
+          padding: '6px 13px',
+          background: 'var(--bg-elevated)',
+          border: 'none',
+          borderBottom: '1px solid var(--border-subtle)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+          cursor: 'pointer',
+          textAlign: 'left'
+        }}
+      >
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+          <Scale size={14} color={weightOver ? 'var(--accent-rose)' : 'var(--accent-emerald)'} />
+          Sac coché :{' '}
+          <strong className="mono" style={{ color: weightOver ? 'var(--accent-rose)' : 'var(--accent-emerald)' }}>
+            {formatWeight(packSummary.carriedCheckedG)}
+          </strong>
+          <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
+            / {formatWeight(packSummary.targetMaxG)} max
+          </span>
+        </span>
+        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent-amber)', whiteSpace: 'nowrap' }}>
+          Répartition &amp; sac ›
+        </span>
+      </button>
+
+      {/* Compact scrollable checklist (8 items visibles, flex-shrink: 0 garanti) */}
       <div className="checklist-scroll" aria-label={meta.title}>
         {items.map((item) => {
           const isDone = Boolean(checkedIds[item.id]);
           const { name, note } = getPrepItemDisplay(item, season, rain);
           const isRainItem = Boolean(item.onlyRain);
+          const isFiveC = Boolean(item.fiveC);
           const isSeasonItem = Boolean(item.onlySeason === '3s' || (season === '3s' && item.name3s));
+          const w = getPrepItemWeightG(item, season);
+          const zLabel = item.packZone ? zoneLabelMap[item.packZone] : '';
           return (
             <div
               key={item.id}
               className={`check-row ${isDone ? 'done' : ''} ${
-                isRainItem ? 'rain-item' : isSeasonItem ? 'season-item' : ''
+                isFiveC ? 'five-c' : isRainItem ? 'rain-item' : isSeasonItem ? 'season-item' : ''
               }`}
             >
               <button
@@ -102,10 +148,16 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
                 style={{ cursor: 'pointer' }}
               >
                 <div className="check-name">
+                  {item.fiveC && <span className="five-c-badge">5C • {item.fiveC}</span>}
                   {isRainItem ? '🌧️ ' : ''}
                   {name}
                 </div>
-                <div className="check-note">{note}</div>
+                <div className="check-note">
+                  <strong className="mono" style={{ color: 'var(--accent-amber)' }}>
+                    ~{formatWeight(w)}
+                  </strong>
+                  {zLabel ? ` • ${zLabel}` : ''} — {note}
+                </div>
               </div>
               <button
                 type="button"

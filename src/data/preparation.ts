@@ -1,4 +1,4 @@
-import { ChecklistCategoryId, PrepItemDef, PrepSeason } from '../types';
+import { ChecklistCategoryId, PackZone, PrepItemDef, PrepSeason } from '../types';
 
 export interface ChecklistCategoryMeta {
   id: ChecklistCategoryId;
@@ -37,98 +37,107 @@ export const CHECKLIST_CATEGORIES: ChecklistCategoryMeta[] = [
 ];
 
 export const PREP_ITEMS: PrepItemDef[] = [
-  /* ===================== 1. CHECKLIST MATÉRIEL ===================== */
-  {
-    id: 'mat-raincover',
-    category: 'materiel',
-    onlyRain: true,
-    nameEte: 'Sur-sac étanche + sac interne',
-    noteEte: 'Option pluie — garde duvet & habits 100 % secs',
-    guideTitle: 'Protéger son sac sous la pluie',
-    guideSummary: 'Un sur-sac extérieur seul ne suffit jamais : l’eau finit toujours par rentrer le long du dos.',
-    guideSections: [
-      {
-        heading: 'La double protection indispensable',
-        points: [
-          'Glisse un grand sac poubelle épais (ou un dry-bag étanche) À L’INTÉRIEUR du sac à dos pour isoler duvet et vêtements secs.',
-          'Ajoute le sur-sac extérieur (raincover) pour éviter que le tissu du sac ne s’alourdisse en absorbant l’eau.'
-        ]
-      }
-    ],
-    guideMistake: 'Ne jamais dormir avec un duvet humide : un sac étanche dédié au duvet est la meilleure assurance confort.'
-  },
-  {
-    id: 'mat-rain-tinder',
-    category: 'materiel',
-    onlyRain: true,
-    nameEte: 'Amadou étanche + allumettes tempête',
-    noteEte: 'Option pluie — allumage garanti bois mouillé',
-    guideTitle: 'Sécuriser son feu sous la pluie',
-    guideSummary: 'Quand tout le bois en forêt est gorgé d’eau, un amadou sec fait la différence entre un feu en 2 minutes et une heure de galère.',
-    guideSections: [
-      {
-        heading: 'Quoi mettre dans la boîte étanche',
-        points: [
-          'Coton imbibé de vaseline ou copeaux de fatwood (bois gras) dans un petit flacon hermétique.',
-          'Allumettes tempête ou briquet Bic au sec + firesteel en secours.'
-        ]
-      }
-    ],
-    guideMistake: 'Compter uniquement sur des feuilles mortes ramassées au sol après la pluie.'
-  },
-  {
-    id: 'mat-sac',
-    category: 'materiel',
-    nameEte: 'Sac à dos (30–40 L)',
-    name3s: 'Sac à dos (45–55 L)',
-    noteEte: 'Portage léger 1 nuit',
-    note3s: 'Volume suffisant pour duvet 3 saisons',
-    guideTitle: 'Bien choisir son sac à dos',
-    guideSummary: 'Le volume doit correspondre à ta saison : trop grand on surcharge inutilement, trop petit le matériel pend dehors.',
-    guideSections: [
-      {
-        heading: 'Quel volume choisir ?',
-        points: [
-          '1 nuit estivale : 30 à 40 L suffisent largement (duvet fin, peu de vêtements).',
-          '1–2 nuits 3 saisons : 45 à 55 L pour loger un duvet plus chaud, une polaire/doudoune et la popote.'
-        ]
-      },
-      {
-        heading: 'Confort de portage',
-        points: [
-          'Vise une vraie ceinture ventrale rembourrée : elle reporte 70 % du poids sur les hanches au lieu des épaules.',
-          'Poids total cible en débutant : ne pas dépasser 10 à 12 kg eau comprise.'
-        ]
-      }
-    ],
-    guideMistake: 'Accrocher son duvet ou son tapis à l’extérieur sans protection : ils s’accrochent aux ronces et prennent la pluie.'
-  },
+  /* ===================== 1. CHECKLIST MATÉRIEL (5C EN PREMIER) ===================== */
   {
     id: 'mat-couteau',
     category: 'materiel',
-    nameEte: 'Couteau fixe (lame 9–11 cm)',
-    noteEte: 'Dos à 90° pour firesteel',
-    guideTitle: 'Bien choisir son couteau bushcraft',
-    guideSummary: 'Inutile de dépenser 200 € ou de prendre une machette : un fixe simple, fiable et léger fait 95 % du travail.',
+    fiveC: 'Coupant',
+    weightEteG: 140,
+    weight3sG: 340,
+    packZone: 'haut',
+    nameEte: 'Couteau fixe (9–11 cm)',
+    name3s: 'Couteau fixe + Scie pliante',
+    noteEte: 'Dos 90° • scie pliante si feu de camp',
+    note3s: 'Couteau (~140 g) + Scie (~200 g) > hachette',
+    guideTitle: 'Bien choisir son coupant : Couteau, Scie ou Hachette',
+    guideSummary: 'Selon la règle des 5C, le coupant est l’outil n°1. Pour 1 à 2 nuits, un couteau fixe fiable (+ une scie pliante légère) bat largement une hachette lourde.',
     guideSections: [
       {
-        heading: 'Critères essentiels',
+        heading: '1. Le couteau fixe (indispensable)',
         points: [
-          'Lame fixe de 9 à 11 cm (plus sûre qu’un pliant pour tailler des piquets ou des feather sticks).',
+          'Lame fixe de 9 à 11 cm, épaisseur 2,5–3,2 mm (plus sûre qu’un pliant pour tailler des piquets ou des feather sticks).',
           'Dos de lame à 90° (arête vive) pour gratter un firesteel sans abîmer le tranchant.',
-          'Exemples reconnus pour débuter : Mora Companion (inox ou carbone) ou Mora Kansbol.'
+          'Acier inox (Sandvik 12C27/14C28N) = zéro rouille sous la pluie ; carbone = s’affûte très vite mais demande à être essuyé/huilé.',
+          'Références éprouvées : Mora Companion (~120 g) ou Mora Garberg / Kansbol.'
+        ]
+      },
+      {
+        heading: '2. Scie pliante vs Hachette',
+        points: [
+          'Scie pliante (~180–210 g, ex. Bahco Laplander ou Silky Gomboy) : coupe des branches jusqu’à 10 cm en silence, sans effort, sans risque de coupure et sans gaspiller d’énergie.',
+          'Hachette (~650–900 g) : utile uniquement pour un camp fixe avec gros bois à fendre, mais trop lourde et dangereuse (rebond) si on débute ou on marche loin.'
+        ]
+      },
+      {
+        heading: '3. Sécurité sur le terrain',
+        points: [
+          'Ne taille jamais vers toi ni vers l’intérieur des cuisses (« triangle de la mort »).',
+          'Remets toujours le couteau dans son étui dès que tu poses l’outil, même pour 10 secondes.'
         ]
       }
     ],
-    guideMistake: 'Choisir une lame trop longue ou dentelée qui rend les travaux précis (copeaux, cuisine) maladroits.'
+    guideMistake: 'Emporter une grosse machette ou une hachette de 1 kg pour 1 nuit : lourd dans le sac, encombrant et bien moins précis qu’un duo couteau + scie pliante.'
+  },
+  {
+    id: 'mat-feu',
+    category: 'materiel',
+    fiveC: 'Combustion',
+    weightEteG: 90,
+    packZone: 'haut',
+    nameEte: 'Kit Feu (Firesteel + Bic)',
+    noteEte: 'Toujours 2 sources d’allumage au sec',
+    guideTitle: 'Bien choisir son kit feu',
+    guideSummary: 'La règle des 5C impose toujours 2 moyens distincts pour produire du feu, conservés au sec.',
+    guideSections: [
+      {
+        heading: 'Le duo incontournable',
+        points: [
+          '1 firesteel (pierre à feu) de diamètre ≥ 8 mm : fonctionne même trempé et par vent fort.',
+          '1 briquet Bic classique tenu dans une poche intérieure au chaud + un petit bout d’amadou (fatwood ou coton vaseliné).'
+        ]
+      }
+    ],
+    guideMistake: 'N’emporter qu’un briquet électronique (piezo) qui tombe souvent en panne dès qu’il est humide ou froid.'
+  },
+  {
+    id: 'mat-abri',
+    category: 'materiel',
+    fiveC: 'Couvrant',
+    weightEteG: 750,
+    weight3sG: 820,
+    packZone: 'milieu',
+    nameEte: 'Tarp 3×3 m ou Tente légère',
+    noteEte: 'Avec 6 piquets alu/bois',
+    noteRain: 'Prévoir 6–8 piquets (montage bas pluie)',
+    guideTitle: 'Bien choisir son tarp ou sa tente',
+    guideSummary: 'Le couvrant (tarp, tente, duvet) protège du vent, de la pluie et du froid. Le tarp offre légèreté et contact direct ; la tente protège mieux des insectes en milieu ouvert.',
+    guideSections: [
+      {
+        heading: 'Tarp 3×3 m (polyvalent forêt)',
+        points: [
+          'Choisis un modèle avec 19 points d’attache (bords + ligne centrale) et coutures étanchées.',
+          'Se monte entre 2 arbres sur une ridgeline ou avec 1 seul arbre en pyramide.'
+        ]
+      },
+      {
+        heading: 'En milieu ouvert / sans arbres',
+        points: [
+          'Une tente autoportante ou un tarp monté bas sur 2 bâtons de marche (haubans tendus).'
+        ]
+      }
+    ],
+    guideMistake: 'Prendre un tarp trop petit (2×2 m) : dès que la pluie tombe de biais, le duvet est trempé.'
   },
   {
     id: 'mat-paracorde',
     category: 'materiel',
+    fiveC: 'Cordage',
+    weightEteG: 120,
+    packZone: 'haut',
     nameEte: 'Paracorde (15–20 m)',
     noteEte: '550 Type III + 2 Prusik',
     guideTitle: 'Bien choisir sa paracorde',
-    guideSummary: 'La corde est l’outil le plus polyvalent du camp : montage du tarp, haubans, réparation et suspension.',
+    guideSummary: 'Le cordage (5C) est l’outil le plus polyvalent du camp : montage du tarp, haubans, réparation et suspension.',
     guideSections: [
       {
         heading: 'Quelle corde acheter ?',
@@ -148,91 +157,90 @@ export const PREP_ITEMS: PrepItemDef[] = [
     guideMistake: 'Partir avec une seule bobine de 30 m non coupée : c’est un enfer à démêler à la tombée de la nuit.'
   },
   {
-    id: 'mat-abri',
+    id: 'mat-raincover',
     category: 'materiel',
-    nameEte: 'Tarp 3×3 m ou Tente légère',
-    noteEte: 'Avec 6 piquets alu/bois',
-    noteRain: 'Prévoir 6–8 piquets (montage bas pluie)',
-    guideTitle: 'Bien choisir son tarp ou sa tente',
-    guideSummary: 'Le tarp offre légèreté et contact direct avec la nature ; la tente protège mieux des insectes et du vent en milieu ouvert.',
+    onlyRain: true,
+    weightEteG: 220,
+    packZone: 'haut',
+    nameEte: 'Sur-sac étanche + sac interne',
+    noteEte: 'Option pluie — garde duvet & habits 100 % secs',
+    guideTitle: 'Protéger son sac sous la pluie',
+    guideSummary: 'Un sur-sac extérieur seul ne suffit jamais : l’eau finit toujours par rentrer le long du dos.',
     guideSections: [
       {
-        heading: 'Tarp 3×3 m (polyvalent forêt)',
+        heading: 'La double protection indispensable',
         points: [
-          'Choisis un modèle avec 19 points d’attache (bords + ligne centrale) et coutures étanchées.',
-          'Se monte entre 2 arbres sur une ridgeline ou avec 1 seul arbre en pyramide.'
+          'Glisse un grand sac poubelle épais (ou un dry-bag étanche) À L’INTÉRIEUR du sac à dos pour isoler duvet et vêtements secs.',
+          'Ajoute le sur-sac extérieur (raincover) pour éviter que le tissu du sac ne s’alourdisse en absorbant l’eau.'
+        ]
+      }
+    ],
+    guideMistake: 'Ne jamais dormir avec un duvet humide : un sac étanche dédié au duvet est la meilleure assurance confort.'
+  },
+  {
+    id: 'mat-rain-tinder',
+    category: 'materiel',
+    onlyRain: true,
+    weightEteG: 110,
+    packZone: 'haut',
+    nameEte: 'Amadou étanche + allumettes tempête',
+    noteEte: 'Option pluie — allumage garanti bois mouillé',
+    guideTitle: 'Sécuriser son feu sous la pluie',
+    guideSummary: 'Quand tout le bois en forêt est gorgé d’eau, un amadou sec fait la différence entre un feu en 2 minutes et une heure de galère.',
+    guideSections: [
+      {
+        heading: 'Quoi mettre dans la boîte étanche',
+        points: [
+          'Coton imbibé de vaseline ou copeaux de fatwood (bois gras) dans un petit flacon hermétique.',
+          'Allumettes tempête ou briquet Bic au sec + firesteel en secours.'
+        ]
+      }
+    ],
+    guideMistake: 'Compter uniquement sur des feuilles mortes ramassées au sol après la pluie.'
+  },
+  {
+    id: 'mat-sac',
+    category: 'materiel',
+    weightEteG: 1100,
+    weight3sG: 1450,
+    packZone: 'dos',
+    nameEte: 'Sac à dos (30–40 L)',
+    name3s: 'Sac à dos (45–55 L)',
+    noteEte: 'Portage léger 1 nuit • ~1,1 kg à vide',
+    note3s: 'Volume duvet 3 saisons • ~1,45 kg à vide',
+    guideTitle: 'Bien choisir son sac à dos',
+    guideSummary: 'Le volume doit correspondre à ta saison et le sac doit rester léger à vide (1,0 à 1,6 kg max) avec une vraie ceinture portante.',
+    guideSections: [
+      {
+        heading: 'Quelle capacité choisir ?',
+        points: [
+          '1 nuit estivale : 30 à 40 L suffisent largement (duvet fin, peu de vêtements).',
+          '1–2 nuits 3 saisons : 45 à 55 L pour loger un duvet 0–5 °C, une doudoune, un tapis isolant et la popote.'
         ]
       },
       {
-        heading: 'En milieu ouvert / sans arbres',
+        heading: 'Caractéristiques indispensables & utiles',
         points: [
-          'Une tente autoportante ou un tarp monté bas sur 2 bâtons de marche (haubans tendus).'
+          'Ceinture ventrale large et rembourrée : reporte 60 à 70 % du poids sur les hanches au lieu des épaules.',
+          'Armature dorsale souple + dos ventilé + rappels de charge aux bretelles pour plaquer le poids contre le dos.',
+          'Poches latérales extensibles (gourdes à portée de main), sangles de compression pour stabiliser un sac à moitié plein, et porte-bâtons.'
         ]
-      }
-    ],
-    guideMistake: 'Prendre un tarp trop petit (2×2 m) : dès que la pluie tombe de biais, le duvet est trempé.'
-  },
-  {
-    id: 'mat-tapis',
-    category: 'materiel',
-    nameEte: 'Tapis de sol (R-Value ≥ 2)',
-    name3s: 'Tapis isolant (R-Value ≥ 3,5)',
-    noteEte: 'Isolation indispensable du sol',
-    note3s: 'Froid du sol en printemps/automne',
-    guideTitle: 'Bien choisir son tapis de sol',
-    guideSummary: 'Le sol absorbe la chaleur corporelle 3× plus vite que l’air : un bon duvet ne sert à rien sans isolation dessous.',
-    guideSections: [
+      },
       {
-        heading: 'Quelle R-Value viser ?',
+        heading: 'Poids cible & équilibre',
         points: [
-          'Été : R-Value ≥ 2 (un simple tapis mousse alvéolé suffit, léger et increvable).',
-          '3 saisons : R-Value ≥ 3,5 (matelas gonflable isolé ou mousse + gonflable combinés).'
+          'Poids du sac À VIDE : vise 1,0 à 1,6 kg (évite les sacs « tactiques » très épais qui pèsent 2,5–3 kg vides !).',
+          'Poids total chargé (eau comprise) : vise ≤ 9 kg en été et ≤ 12 kg en 3 saisons (idéalement < 15–20 % de ton poids).'
         ]
       }
     ],
-    guideMistake: 'Dormir sur un matelas gonflable d’été non isolé (R-Value 1) par 5 °C : tu auras froid par le dos toute la nuit.'
-  },
-  {
-    id: 'mat-duvet',
-    category: 'materiel',
-    nameEte: 'Duvet (Confort 10–15 °C)',
-    name3s: 'Duvet 3 saisons (Confort 0–5 °C)',
-    noteEte: 'Toujours vérifier la T° Confort',
-    noteRain: 'À ranger dans un sac étanche !',
-    guideTitle: 'Bien choisir son sac de couchage',
-    guideSummary: 'Lis toujours la température « Confort » (norme EN/ISO), jamais la température « Extrême » qui est une limite de survie.',
-    guideSections: [
-      {
-        heading: 'Synthétique vs Duvet naturel',
-        points: [
-          'Synthétique : un peu plus volumineux mais continue d’isoler même avec la condensation sous un tarp.',
-          'Duvet (plumes) : plus léger et compressible, mais perd son pouvoir isolant s’il est mouillé.'
-        ]
-      }
-    ],
-    guideMistake: 'Se fier à la température « Limite » ou « Extrême » affichée en gros sur la housse.'
-  },
-  {
-    id: 'mat-feu',
-    category: 'materiel',
-    nameEte: 'Kit Feu (Firesteel + Bic)',
-    noteEte: 'Toujours 2 sources d’allumage',
-    guideTitle: 'Bien choisir son kit feu',
-    guideSummary: 'La règle en terrain isolé : toujours 2 moyens distincts pour faire du feu, conservés au sec.',
-    guideSections: [
-      {
-        heading: 'Le duo incontournable',
-        points: [
-          '1 firesteel (pierre à feu) de diamètre ≥ 8 mm : fonctionne même trempé et par vent fort.',
-          '1 briquet Bic classique tenu dans une poche intérieure au chaud + un petit bout d’amadou (fatwood ou coton vaseliné).'
-        ]
-      }
-    ],
-    guideMistake: 'N’emporter qu’un briquet électronique (piezo) qui tombe souvent en panne dès qu’il est humide ou froid.'
+    guideMistake: 'Accrocher son duvet ou sa popote à l’extérieur qui ballottent à chaque pas, ou acheter un sac de 70 L qu’on remplit inutilement.'
   },
   {
     id: 'mat-frontale',
     category: 'materiel',
+    weightEteG: 85,
+    packZone: 'haut',
     nameEte: 'Lampe frontale (LED rouge)',
     noteEte: 'Mains libres + vision nocturne',
     guideTitle: 'Bien choisir sa lampe frontale',
@@ -252,6 +260,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
     id: 'mat-bivy',
     category: 'materiel',
     onlySeason: '3s',
+    weightEteG: 260,
+    packZone: 'fond',
     nameEte: 'Sur-sac Bivy / Couverture survie',
     noteEte: 'Renfort thermique nuit fraîche (3 saisons)',
     guideTitle: 'Bien choisir son bivy / sur-sac',
@@ -267,12 +277,62 @@ export const PREP_ITEMS: PrepItemDef[] = [
     ],
     guideMistake: 'Dormir dans un sac plastique non respirant : la condensation intérieure finit par tremper ton duvet.'
   },
+  {
+    id: 'mat-secours',
+    category: 'materiel',
+    weightEteG: 90,
+    packZone: 'haut',
+    nameEte: 'Mini trousse secours (~90 g)',
+    noteEte: 'Ampoules, antiseptique, tire-tique, sifflet',
+    guideTitle: 'Composer une trousse secours bivouac légère',
+    guideSummary: 'En bivouac de 1 à 2 nuits, vise l’essentiel (~90 g) dans une petite pochette zip étanche, sans boîte de pharmacie encombrante.',
+    guideSections: [
+      {
+        heading: 'Les indispensables poids plume',
+        points: [
+          'Pansements ampoules (Compeed), 2 compresses stériles, 2 dosettes d’antiseptique, paracétamol, tire-tique / pince à épiler.',
+          '1 sifflet léger accroché à portée de main (signalement 10× plus loin que la voix).'
+        ]
+      }
+    ],
+    guideMistake: 'Prendre des boîtes entières de médicaments : on transporte vite 400 g inutiles.'
+  },
+  {
+    id: 'mat-hygiene',
+    category: 'materiel',
+    weightEteG: 65,
+    packZone: 'haut',
+    nameEte: 'Hygiène 1–2 nuits (~65 g)',
+    noteEte: 'PQ zip, lingette/gel, brosse dents, inspection tiques',
+    guideTitle: 'Hygiène simple et propre en bivouac (1–2 nuits)',
+    guideSummary: 'En sortie courte, on reste minimaliste (~65 g) tout en gardant mains propres, hygiène intime et respect total de la nature.',
+    guideSections: [
+      {
+        heading: 'Le mini kit qui suffit',
+        points: [
+          'Petit rouleau de papier toilette aplati (sans le tube carton) + 1 sac zip hermétique pour ramener les papiers souillés.',
+          'Mini flacon gel hydroalcoolique + quelques lingettes biodégradables + brosse à dents voyage (un peu de dentifrice sec ou eau claire).',
+          'En été : petit stick solaire / répulsif anti-moustiques/tiques format poche si zone exposée.'
+        ]
+      },
+      {
+        heading: 'Règles de terrain (Leave No Trace)',
+        points: [
+          'Besoins naturels : toujours à plus de 50 m de tout cours d’eau ou sentier, creuse un petit trou de 15 cm (avec un bâton) puis rebouche.',
+          'Inspection tiques obligatoire chaque soir au camp (plis des genoux, taille, aisselles, nuque).'
+        ]
+      }
+    ],
+    guideMistake: 'Laisser du papier blanc derrière un buisson ou se laver avec du savon directement dans un ruisseau.'
+  },
 
   /* ===================== 2. CHECKLIST VÊTEMENTS ===================== */
   {
     id: 'vet-pluie',
     category: 'vetements',
     onlyRain: true,
+    weightEteG: 340,
+    packZone: 'haut',
     nameEte: 'Veste imperméable ou Poncho',
     noteEte: 'Option pluie — coutures étanches + capuche',
     guideTitle: 'Bien choisir sa protection pluie',
@@ -292,6 +352,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
     id: 'vet-surpantalon',
     category: 'vetements',
     onlyRain: true,
+    weightEteG: 180,
+    packZone: 'haut',
     nameEte: 'Guêtres ou sur-pantalon pluie',
     noteEte: 'Option pluie — herbes hautes trempées',
     guideTitle: 'Garder les jambes et pieds secs',
@@ -310,6 +372,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'vet-base',
     category: 'vetements',
+    weightEteG: 160,
+    packZone: 'porte',
     nameEte: 'Sous-vêtement technique (0 coton)',
     noteEte: 'Mérinos ou synthétique respirant',
     guideTitle: 'Bien choisir son textile technique',
@@ -328,6 +392,9 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'vet-mid',
     category: 'vetements',
+    weightEteG: 280,
+    weight3sG: 620,
+    packZone: 'milieu',
     nameEte: 'Polaire légère (soirée)',
     name3s: 'Polaire chaude + Doudoune camp',
     noteEte: 'Indispensable dès le coucher du soleil',
@@ -348,6 +415,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'vet-pantalon',
     category: 'vetements',
+    weightEteG: 420,
+    packZone: 'porte',
     nameEte: 'Pantalon rando / bushcraft',
     noteEte: 'Tissu solide séchage rapide (polycoton/nylon)',
     guideTitle: 'Bien choisir son pantalon terrain',
@@ -366,6 +435,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'vet-chaussures',
     category: 'vetements',
+    weightEteG: 70,
+    packZone: 'fond',
     nameEte: 'Chaussures rando + 2 paires chaussettes',
     noteEte: '1 paire marche + 1 paire sèche pour dormir',
     guideTitle: 'Bien choisir chaussures & chaussettes',
@@ -384,6 +455,9 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'vet-tete',
     category: 'vetements',
+    weightEteG: 90,
+    weight3sG: 160,
+    packZone: 'haut',
     nameEte: 'Casquette / Tour de cou',
     name3s: 'Bonnet + Tour de cou + Gants',
     noteEte: 'Soleil / fraîcheur matinale',
@@ -405,6 +479,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
     id: 'vet-nuit',
     category: 'vetements',
     onlySeason: '3s',
+    weightEteG: 280,
+    packZone: 'fond',
     nameEte: 'Tenue sèche dédiée à la nuit',
     noteEte: 'Collant + haut mérinos gardés au sec',
     guideTitle: 'La tenue sèche de bivouac',
@@ -425,6 +501,10 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'ali-eau',
     category: 'alimentation',
+    fiveC: 'Contenant',
+    weightEteG: 2150,
+    weight3sG: 2750,
+    packZone: 'dos',
     nameEte: 'Gourde / Contenant (2 L mini)',
     name3s: 'Gourde inox 1 L + poche 1,5 L',
     noteEte: 'Inox simple paroi = peut aller sur le feu',
@@ -444,6 +524,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'ali-filtre',
     category: 'alimentation',
+    weightEteG: 80,
+    packZone: 'haut',
     nameEte: 'Filtre à eau ou Pastilles',
     noteEte: 'Sawyer / Katadyn + plaquette Micropur secours',
     guideTitle: 'Bien choisir son système de purification',
@@ -462,6 +544,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'ali-popote',
     category: 'alimentation',
+    weightEteG: 260,
+    packZone: 'dos',
     nameEte: 'Quart / Popote inox ou titane',
     noteEte: 'Pour chauffer eau, thé ou repas',
     guideTitle: 'Bien choisir sa popote',
@@ -471,7 +555,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
         heading: 'Inox vs Titane vs Alu',
         points: [
           'Inox : solide, répartit mieux la chaleur pour cuisiner sur le feu, très abordable.',
-          'Titane : ultra-léger, parfait pour faire bouillir de l’eau vite (attention, accroche un peu pour mijoter).'
+          'Titane : ultra-léger, parfait pour faire bouillir de l’eau vite (attention, accroche un peu pour mijoter).',
+          'Astuce gain de place : range la petite cartouche de gaz, le mini réchaud, le briquet de secours et 2 sachets de thé directement À L’INTÉRIEUR de la popote.'
         ]
       }
     ],
@@ -480,6 +565,9 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'ali-rechaud',
     category: 'alimentation',
+    weightEteG: 270,
+    weight3sG: 320,
+    packZone: 'dos',
     nameEte: 'Réchaud compact (si feu interdit)',
     noteEte: 'Gaz ou bois pliant + cuillère longue',
     guideTitle: 'Bien choisir son réchaud',
@@ -498,6 +586,9 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'ali-repas',
     category: 'alimentation',
+    weightEteG: 550,
+    weight3sG: 1100,
+    packZone: 'dos',
     nameEte: 'Repas 1 soir + petit-déjeuner',
     name3s: 'Repas 2 jours + encas énergétiques',
     noteEte: 'Semoule, pâtes rapides, lyophilisé, noix',
@@ -518,6 +609,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
     id: 'ali-chaud',
     category: 'alimentation',
     onlyRain: true,
+    weightEteG: 60,
+    packZone: 'haut',
     nameEte: 'Boisson chaude réconfort (soupe/thé)',
     noteEte: 'Option pluie — remonte vite le moral & la chaleur',
     guideTitle: 'L’effet réconfort sous la pluie',
@@ -535,6 +628,8 @@ export const PREP_ITEMS: PrepItemDef[] = [
   {
     id: 'ali-sacpoub',
     category: 'alimentation',
+    weightEteG: 25,
+    packZone: 'haut',
     nameEte: 'Sac à déchets (Leave No Trace)',
     noteEte: 'On repart avec 100 % de ses déchets',
     guideTitle: 'Principe « Ne laisser aucune trace »',
@@ -572,4 +667,100 @@ export function getPrepItemDisplay(item: PrepItemDef, season: PrepSeason, rain: 
     note = item.noteRain;
   }
   return { name, note };
+}
+
+export function getPrepItemWeightG(item: PrepItemDef, season: PrepSeason): number {
+  if (season === '3s' && typeof item.weight3sG === 'number') return item.weight3sG;
+  return item.weightEteG ?? 0;
+}
+
+export function formatWeight(grams: number): string {
+  if (grams >= 1000) {
+    return `${(grams / 1000).toFixed(2).replace('.', ',').replace(/,00$/, '')} kg`;
+  }
+  return `${grams} g`;
+}
+
+export const PACK_ZONES_META: {
+  id: PackZone;
+  title: string;
+  shortLabel: string;
+  rule: string;
+}[] = [
+  {
+    id: 'haut',
+    title: 'Haut / Rabat & Poches ceinture',
+    shortLabel: 'Haut / Accès',
+    rule: 'Accès immédiat en marche : pluie, frontale, secours, couteau, filtre, snacks.'
+  },
+  {
+    id: 'dos',
+    title: 'Milieu — Collé contre le dos',
+    shortLabel: 'Contre le dos',
+    rule: 'Le plus lourd & dense (eau, popote, réchaud, nourriture) proche de la colonne vertébrale.'
+  },
+  {
+    id: 'milieu',
+    title: 'Milieu — Avant / Extérieur',
+    shortLabel: 'Milieu / Avant',
+    rule: 'Poids moyen : tarp/tente (facile à sortir sous averse), tapis, polaire de soirée.'
+  },
+  {
+    id: 'fond',
+    title: 'Fond du sac (en sac étanche)',
+    shortLabel: 'Fond du sac',
+    rule: 'Léger & volumineux dont on n’a besoin qu’au bivouac : duvet, bivy, chaussettes/tenue nuit.'
+  },
+  {
+    id: 'porte',
+    title: 'Porté sur soi (hors poids du sac)',
+    shortLabel: 'Porté sur soi',
+    rule: 'Ne pèse pas sur les épaules : pantalon, t-shirt mérinos, chaussures.'
+  }
+];
+
+export function computePackSummary(
+  season: PrepSeason,
+  rain: boolean,
+  checkedIds: Record<string, boolean>
+) {
+  const activeItems = PREP_ITEMS.filter((item) => {
+    if (item.onlyRain && !rain) return false;
+    if (item.onlySeason && item.onlySeason !== season) return false;
+    return true;
+  });
+
+  let carriedCheckedG = 0;
+  let carriedTotalG = 0;
+  let wornCheckedG = 0;
+
+  const byZone: Record<PackZone, PrepItemDef[]> = {
+    haut: [],
+    dos: [],
+    milieu: [],
+    fond: [],
+    porte: []
+  };
+
+  activeItems.forEach((item) => {
+    const zone: PackZone = item.packZone ?? 'milieu';
+    byZone[zone].push(item);
+    const w = getPrepItemWeightG(item, season);
+    const isChecked = Boolean(checkedIds[item.id]);
+    if (zone === 'porte') {
+      if (isChecked) wornCheckedG += w;
+    } else {
+      carriedTotalG += w;
+      if (isChecked) carriedCheckedG += w;
+    }
+  });
+
+  return {
+    activeItems,
+    carriedCheckedG,
+    carriedTotalG,
+    wornCheckedG,
+    targetMaxG: season === '3s' ? 12000 : 9500,
+    byZone
+  };
 }

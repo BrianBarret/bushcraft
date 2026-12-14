@@ -119,16 +119,17 @@ export function getActiveEvacItems(
           id: 'ev-sac-dos',
           category,
           name: people > 1 ? `Sac principal 45–55 L (+ petits sacs)` : `Sac d’évacuation prêt (35–45 L)`,
-          note: `Reste accessible près de l’entrée • prêt en 30 s`,
-          guideTitle: 'Organiser son sac de départ rapide',
+          note: `≤ 12 kg/adulte • pochettes zip par thème • vérif 2×/an`,
+          guideTitle: 'Organiser et entretenir son sac de départ rapide',
           guideSummary:
-            'Un sac d’évacuation doit rester léger et déjà rangé : tu dois pouvoir l’attraper sans réfléchir lors d’un départ imprévu.',
+            'Un sac d’évacuation doit rester léger, rangé en pochettes zip par thème et contrôlé deux fois par an pour pouvoir l’attraper en 30 secondes.',
           guideSections: [
             {
-              heading: 'Poids et répartition',
+              heading: 'Poids, rangement et contrôle semestriel',
               points: [
-                'Ne dépasse pas 10 à 12 kg par adulte pour pouvoir marcher plusieurs kilomètres sans fatigue excessive.',
-                'Si tu pars à plusieurs, répartis l’eau et la nourriture dans les sacs de chacun plutôt que dans un seul gros sac.'
+                'Plafond réaliste : 12 kg max par adulte (10 kg idéal) pour marcher plusieurs kilomètres sans s’épuiser.',
+                'Regroupe par pochettes zip étanches (Papiers, Électronique, Feu, Hygiène, Popote) : on trouve tout dans le noir.',
+                'Contrôle 2×/an (changement d’heure) : dates de péremption eau/rations/médicaments, charge des batteries et taille des vêtements si enfants.'
               ]
             }
           ],
@@ -339,20 +340,21 @@ export function getActiveEvacItems(
         {
           id: 'ev-multitool',
           category,
-          name: `Couteau suisse / pince multifonction + paracorde`,
-          note: `10 m de paracorde 550 • ouvre-boîte, lame, pince`,
-          guideTitle: 'Outil polyvalent et cordelette d’urgence',
-          guideSummary: 'Une pince multifonction ou un bon couteau suisse permet d’ouvrir, couper, réparer une sangle ou improviser un abri avec 10 m de ridgeline.',
+          name: `Couteau / multitool, paracorde, scotch US & rilsans`,
+          note: `10 m paracorde 550, colliers serrage, gants fins, mini kit couture`,
+          guideTitle: 'Outil polyvalent et kit réparation d’urgence',
+          guideSummary: 'Une pince multifonction ou un Opinel + quelques consommables ultra-légers permettent d’ouvrir, réparer une sangle ou improviser un abri avec 10 m de ridgeline.',
           guideSections: [
             {
-              heading: 'Dans la trousse outils',
+              heading: 'Dans la pochette outils compacte',
               points: [
-                '1 couteau pliant/multitool légal et compact + 10 m de paracorde 550.',
-                '1 petit rouleau de ruban adhésif toilé (duct tape) enroulé autour d’un briquet : répare sac, chaussure ou poncho.'
+                '1 couteau pliant (Opinel) ou Leatherman + 10 m de paracorde 550 + 2 petits mousquetons.',
+                'Ruban adhésif toilé (scotch US enroulé autour d’un briquet) + 6 rilsans + mini kit couture (aiguille + fil solide).',
+                '1 paire de gants de travail fins si débris ou manipulation de bois.'
               ]
             }
           ],
-          guideMistake: 'Emporter des outils trop lourds et oublier du simple ruban toilé.'
+          guideMistake: 'Emporter des outils lourds et oublier du simple scotch toilé ou des rilsans.'
         },
         {
           id: 'ev-feu',
@@ -375,15 +377,15 @@ export function getActiveEvacItems(
           id: 'ev-tenue-rechange',
           category,
           name: `1 change chaud & sec par personne (×${people})`,
-          note: `Chaussettes mérinos, sous-pull sec, bonnet, tour de cou`,
-          guideTitle: 'Le kit chaleur minimal en sac étanche',
-          guideSummary: 'Avoir une paire de chaussettes sèches et un haut thermique au sec évite l’hypothermie après une marche sous la pluie.',
+          note: `Chaussettes mérinos, sous-pull sec, bonnet, chaufferettes, bouchons oreille`,
+          guideTitle: 'Le kit chaleur et sommeil en sac étanche',
+          guideSummary: 'Avoir des chaussettes sèches, un haut thermique et des bouchons d’oreille change radicalement une nuit imprévue en gymnase ou dehors.',
           guideSections: [
             {
-              heading: 'Envelopper sous vide / sac étanche',
+              heading: 'Envelopper dans un sac zip compressé',
               points: [
-                'Mets chaussettes + t-shirt mérinos + polaire légère + bonnet dans un sac zip pressé pour chasser l’air.',
-                'Ajoute 2 chaufferettes chimiques (très appréciées par les enfants et personnes frileuses).'
+                'Chaussettes mérinos + haut technique + polaire légère + bonnet/tour de cou dans un sac zip chassé d’air.',
+                '2 paires de chaufferettes + 1 paire de bouchons d’oreille par personne (précieux en hébergement collectif bruyant).'
               ]
             }
           ],
@@ -447,15 +449,15 @@ export function getActiveEvacItems(
           id: 'ev-papiers',
           category,
           name: `Pochette étanche papiers + clé USB chiffrée`,
-          note: `Copies ID, livret famille, carte vitale, ordonnances, assurances`,
+          note: `CNI/passeport/permis, Carte Vitale (+CEAM), livret famille, assurances`,
           guideTitle: 'Protéger ses documents vitaux',
-          guideSummary: 'En cas d’évacuation d’urgence, prouver son identité, ses droits ou son assurance évite des mois de blocage administratif.',
+          guideSummary: 'En cas d’évacuation d’urgence, prouver son identité, ses droits de santé ou son assurance évite des mois de blocage administratif.',
           guideSections: [
             {
-              heading: 'Quoi mettre dans la pochette zip',
+              heading: 'Quoi mettre dans la pochette zip transparente',
               points: [
-                'Photocopies couleur pièce d’identité, passeport, livret de famille, carte vitale, mutuelle, attestation domicile/assurance.',
-                'Une clé USB étanche contenant scans PDF de tous les actes, diplômes et photos de biens.'
+                'Photocopies couleur CNI / passeport / permis de conduire, livret de famille, Carte Vitale (+ carte européenne CEAM), mutuelle, ordonnances et assurance.',
+                '1 clé USB chiffrée étanche + copie sécurisée dans sa boîte mail de secours pour tout retrouver à distance.'
               ]
             }
           ],
@@ -517,16 +519,17 @@ export function getActiveEvacItems(
         {
           id: 'ev-trousse-sac',
           category,
-          name: `Trousse bobologie & traitements (${pLabel})`,
-          note: `Antiseptique, pansements ampoules, antidouleur, ordonnances 7 j`,
+          name: `Trousse bobologie, traitements & lunettes (${pLabel})`,
+          note: `Ampoules, antiseptique, paracétamol, traitements/contraception, lunettes`,
           guideTitle: 'Constituer sa trousse de secours mobile',
-          guideSummary: 'Lors d’un déplacement imprévu, une ampoule au pied ou une coupure négligée peuvent vite bloquer la marche.',
+          guideSummary: 'Lors d’un déplacement imprévu, une ampoule au pied, un traitement oublié ou des lunettes cassées bloquent vite toute autonomie.',
           guideSections: [
             {
               heading: 'Contenu prioritaire',
               points: [
-                'Pansements hydrocolloïdes (ampoules), compresses stériles, bande cohésive, dosettes chlorhexidine, pince à épiler.',
-                'Paracétamol, anti-diarrhéique, antihistaminique + 3 à 7 jours de traitements médicaux vitaux (insuline, ventoline, etc.).'
+                'Pansements hydrocolloïdes (ampoules), compresses stériles, bande cohésive, dosettes antiseptiques, pince à épiler.',
+                'Paracétamol, anti-diarrhéique, antihistaminique + 3 à 7 jours de traitements vitaux (et contraception si concerné).',
+                'Paire de lunettes de rechange (ou lentilles + flacon produit format voyage) si tu portes une correction.'
               ]
             }
           ],
@@ -536,15 +539,15 @@ export function getActiveEvacItems(
           id: 'ev-hygiene-sac',
           category,
           name: `Hygiène compacte + masques FFP2 (×${people})`,
-          note: `Gel hydroalcoolique, lingettes, papier WC sans tube, 2 masques/pers.`,
-          guideTitle: 'Hygiène et protection respiratoire',
-          guideSummary: 'Fumées d’incendie, poussières ou promiscuité en centre d’accueil : 2 masques FFP2 par personne pèsent 15 g et protègent vite.',
+          note: `Gel hydro, lingettes, PQ, savon/brosse à dents, protections, 2 FFP2/pers.`,
+          guideTitle: 'Hygiène essentielle et protection respiratoire',
+          guideSummary: 'Fumées, poussières ou hébergement collectif : un mini kit d’hygiène complet pèse moins de 250 g et préserve confort et santé.',
           guideSections: [
             {
-              heading: 'Kit ultra-léger',
+              heading: 'Kit ultra-léger en pochette zip',
               points: [
-                '1 petit flacon de gel hydroalcoolique + 1 paquet de lingettes biodégradables + 1 rouleau de papier écrasé dans un sac zip.',
-                '2 masques FFP2 scellés par personne (fumées ou poussières).'
+                'Petit flacon gel hydroalcoolique, lingettes biodégradables, PQ écrasé sans tube, mini savon de Marseille, brosse à dents + dentifrice voyage.',
+                'Protections périodiques si concerné + 2 masques FFP2 scellés par personne (fumées ou poussières).'
               ]
             }
           ],
@@ -553,23 +556,46 @@ export function getActiveEvacItems(
         {
           id: 'ev-carte-papier',
           category,
-          name: `Fiche contacts papier + point de ralliement`,
-          note: `Numéros appris/notés, carte routière locale, marqueur`,
+          name: `Contacts papier, carte, boussole & carnet/marqueur`,
+          note: `Numéros notés, point de ralliement, carte routière locale, stylo`,
           badge: people > 1 ? `Famille` : undefined,
           guideTitle: 'Ne pas dépendre du répertoire du téléphone',
-          guideSummary: 'Téléphone cassé ou déchargé = plus aucun numéro en mémoire. Une carte plastifiée dans le portefeuille règle le problème.',
+          guideSummary: 'Téléphone cassé ou déchargé = plus aucun numéro en mémoire. Une carte papier + carnet et marqueur servent aussi à laisser un mot sur une porte.',
           guideSections: [
             {
-              heading: 'À noter sur la carte',
+              heading: 'À noter et glisser dans la pochette',
               points: [
-                'Numéros des proches, médecin, personne référente hors département.',
-                'Adresse exacte des 2 points de ralliement choisis (proche + hors secteur).'
+                'Numéros des proches, médecin, contact référent hors département et adresse des 2 points de ralliement.',
+                'Carte routière/IGN pliée du secteur, petite boussole, petit carnet + stylo + marqueur indélébile.'
               ]
             }
           ],
           guideMistake: 'Penser connaître le numéro de ses proches par cœur en situation de stress.'
         }
       ];
+
+      if (people > 1) {
+        items.push({
+          id: 'ev-enfant-kit',
+          category,
+          name: `Pochette enfant (si enfant dans le foyer)`,
+          note: `Fiche nom/tél en poche, Doliprane enfant, sérum phy, doudou/jeux, goûters`,
+          badge: 'Enfant',
+          guideTitle: 'Rassurer et sécuriser un enfant lors d’un départ rapide',
+          guideSummary: 'En situation imprévue, un enfant rassuré avec ses repères (doudou, petite veilleuse, goûter) rend la gestion du foyer infiniment plus sereine.',
+          guideSections: [
+            {
+              heading: 'Les 4 réflexes clés',
+              points: [
+                'Glisse une carte plastifiée dans SA poche (ou sac) avec son prénom, ton nom et ton numéro de téléphone.',
+                'Trousse dédiée : Doliprane enfant (adapté au poids), sérum physiologique, thermomètre, couches si besoin.',
+                'Confort & calme : doudou/tétine de secours, petite veilleuse, plaid léger, gourde + goûters et 1 carnet + crayons.'
+              ]
+            }
+          ],
+          guideMistake: 'Oublier de mettre à jour la taille des vêtements de rechange et le dosage des médicaments enfant 2×/an.'
+        });
+      }
 
       if (duration === '48h') {
         items.push({
@@ -639,15 +665,16 @@ export function getActiveEvacItems(
         {
           id: 'ms-conserves',
           category,
-          name: `Conserves prêtes à manger (~${Math.ceil(repasMaison / 2)} boîtes)`,
-          note: `Légumes, plats cuisinés, poissons, fruits — mangeables froids`,
+          name: `Conserves & bocaux prêts (~${Math.ceil(repasMaison / 2)} boîtes)`,
+          note: `Pois chiches/lentilles, légumes, poissons, plats cuisinés, compotes gourdes`,
           guideTitle: 'Le garde-manger tournant sans énergie',
-          guideSummary: 'En cas de rupture d’électricité et de gaz, une conserve se consomme telle quelle, sans eau ni cuisson, et dure 3 à 5 ans.',
+          guideSummary: 'En cas de rupture d’électricité et de gaz, une conserve ou une compote en gourde se consomment telles quelles, sans eau ni cuisson, et durent 3 à 5 ans.',
           guideSections: [
             {
-              heading: 'Quoi privilégier (que tu aimes déjà !)',
+              heading: 'Quoi privilégier (en rotation normale)',
               points: [
-                'Sardines, maquereaux, thon, raviolis, lentilles préparées, pois chiches, ratatouille, maïs, fruits au sirop.',
+                'Protéines & plats : sardines, maquereaux, thon, pâtés/rillettes, plats cuisinés, pois chiches et lentilles déjà cuits.',
+                'Légumes & fruits : petits pois, haricots verts, carottes, ratatouille, tomates en pulpe, fruits au sirop et compotes en gourdes (ultra-pratiques avec des enfants).',
                 'Vérifie d’avoir un bon ouvre-boîte manuel robuste au tiroir (pas que des languettes qui cassent).'
               ]
             }
@@ -658,15 +685,15 @@ export function getActiveEvacItems(
           id: 'ms-secs',
           category,
           name: `Féculents secs (${people * (horizon === '15j' ? 4 : 2)} kg) + lentilles`,
-          note: `Riz, semoule (cuisson ultra-économe), pâtes, flocons avoine`,
+          note: `Semoule, polenta, purée flocons, flocons avoine, riz, pâtes, farine`,
           guideTitle: 'Économiser l’eau et le gaz lors de la cuisson',
-          guideSummary: 'Tous les féculents ne consomment pas la même énergie : certains cuisent en 2 minutes à l’eau chaude.',
+          guideSummary: 'Tous les féculents ne consomment pas la même énergie : privilégie ceux qui cuisent en 2 à 5 minutes à l’eau chaude.',
           guideSections: [
             {
               heading: 'Astuces basse consommation',
               points: [
-                'Semoule de blé (couscous) et flocons d’avoine : juste de l’eau chaude, pas de casserole à maintenir à ébullition 10 min !',
-                'Protège paquets de farine/riz dans des bocaux en verre ou boîtes hermétiques contre les mites alimentaires.'
+                'Semoule (couscous), polenta express, purée en flocons et flocons d’avoine : juste de l’eau chaude, pas de casserole à maintenir à ébullition 15 min !',
+                'Complète avec riz, pâtes, lentilles corail/vertes et farine (+ sachets de levure boulangère/chimique pour faire des pains plats à la poêle).'
               ]
             }
           ],
@@ -675,15 +702,16 @@ export function getActiveEvacItems(
         {
           id: 'ms-gras-sucre',
           category,
-          name: `Huile, lait UHT, café/thé, chocolat & miel`,
-          note: `Calories denses, moral et petit-déjeuner normal pour ${daysMaison} j`,
-          guideTitle: 'Garder des repères et des lipides essentiels',
-          guideSummary: 'Les lipides (huile, beurre de cacahuète, noix) fournissent 2× plus d’énergie par gramme que les glucides, et le café/chocolat soutiennent le moral.',
+          name: `Huiles, condiments, lait/crème UHT, café/thé & miel`,
+          note: `Huile olive/tournesol, sel, bouillons cubes, vinaigre, chocolat, biscuits`,
+          guideTitle: 'Garder des repères, du goût et des lipides essentiels',
+          guideSummary: 'Les lipides (huile, beurre de cacahuète, noix) fournissent 2× plus d’énergie par gramme, et les condiments + boissons chaudes maintiennent le moral.',
           guideSections: [
             {
               heading: 'Basiques durables',
               points: [
-                'Huile d’olive/colza, lait UHT ou lait en poudre, miel (impérissable), confiture, sel, bouillons cubes et épices.'
+                'Huile d’olive/tournesol, lait ou crème liquide UHT, miel (impérissable), confiture, fruits secs/bananes chips.',
+                'Essentiels cuisine : sel, poivre, bouillons cubes, vinaigre, bicarbonate, café/thé et goûters secs si enfants.'
               ]
             }
           ],
@@ -815,8 +843,8 @@ export function getActiveEvacItems(
         {
           id: 'me-chaleur-hiver',
           category,
-          name: `Stratégie chaleur (couvertures, bouillottes, pièce unique)`,
-          note: `Isoler une seule petite pièce + duvets + vêtements laine`,
+          name: `Stratégie chaleur (couvertures, bouillottes, chaufferettes)`,
+          note: `Isoler une pièce refuge + duvets + ${horizon === '15j' ? 10 : 5} paires chaufferettes`,
           guideTitle: 'Passer une coupure de chauffage en hiver',
           guideSummary: 'Si le chauffage électrique ou la chaudière s’arrêtent, il est inutile d’essayer de chauffer tout le logement.',
           guideSections: [
@@ -825,7 +853,7 @@ export function getActiveEvacItems(
               points: [
                 'Ferme les volets et rideaux dès le crépuscule, regroupe toute la famille dans la plus petite pièce au sud, calfeutre le bas de porte.',
                 'Monter une simple tente dôme sur un matelas à l’intérieur du salon maintient +4 à +6 °C grâce à la chaleur corporelle !',
-                'Bouillotte d’eau chaude (bouteille épaisse remplie avec le réchaud) glissée dans le duvet.'
+                'Bouillotte d’eau chaude (bouteille épaisse remplie avec le réchaud) ou chaufferettes glissées dans le duvet.'
               ]
             }
           ],
@@ -885,15 +913,15 @@ export function getActiveEvacItems(
           id: 'msan-medic',
           category,
           name: `Ordonnances d’avance (15–30 j) + pharmacie complète`,
-          note: `Traitements quotidiens (${pLabel}), fièvre, brûlures, plaies, réhydratation`,
+          note: `Traitements (${pLabel}), paracétamol${people > 1 ? ' adulte/enfant' : ''}, ibuprofène, anti-diarrhéique`,
           guideTitle: 'Sécuriser son stock médical familial',
           guideSummary: 'Rupture temporaire de pharmacie ou difficulté à consulter : ne jamais tomber à sec sur un traitement vital.',
           guideSections: [
             {
               heading: 'Pharmacie de base complète',
               points: [
-                'Antalgiques/antipyrétiques (paracétamol adapté au poids des enfants), sérum physiologique, antiseptique, compresses, bandes, tulle gras pour brûlures.',
-                'Thermomètre, ciseaux médicaux, gants jetables, soluté de réhydratation.'
+                'Antalgiques/fièvre (paracétamol adulte + version enfant si foyer, ibuprofène), anti-diarrhéique, sérum physiologique, désinfectant, compresses/pansements, tulle gras brûlures.',
+                'Thermomètre, ciseaux médicaux, gants jetables, soluté de réhydratation et traitements quotidiens (1 mois d’avance si possible).'
               ]
             }
           ],
@@ -902,16 +930,17 @@ export function getActiveEvacItems(
         {
           id: 'msan-hygiene-eau',
           category,
-          name: `Hygiène sans eau courante (${daysMaison} j • ${pLabel})`,
-          note: `Sacs poubelle épais (×30), litière/sciure, lingettes, gel hydro`,
-          guideTitle: 'Gérer les sanitaires et la propreté si l’eau coupe',
-          guideSummary: 'Sans chasse d’eau pendant 7 à 15 jours, l’hygiène devient vite le problème n°1 en appartement comme en maison.',
+          name: `Hygiène & consommables (${daysMaison} j • ${pLabel})`,
+          note: `PQ (~${Math.max(4, Math.ceil((daysMaison * people) / 2))} roul.), savons, lingettes, protections, sacs poubelle épais`,
+          guideTitle: 'Gérer les sanitaires et l’hygiène si l’eau coupe',
+          guideSummary: 'Sans chasse d’eau pendant 7 à 15 jours, l’hygiène devient vite la priorité n°1 en appartement comme en maison.',
           guideSections: [
             {
-              heading: 'Toilettes sèches d’urgence sur la cuvette',
+              heading: 'Toilettes sèches d’urgence & consommables',
               points: [
-                'Baisse l’abattant, glisse un grand sac poubelle résistant dans la cuvette (ou utilise un seau dédié), ajoute un peu de litière pour chat ou de sciure après usage, puis ferme hermétiquement.',
-                'Sépare l’eau de nettoyage des mains (gel hydro + lingettes) pour garder l’eau potable uniquement pour boire.'
+                'Baisse l’abattant, glisse un grand sac poubelle résistant dans la cuvette (ou un seau dédié), ajoute un peu de litière ou de sciure après usage, puis ferme hermétiquement.',
+                'Consommables à anticiper : papier toilette, essuie-tout, savons, dentifrice, lingettes, gel hydroalcoolique, protections périodiques (et couches si bébé).',
+                'Entretien de base : liquide vaisselle, vinaigre blanc / javel diluée pour désinfecter.'
               ]
             }
           ],

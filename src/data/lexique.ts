@@ -180,5 +180,14 @@ export const LEXIQUE_ENTRIES: LexiqueEntry[] = [
     definition:
       'Alimentation haute densité calorique (barres compactes prêtes à consommer ou sachets déshydratés longue conservation) stable plusieurs années sans réfrigération.',
     example: 'Les barres compactes se mangent même sans feu ni eau chaude lors d’un déplacement rapide.'
+  },
+  {
+    id: 'les-5c',
+    term: 'Règle des 5C',
+    aliases: ['5c', 'les 5c'],
+    category: 'Eau & Sécurité',
+    definition:
+      'Les 5 objets prioritaires difficiles à fabriquer dans la nature : Coupant (couteau/scie), Combustion (firesteel/briquet), Couvrant (tarp/duvet), Contenant (gourde/quart inox) et Cordage (paracorde).',
+    example: 'Avec ces 5 éléments, on répond aux besoins vitaux de température, eau, abri et réparation.'
   }
 ];
