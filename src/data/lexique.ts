@@ -144,5 +144,41 @@ export const LEXIQUE_ENTRIES: LexiqueEntry[] = [
     definition:
       'Réflexe d’urgence si tu es perdu ou en difficulté : Stop (arrête-toi), Think (réfléchis), Observe (repères, eau, abri), Plan (décide calmement avant d’agir).',
     example: 'Évite de marcher dans la panique à la tombée de la nuit : pose le camp avant le crépuscule.'
+  },
+  {
+    id: 'filtre-gravitaire',
+    term: 'Filtre gravitaire',
+    aliases: ['filtre gravitaire', 'gravitaire'],
+    category: 'Eau & Sécurité',
+    definition:
+      'Système composé de deux réservoirs superposés reliés par une cartouche microporeuse (0,1 micron ou céramique) qui purifie l’eau par simple gravité, sans électricité ni pression du réseau.',
+    example: 'Idéal à la maison lors d’une coupure d’eau ou d’un avis de non-potabilité prolongé.'
+  },
+  {
+    id: 'radio-dynamo',
+    term: 'Radio à dynamo (FM / DAB+)',
+    aliases: ['radio à dynamo', 'dynamo'],
+    category: 'Eau & Sécurité',
+    definition:
+      'Récepteur radio autonome doté d’une manivelle (et souvent d’un petit panneau solaire) permettant de recevoir les bulletins officiels quand les réseaux mobiles et Internet sont saturés ou coupés.',
+    example: 'Certains modèles disposent d’une sortie USB de secours pour dépanner un téléphone ou une lampe.'
+  },
+  {
+    id: 'point-ralliement',
+    term: 'Point de ralliement',
+    aliases: ['point de ralliement', 'ralliement'],
+    category: 'Eau & Sécurité',
+    definition:
+      'Lieu précis convenu à l’avance avec ses proches (un proche extérieur au secteur, une place de village, un parking hors zone) où se retrouver si les téléphones ne passent plus.',
+    example: 'Toujours définir un point proche du domicile et un second hors commune à 15–30 km.'
+  },
+  {
+    id: 'ration-compacte',
+    term: 'Ration compacte / lyophilisée',
+    aliases: ['ration compacte', 'lyophilisé', 'lyophilisés'],
+    category: 'Eau & Sécurité',
+    definition:
+      'Alimentation haute densité calorique (barres compactes prêtes à consommer ou sachets déshydratés longue conservation) stable plusieurs années sans réfrigération.',
+    example: 'Les barres compactes se mangent même sans feu ni eau chaude lors d’un déplacement rapide.'
   }
 ];

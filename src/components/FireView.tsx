@@ -99,80 +99,143 @@ const FIRE_LAYS = [
   }
 ];
 
-const FireMethodSvg: React.FC<{ id: FireMethod['id'] }> = ({ id }) => (
-  <svg viewBox="0 0 360 155" className="night-tint" style={{ width: '100%', height: 'auto', display: 'block', background: '#111610', borderRadius: 12 }}>
-    <rect y="122" width="360" height="33" fill="#1a241b" />
-    {id === 'firesteel' && (
-      <>
-        {/* Dry bark base */}
-        <rect x="74" y="114" width="128" height="12" rx="4" fill="#5c3d28" />
-        {/* Tinder nest */}
-        <ellipse cx="138" cy="108" rx="34" ry="14" fill="#854d0e" stroke="#eab308" strokeWidth="1.5" strokeDasharray="4 2" />
-        {/* Firesteel rod */}
-        <line x1="156" y1="106" x2="236" y2="38" stroke="#94a3b8" strokeWidth="9" strokeLinecap="round" />
-        <rect x="226" y="24" width="26" height="18" rx="4" fill="#f59e0b" transform="rotate(-40 236 38)" />
-        {/* Knife spine fixed */}
-        <polygon points="178,74 232,88 228,96 174,80" fill="#cbd5e1" />
-        {/* Pull arrow on firesteel */}
-        <path d="M254 44 L286 18 M276 17 L286 18 L283 27" fill="none" stroke="#34d399" strokeWidth="2.5" strokeLinecap="round" />
-        <text x="292" y="42" fill="#6ee7b7" fontSize="9.5" fontWeight="700">Tirer le</text>
-        <text x="292" y="53" fill="#6ee7b7" fontSize="9.5" fontWeight="700">firesteel</text>
-        {/* Sparks shower */}
-        <g stroke="#fde047" strokeWidth="2.2" strokeLinecap="round">
-          <line x1="176" y1="84" x2="152" y2="96" />
-          <line x1="172" y1="88" x2="138" y2="104" />
-          <line x1="180" y1="88" x2="162" y2="108" />
-          <line x1="168" y1="82" x2="146" y2="88" />
-        </g>
-        <circle cx="144" cy="102" r="4" fill="#fef08a" />
-        <circle cx="156" cy="96" r="3" fill="#fb923c" />
-      </>
-    )}
+const FireMethodSvg: React.FC<{ id: FireMethod['id'] }> = ({ id }) => {
+  const uid = `fire-${id}`;
+  return (
+    <svg
+      viewBox="0 0 360 165"
+      style={{
+        width: '100%',
+        height: 'auto',
+        display: 'block',
+        background: 'var(--illus-bg)',
+        borderRadius: 12,
+        border: '1px solid var(--border-subtle)'
+      }}
+    >
+      <defs>
+        <pattern id={`${uid}-hatch`} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <line x1="0" y1="0" x2="0" y2="9" stroke="var(--illus-grid)" strokeWidth="1.2" />
+        </pattern>
+        <marker id={`${uid}-arr`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--illus-rope-2)" />
+        </marker>
+      </defs>
 
-    {id === 'wet-match' && (
-      <>
-        {/* Dry split logs platform */}
-        <rect x="70" y="114" width="220" height="12" rx="4" fill="#7c5233" />
-        <text x="180" y="142" textAnchor="middle" fill="#a8baa9" fontSize="9.5" fontWeight="700">Plateforme sèche isolée du sol humide</text>
-        {/* Feather stick */}
-        <line x1="138" y1="112" x2="210" y2="48" stroke="#d97706" strokeWidth="9" strokeLinecap="round" />
-        {/* Thin curls */}
-        <g fill="none" stroke="#fde68a" strokeWidth="2.4" strokeLinecap="round">
-          <path d="M158 94 C144 90 140 100 148 106" />
-          <path d="M168 84 C154 80 150 90 158 96" />
-          <path d="M178 75 C164 71 160 81 168 87" />
-          <path d="M162 96 C176 102 182 94 174 86" />
-        </g>
-        {/* Flame underneath */}
-        <path d="M148 92 C156 100 158 108 154 114 C150 118 144 118 142 114 C138 108 142 100 148 92 Z" fill="#f59e0b" />
-        <text x="86" y="60" fill="#fde68a" fontSize="10" fontWeight="700">Feather stick</text>
-        <text x="86" y="73" fill="#a8baa9" fontSize="9">(cœur de bois fendu)</text>
-      </>
-    )}
+      <rect width="360" height="165" fill="var(--illus-bg)" />
+      <path d="M-10 38 Q95 22 185 38 T370 28" fill="none" stroke="var(--illus-grid)" strokeWidth="1" />
+      <path d="M10 20 L10 10 L20 10 M350 20 L350 10 L340 10" fill="none" stroke="var(--illus-ink-soft)" strokeWidth="1.2" opacity="0.6" />
 
-    {id === 'bow-drill' && (
-      <>
-        {/* Hearth board with V-notch */}
-        <rect x="86" y="110" width="186" height="14" rx="4" fill="#7c5233" />
-        <polygon points="168,110 180,110 174,124" fill="#0f1510" />
-        {/* Glowing ember under notch */}
-        <circle cx="174" cy="121" r="6" fill="#ef4444" />
-        <circle cx="174" cy="121" r="3" fill="#fde047" />
-        {/* Vertical spindle */}
-        <rect x="169" y="34" width="10" height="78" rx="3" fill="#b45309" />
-        {/* Top handhold */}
-        <rect x="150" y="24" width="48" height="14" rx="7" fill="#475569" />
-        {/* Bow & string */}
-        <path d="M72 78 Q180 42 292 78" fill="none" stroke="#92623d" strokeWidth="5" strokeLinecap="round" />
-        <line x1="72" y1="78" x2="292" y2="78" stroke="#34d399" strokeWidth="2.5" />
-        {/* Back & forth arrows */}
-        <path d="M242 96 L284 96 M278 91 L284 96 L278 101" fill="none" stroke="#6ee7b7" strokeWidth="2.2" />
-        <path d="M116 96 L74 96 M80 91 L74 96 L80 101" fill="none" stroke="#6ee7b7" strokeWidth="2.2" />
-        <text x="174" y="144" textAnchor="middle" fill="#fda4af" fontSize="9.5" fontWeight="700">Braise dans l’encoche en V</text>
-      </>
-    )}
-  </svg>
-);
+      {/* Sol hachuré */}
+      <rect y="126" width="360" height="39" fill="var(--illus-ground)" />
+      <rect y="126" width="360" height="39" fill={`url(#${uid}-hatch)`} />
+      <line x1="0" y1="126" x2="360" y2="126" stroke="var(--illus-ink)" strokeWidth="1.7" />
+
+      {id === 'firesteel' && (
+        <>
+          {/* Écorce isolante */}
+          <rect x="64" y="116" width="136" height="10" rx="2" fill="var(--illus-wood-shade)" stroke="var(--illus-ink)" strokeWidth="1.4" />
+          {/* Nid d'amadou fibreux */}
+          <ellipse cx="132" cy="107" rx="34" ry="13" fill="var(--illus-wood)" stroke="var(--illus-ink)" strokeWidth="1.5" />
+          <path d="M106 108 Q120 98 134 108 Q146 99 158 109" fill="none" stroke="var(--illus-ink)" strokeWidth="1.1" strokeDasharray="3 2" />
+
+          {/* Barre de ferrocérium plantée devant le nid */}
+          <line x1="158" y1="108" x2="238" y2="34" stroke="var(--illus-ink)" strokeWidth="9" strokeLinecap="round" />
+          <line x1="158" y1="108" x2="238" y2="34" stroke="var(--illus-ink-soft)" strokeWidth="5.4" strokeLinecap="round" />
+          {/* Manche du firesteel */}
+          <rect x="228" y="21" width="26" height="17" rx="4" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.5" transform="rotate(-42 238 34)" />
+
+          {/* Dos de lame fixe à 90° */}
+          <polygon points="184,72 248,84 244,94 180,80" fill="var(--illus-badge-bg)" stroke="var(--illus-ink)" strokeWidth="1.6" strokeLinejoin="round" />
+          <text x="248" y="99" textAnchor="end" fill="var(--illus-ink-soft)" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)">DOS FIXE 90°</text>
+
+          {/* Flèche de traction (on tire le firesteel vers soi) */}
+          <path d="M254 44 L288 18" stroke="var(--illus-rope-2)" strokeWidth="2.2" markerEnd={`url(#${uid}-arr)`} />
+          <text x="294" y="34" fill="var(--illus-rope-2)" fontSize="8.6" fontWeight="800" fontFamily="var(--font-mono)">TIRER</text>
+          <text x="294" y="45" fill="var(--illus-ink-soft)" fontSize="7.8" fontFamily="var(--font-mono)">VERS SOI</text>
+
+          {/* Gerbe d'étincelles 3000°C */}
+          <g stroke="var(--illus-flame)" strokeWidth="2" strokeLinecap="round">
+            <line x1="180" y1="82" x2="152" y2="96" />
+            <line x1="176" y1="88" x2="138" y2="105" />
+            <line x1="184" y1="90" x2="162" y2="109" />
+            <line x1="170" y1="79" x2="146" y2="87" />
+          </g>
+          <circle cx="138" cy="104" r="4" fill="var(--illus-flame-core)" stroke="var(--illus-flame)" strokeWidth="1.4" />
+          <circle cx="152" cy="96" r="2.6" fill="var(--illus-flame-core)" />
+
+          <rect x="64" y="138" width="232" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+          <text x="180" y="150.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">COUTEAU FIXE • NE DISPERSE PAS L’AMADOU</text>
+        </>
+      )}
+
+      {id === 'wet-match' && (
+        <>
+          {/* Plateforme de rondins refendus isolant du sol mouillé */}
+          <g stroke="var(--illus-ink)" strokeWidth="1.5">
+            <rect x="64" y="114" width="70" height="12" rx="2" fill="var(--illus-wood)" />
+            <rect x="138" y="114" width="70" height="12" rx="2" fill="var(--illus-wood-shade)" />
+            <rect x="212" y="114" width="76" height="12" rx="2" fill="var(--illus-wood)" />
+          </g>
+
+          {/* Feather stick (bâton hérisson au cœur sec) */}
+          <line x1="142" y1="112" x2="218" y2="42" stroke="var(--illus-ink)" strokeWidth="10" strokeLinecap="round" />
+          <line x1="142" y1="112" x2="218" y2="42" stroke="var(--illus-wood)" strokeWidth="6.5" strokeLinecap="round" />
+
+          {/* Boucles fines de copeaux */}
+          <g fill="none" stroke="var(--illus-rope)" strokeWidth="2.1" strokeLinecap="round">
+            <path d="M162 93 C145 88 140 99 150 105" />
+            <path d="M174 82 C157 77 152 88 162 94" />
+            <path d="M186 71 C169 66 164 77 174 83" />
+            <path d="M168 95 C185 101 190 91 180 83" />
+          </g>
+
+          {/* Flamme abritée par-dessous */}
+          <path d="M148 88 C156 97 158 106 153 113 C150 116 144 116 141 113 C136 106 140 97 148 88 Z" fill="var(--illus-flame)" stroke="var(--illus-ink)" strokeWidth="1.3" />
+          <path d="M148 98 C151 103 152 108 150 112 C148 114 146 114 145 112 C143 108 144 103 148 98 Z" fill="var(--illus-flame-core)" />
+
+          {/* Cotation / légende technique */}
+          <text x="64" y="46" fill="var(--illus-ink)" fontSize="9.5" fontWeight="800" fontFamily="var(--font-mono)">FEATHER STICK</text>
+          <text x="64" y="59" fill="var(--illus-ink-soft)" fontSize="8.3" fontFamily="var(--font-mono)">cœur sec de bois fendu</text>
+          <line x1="128" y1="62" x2="156" y2="82" stroke="var(--illus-ink-soft)" strokeWidth="1.2" strokeDasharray="3 2" />
+
+          <rect x="52" y="138" width="256" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+          <text x="180" y="150.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">PLATEFORME SÈCHE • ALLUMAGE SOUS COPEAUX</text>
+        </>
+      )}
+
+      {id === 'bow-drill' && (
+        <>
+          {/* Planchette avec encoche V coupée */}
+          <rect x="86" y="110" width="188" height="14" rx="2" fill="var(--illus-wood)" stroke="var(--illus-ink)" strokeWidth="1.6" />
+          <polygon points="172,110 186,110 179,124" fill="var(--illus-bg)" stroke="var(--illus-ink)" strokeWidth="1.3" />
+          {/* Braise fumante sous l'encoche */}
+          <circle cx="179" cy="122" r="6" fill="var(--illus-flame)" stroke="var(--illus-ink)" strokeWidth="1.3" />
+          <circle cx="179" cy="122" r="2.6" fill="var(--illus-flame-core)" />
+
+          {/* Drille verticale */}
+          <rect x="174" y="34" width="10" height="77" rx="2" fill="var(--illus-wood-shade)" stroke="var(--illus-ink)" strokeWidth="1.6" />
+          {/* Paumelle de pression */}
+          <rect x="155" y="21" width="48" height="14" rx="6" fill="var(--illus-badge-bg)" stroke="var(--illus-ink)" strokeWidth="1.6" />
+          <text x="210" y="31" fill="var(--illus-ink-soft)" fontSize="8" fontFamily="var(--font-mono)">PAUMELLE</text>
+
+          {/* Arc + corde enroulée 1 tour */}
+          <path d="M68 74 Q180 38 292 74" fill="none" stroke="var(--illus-ink)" strokeWidth="6" strokeLinecap="round" />
+          <path d="M68 74 Q180 38 292 74" fill="none" stroke="var(--illus-wood)" strokeWidth="3.4" strokeLinecap="round" />
+          <line x1="68" y1="74" x2="292" y2="74" stroke="var(--illus-rope)" strokeWidth="2.4" />
+          <circle cx="179" cy="74" r="7" fill="none" stroke="var(--illus-rope)" strokeWidth="2" />
+
+          {/* Vecteurs va-et-vient */}
+          <path d="M242 94 L286 94" stroke="var(--illus-rope-2)" strokeWidth="2" markerEnd={`url(#${uid}-arr)`} />
+          <path d="M118 94 L74 94" stroke="var(--illus-rope-2)" strokeWidth="2" markerEnd={`url(#${uid}-arr)`} />
+
+          <rect x="52" y="138" width="256" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+          <text x="180" y="150.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">ENCOCHE EN V (1/8) • BRAISE PAR FRICTION</text>
+        </>
+      )}
+    </svg>
+  );
+};
 
 interface Props {
   bivEnv: BivouacEnv;

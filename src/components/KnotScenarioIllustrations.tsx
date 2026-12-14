@@ -6,276 +6,276 @@ interface Props {
   className?: string;
 }
 
-/** Corde tressée stylisée avec ombre portée et surbrillance pour les cartes de situation */
-const SceneRope: React.FC<{
+/**
+ * Planche technique façon manuel de terrain (adaptative Savane / Sombre / Nuit via var(--illus-*))
+ */
+const PlateFrame: React.FC<{ uid: string; groundY?: number; children: React.ReactNode }> = ({
+  uid,
+  groundY,
+  children
+}) => (
+  <>
+    <defs>
+      <pattern id={`${uid}-hatch`} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <line x1="0" y1="0" x2="0" y2="9" stroke="var(--illus-grid)" strokeWidth="1.2" />
+      </pattern>
+      <marker id={`${uid}-arr`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--illus-rope)" />
+      </marker>
+      <marker id={`${uid}-arr2`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--illus-rope-2)" />
+      </marker>
+    </defs>
+
+    <rect width="320" height="200" fill="var(--illus-bg)" />
+    {/* Courbes topographiques discrètes */}
+    <path d="M-10 42 Q85 24 168 44 T330 34" fill="none" stroke="var(--illus-grid)" strokeWidth="1.1" />
+    <path d="M-10 86 Q100 68 195 88 T330 78" fill="none" stroke="var(--illus-grid)" strokeWidth="1" strokeDasharray="4 4" />
+    {/* Repères d'angle planche */}
+    <path d="M9 19 L9 9 L19 9 M311 19 L311 9 L301 9" fill="none" stroke="var(--illus-ink-soft)" strokeWidth="1.1" opacity="0.6" />
+
+    {typeof groundY === 'number' && (
+      <>
+        <path d={`M0 ${groundY} Q160 ${groundY - 6} 320 ${groundY} L320 200 L0 200 Z`} fill="var(--illus-ground)" />
+        <path d={`M0 ${groundY} Q160 ${groundY - 6} 320 ${groundY} L320 200 L0 200 Z`} fill={`url(#${uid}-hatch)`} />
+        <path d={`M0 ${groundY} Q160 ${groundY - 6} 320 ${groundY}`} fill="none" stroke="var(--illus-ink)" strokeWidth="1.6" />
+      </>
+    )}
+    {children}
+  </>
+);
+
+/** Corde technique gainée : contour encre + âme colorée + trame discrète */
+const TechRope: React.FC<{
   d: string;
-  main: string;
-  edge: string;
-  braid: string;
+  stroke?: string;
   w?: number;
-}> = ({ d, main, edge, braid, w = 6.5 }) => (
-  <g>
-    <path d={d} fill="none" stroke={main} strokeOpacity="0.22" strokeWidth={w + 7} strokeLinecap="round" strokeLinejoin="round" />
-    <path d={d} fill="none" stroke={edge} strokeWidth={w + 2} strokeLinecap="round" strokeLinejoin="round" />
-    <path d={d} fill="none" stroke={main} strokeWidth={w - 0.8} strokeLinecap="round" strokeLinejoin="round" />
-    <path d={d} fill="none" stroke={braid} strokeWidth={Math.max(1.6, w * 0.34)} strokeDasharray="1.5 5.5" strokeOpacity="0.65" strokeLinecap="round" />
+}> = ({ d, stroke = 'var(--illus-rope)', w = 5.4 }) => (
+  <g strokeLinecap="round" strokeLinejoin="round" fill="none">
+    <path d={d} stroke="var(--illus-ink)" strokeWidth={w + 2.6} />
+    <path d={d} stroke={stroke} strokeWidth={w - 0.6} />
+    <path d={d} stroke="var(--illus-badge-bg)" strokeWidth={1.3} strokeDasharray="2 5" opacity="0.65" />
   </g>
 );
 
 export const KnotScenarioIllustration: React.FC<Props> = ({ scenarioId, className = '' }) => {
+  const uid = `ks-${scenarioId}`;
+
   switch (scenarioId) {
     case 'ridgeline-trees':
       return (
-        <svg viewBox="0 0 320 200" className={`night-tint ${className}`} width="100%" height="100%" aria-label="Deux arbres reliés par une corde tendue">
-          <defs>
-            <linearGradient id="sc-sky1" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#14291f" />
-              <stop offset="65%" stopColor="#0d1b14" />
-              <stop offset="100%" stopColor="#09120d" />
-            </linearGradient>
-            <linearGradient id="sc-bark" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#7a5134" />
-              <stop offset="55%" stopColor="#583722" />
-              <stop offset="100%" stopColor="#3b2314" />
-            </linearGradient>
-            <linearGradient id="sc-ground" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1c3424" />
-              <stop offset="100%" stopColor="#0e1a12" />
-            </linearGradient>
-          </defs>
-          <rect width="320" height="200" fill="url(#sc-sky1)" />
-          {/* Distant mist hills & pine silhouettes */}
-          <path d="M0 144 Q90 120 175 138 T320 132 L320 200 L0 200 Z" fill="#102117" />
-          <path d="M98 158 L116 92 L134 158 Z M148 156 L164 104 L180 156 Z M192 158 L212 84 L232 158 Z" fill="#152b1e" />
-          {/* Forest floor */}
-          <path d="M0 164 Q160 152 320 164 L320 200 L0 200 Z" fill="url(#sc-ground)" />
-          <path d="M0 164 Q160 152 320 164" fill="none" stroke="#2f563c" strokeWidth="1.8" />
+        <svg viewBox="0 0 320 200" className={className} width="100%" height="100%" aria-label="Deux troncs reliés par une ligne de faîte tendue">
+          <PlateFrame uid={uid} groundY={154}>
+            {/* Passage arrière derrière chaque tronc */}
+            <path d="M40 94 Q54 88 68 94 M252 94 Q266 88 280 94" fill="none" stroke="var(--illus-rope)" strokeWidth="4" opacity="0.5" />
 
-          {/* Back wrap of rope behind trunks (subtle) */}
-          <path d="M40 118 Q55 112 70 118 M250 118 Q265 112 280 118" fill="none" stroke="#9a3412" strokeWidth="5" opacity="0.5" />
+            {/* Troncs techniques avec ombre portée */}
+            <g stroke="var(--illus-ink)" strokeWidth="1.6">
+              <rect x="44" y="22" width="20" height="134" rx="2" fill="var(--illus-wood)" />
+              <rect x="56" y="22" width="8" height="134" fill="var(--illus-wood-shade)" stroke="none" />
+              <rect x="44" y="22" width="20" height="134" rx="2" fill="none" />
+              <path d="M50 34 L50 144 M59 44 L59 138" stroke="var(--illus-ink-soft)" strokeWidth="0.9" opacity="0.55" />
 
-          {/* Left Pine Tree */}
-          <g>
-            <path d="M42 172 L45 48 L65 48 L68 172 Z" fill="url(#sc-bark)" stroke="#331d10" strokeWidth="1.4" />
-            <path d="M51 64 L50 162 M60 72 L61 158" stroke="#3b2314" strokeWidth="1.4" opacity="0.6" />
-            {/* Layered pine boughs */}
-            <path d="M55 2 L16 62 L35 60 L10 98 L34 94 L14 114 L96 114 L76 94 L100 98 L75 60 L94 62 Z" fill="#1d452c" />
-            <path d="M55 2 L24 54 L42 52 L22 86 L88 86 L68 52 L86 54 Z" fill="#275c3b" />
-            <path d="M55 2 L34 42 L76 42 Z" fill="#32754b" />
-          </g>
+              <rect x="256" y="22" width="20" height="134" rx="2" fill="var(--illus-wood)" />
+              <rect x="268" y="22" width="8" height="134" fill="var(--illus-wood-shade)" stroke="none" />
+              <rect x="256" y="22" width="20" height="134" rx="2" fill="none" />
+              <path d="M262 34 L262 144 M271 44 L271 138" stroke="var(--illus-ink-soft)" strokeWidth="0.9" opacity="0.55" />
+            </g>
 
-          {/* Right Pine Tree */}
-          <g>
-            <path d="M252 172 L255 48 L275 48 L278 172 Z" fill="url(#sc-bark)" stroke="#331d10" strokeWidth="1.4" />
-            <path d="M261 64 L260 162 M270 72 L271 158" stroke="#3b2314" strokeWidth="1.4" opacity="0.6" />
-            <path d="M265 2 L226 62 L245 60 L220 98 L244 94 L224 114 L306 114 L286 94 L310 98 L285 60 L304 62 Z" fill="#1d452c" />
-            <path d="M265 2 L234 54 L252 52 L232 86 L298 86 L278 52 L296 54 Z" fill="#275c3b" />
-            <path d="M265 2 L244 42 L286 42 Z" fill="#32754b" />
-          </g>
+            {/* Ligne de faîte tendue */}
+            <TechRope d="M44 94 Q54 99 64 95 L256 95 Q266 99 276 94" stroke="var(--illus-rope)" w={5.2} />
 
-          {/* Front Rope Wrap & Taut Braided Ridgeline */}
-          <SceneRope d="M43 118 Q55 125 67 120 L253 120 Q265 125 277 118" main="#fb923c" edge="#9a3412" braid="#ffedd5" w={6.2} />
+            {/* Vecteurs tension */}
+            <path d="M142 82 L114 82" stroke="var(--illus-rope)" strokeWidth="1.8" markerEnd={`url(#${uid}-arr)`} />
+            <path d="M178 82 L206 82" stroke="var(--illus-rope)" strokeWidth="1.8" markerEnd={`url(#${uid}-arr)`} />
+            <text x="160" y="75" textAnchor="middle" fill="var(--illus-ink-soft)" fontSize="8" fontWeight="700" fontFamily="var(--font-mono)">TENSION</text>
 
-          {/* Tension indicators */}
-          <g stroke="#fde68a" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M138 106 L116 106 M122 101 L116 106 L122 111" />
-            <path d="M182 106 L204 106 M198 101 L204 106 L198 111" />
-          </g>
+            {/* Repères de nœuds */}
+            <circle cx="64" cy="95" r="10" fill="none" stroke="var(--illus-rope-2)" strokeWidth="1.6" strokeDasharray="3 2" />
+            <circle cx="256" cy="95" r="10" fill="none" stroke="var(--illus-rope-2)" strokeWidth="1.6" strokeDasharray="3 2" />
 
-          {/* Knot Focus Rings */}
-          <circle cx="67" cy="120" r="11" fill="#f59e0b" fillOpacity="0.18" stroke="#fbbf24" strokeWidth="1.8" strokeDasharray="3 2" />
-          <circle cx="253" cy="120" r="11" fill="#f59e0b" fillOpacity="0.18" stroke="#fbbf24" strokeWidth="1.8" strokeDasharray="3 2" />
+            <rect x="22" y="170" width="102" height="20" rx="10" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+            <text x="73" y="183" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">1. SIBÉRIEN</text>
 
-          {/* Pills */}
-          <rect x="22" y="138" width="90" height="21" rx="10.5" fill="#0b150f" stroke="#f59e0b" strokeWidth="1.2" />
-          <text x="67" y="151.5" textAnchor="middle" fill="#fde68a" fontSize="9.5" fontWeight="700">1. Sibérien</text>
-
-          <rect x="204" y="138" width="96" height="21" rx="10.5" fill="#0b150f" stroke="#f59e0b" strokeWidth="1.2" />
-          <text x="252" y="151.5" textAnchor="middle" fill="#fde68a" fontSize="9.5" fontWeight="700">2. Camionneur</text>
+            <rect x="188" y="170" width="110" height="20" rx="10" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+            <text x="243" y="183" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">2. CAMIONNEUR</text>
+          </PlateFrame>
         </svg>
       );
 
     case 'tarp-slide':
       return (
-        <svg viewBox="0 0 320 200" className={`night-tint ${className}`} width="100%" height="100%" aria-label="Tarp accroché et coulissant sur une ligne de faîte">
-          <defs>
-            <linearGradient id="sc-tarp" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#2f6647" />
-              <stop offset="50%" stopColor="#224c35" />
-              <stop offset="100%" stopColor="#173524" />
-            </linearGradient>
-          </defs>
-          <rect width="320" height="200" fill="#0c1912" />
-          <rect x="0" y="0" width="18" height="200" fill="#4f3320" />
-          <rect x="302" y="0" width="18" height="200" fill="#4f3320" />
+        <svg viewBox="0 0 320 200" className={className} width="100%" height="100%" aria-label="Tarp suspendu et coulissant sur une ligne de faîte">
+          <PlateFrame uid={uid}>
+            {/* Amorces troncs latéraux */}
+            <rect x="0" y="0" width="16" height="200" fill="var(--illus-wood-shade)" stroke="var(--illus-ink)" strokeWidth="1.4" />
+            <rect x="304" y="0" width="16" height="200" fill="var(--illus-wood-shade)" stroke="var(--illus-ink)" strokeWidth="1.4" />
 
-          {/* Tarp hanging with realistic fabric fold & shadows */}
-          <polygon points="82,90 238,90 268,180 52,180" fill="url(#sc-tarp)" stroke="#4ade80" strokeOpacity="0.65" strokeWidth="1.8" />
-          <polygon points="82,90 160,90 160,180 52,180" fill="#0c1912" opacity="0.22" />
-          {/* Webbing loops on tarp ridge */}
-          <path d="M90 90 C90 77 102 77 102 90 M218 90 C218 77 230 77 230 90" fill="none" stroke="#94a3b8" strokeWidth="3.2" strokeLinecap="round" />
+            {/* Tarp suspendu (coupe technique bicolore) */}
+            <polygon points="82,88 238,88 264,162 56,162" fill="var(--illus-fabric)" stroke="var(--illus-ink)" strokeWidth="1.8" strokeLinejoin="round" />
+            <polygon points="82,88 160,88 160,162 56,162" fill="var(--illus-fabric-shade)" opacity="0.35" />
+            {/* Passants sangle du tarp */}
+            <path d="M90 88 C90 76 102 76 102 88 M218 88 C218 76 230 76 230 88" fill="none" stroke="var(--illus-ink)" strokeWidth="2.4" strokeLinecap="round" />
 
-          {/* Main braided ridgeline */}
-          <SceneRope d="M18 62 L302 62" main="#fbbf24" edge="#92400e" braid="#fef3c7" w={6.5} />
+            {/* Ridgeline */}
+            <TechRope d="M16 56 L304 56" stroke="var(--illus-rope)" w={5.6} />
 
-          {/* Prusik coils clearly wrapped OVER ridgeline */}
-          {[96, 224].map((cx) => (
-            <g key={cx}>
-              {[-6, 0, 6].map((dx) => (
-                <line key={dx} x1={cx + dx} y1="53" x2={cx + dx} y2="71" stroke="#09120c" strokeWidth="6" strokeLinecap="round" />
-              ))}
-              {[-6, 0, 6].map((dx) => (
-                <line key={`g-${dx}`} x1={cx + dx} y1="54" x2={cx + dx} y2="70" stroke="#34d399" strokeWidth="3.8" strokeLinecap="round" />
-              ))}
-              <line x1={cx} y1="70" x2={cx} y2="83" stroke="#34d399" strokeWidth="3.5" strokeLinecap="round" />
-              {/* Wooden toggle */}
-              <line x1={cx - 11} y1="82" x2={cx + 11} y2="82" stroke="#78350f" strokeWidth="6.5" strokeLinecap="round" />
-              <line x1={cx - 10} y1="82" x2={cx + 10} y2="82" stroke="#d97706" strokeWidth="3.8" strokeLinecap="round" />
-              <circle cx={cx} cy="62" r="15" fill="none" stroke="#34d399" strokeWidth="1.5" strokeDasharray="3 2" />
-            </g>
-          ))}
+            {/* 2 nœuds Prusik + bâtonnets */}
+            {[96, 224].map((cx) => (
+              <g key={cx}>
+                {[-5, 0, 5].map((dx) => (
+                  <line key={dx} x1={cx + dx} y1="48" x2={cx + dx} y2="64" stroke="var(--illus-ink)" strokeWidth="5.4" strokeLinecap="round" />
+                ))}
+                {[-5, 0, 5].map((dx) => (
+                  <line key={`in-${dx}`} x1={cx + dx} y1="49" x2={cx + dx} y2="63" stroke="var(--illus-rope-2)" strokeWidth="3.2" strokeLinecap="round" />
+                ))}
+                <line x1={cx} y1="63" x2={cx} y2="79" stroke="var(--illus-ink)" strokeWidth="3.6" />
+                <line x1={cx} y1="63" x2={cx} y2="79" stroke="var(--illus-rope-2)" strokeWidth="2" />
+                {/* Bâtonnet (toggle) */}
+                <line x1={cx - 10} y1="78" x2={cx + 10} y2="78" stroke="var(--illus-ink)" strokeWidth="5.6" strokeLinecap="round" />
+                <line x1={cx - 9} y1="78" x2={cx + 9} y2="78" stroke="var(--illus-wood)" strokeWidth="3.2" strokeLinecap="round" />
+                <circle cx={cx} cy="56" r="14" fill="none" stroke="var(--illus-rope-2)" strokeWidth="1.3" strokeDasharray="3 2" />
+              </g>
+            ))}
 
-          {/* Sliding arrows */}
-          <g stroke="#6ee7b7" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M72 44 L48 44 M54 39 L48 44 L54 49" />
-            <path d="M248 44 L272 44 M266 39 L272 44 L266 49" />
-          </g>
+            {/* Flèches coulissement */}
+            <path d="M70 38 L46 38" stroke="var(--illus-rope-2)" strokeWidth="1.8" markerEnd={`url(#${uid}-arr2)`} />
+            <path d="M250 38 L274 38" stroke="var(--illus-rope-2)" strokeWidth="1.8" markerEnd={`url(#${uid}-arr2)`} />
 
-          <rect x="98" y="16" width="124" height="22" rx="11" fill="#0b150f" stroke="#34d399" strokeWidth="1.2" />
-          <text x="160" y="30" textAnchor="middle" fill="#a7f3d0" fontSize="9.6" fontWeight="700">Prusik + bâtonnet</text>
+            <rect x="78" y="170" width="164" height="20" rx="10" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+            <text x="160" y="183" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">PRUSIK + BÂTONNET</text>
+          </PlateFrame>
         </svg>
       );
 
     case 'tarp-guyline':
       return (
-        <svg viewBox="0 0 320 200" className={`night-tint ${className}`} width="100%" height="100%" aria-label="Coin de tarp tendu vers un piquet au sol">
-          <defs>
-            <linearGradient id="sc-tarp2" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#357351" />
-              <stop offset="100%" stopColor="#1b402c" />
-            </linearGradient>
-          </defs>
-          <rect width="320" height="200" fill="#0b1815" />
-          <path d="M0 156 Q160 148 320 158 L320 200 L0 200 Z" fill="#162a1d" />
-          <path d="M0 156 Q160 148 320 158" fill="none" stroke="#2f563c" strokeWidth="2" />
+        <svg viewBox="0 0 320 200" className={className} width="100%" height="100%" aria-label="Coin de tarp tendu vers un piquet réglable">
+          <PlateFrame uid={uid} groundY={154}>
+            {/* Coin de tarp renforcé + œillet */}
+            <polygon points="0,10 132,38 78,108 0,90" fill="var(--illus-fabric)" stroke="var(--illus-ink)" strokeWidth="1.8" strokeLinejoin="round" />
+            <polygon points="100,31 132,38 114,60 88,51" fill="var(--illus-fabric-shade)" stroke="var(--illus-ink)" strokeWidth="1.2" />
+            <circle cx="115" cy="44" r="5.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink)" strokeWidth="2" />
 
-          {/* Tarp Corner */}
-          <polygon points="0,8 134,36 78,112 0,94" fill="url(#sc-tarp2)" stroke="#4ade80" strokeOpacity="0.65" strokeWidth="1.8" />
-          <polygon points="104,30 134,36 116,58 92,50" fill="#153222" />
-          <circle cx="116" cy="44" r="6" fill="#0b1815" stroke="#cbd5e1" strokeWidth="2.5" />
+            {/* Piquet incliné à 45° */}
+            <g transform="translate(256, 134) rotate(26)">
+              <path d="M-4 -6 L4 -6 L3.5 42 L0 50 L-3.5 42 Z" fill="var(--illus-wood)" stroke="var(--illus-ink)" strokeWidth="1.6" />
+            </g>
 
-          {/* Angled Stake */}
-          <g transform="translate(252, 132) rotate(26)">
-            <path d="M-5 -6 L5 -6 L4 44 L0 54 L-4 44 Z" fill="#eab308" stroke="#713f12" strokeWidth="1.6" />
-            <ellipse cx="0" cy="40" rx="14" ry="3.5" fill="#0b1815" opacity="0.5" />
-          </g>
+            {/* Hauban réglable */}
+            <TechRope d="M119 47 L251 144 C259 150 249 157 240 150 L186 110" stroke="var(--illus-rope-2)" w={4.8} />
 
-          {/* Guyline Rope */}
-          <SceneRope d="M120 47 L248 144 C256 150 245 158 236 151 L186 112" main="#38bdf8" edge="#075985" braid="#e0f2fe" w={5.8} />
+            {/* Nœud coulissant */}
+            <circle cx="186" cy="99" r="15" fill="none" stroke="var(--illus-rope)" strokeWidth="1.5" strokeDasharray="3 2" />
+            <g stroke="var(--illus-ink)" strokeWidth="4.2" strokeLinecap="round">
+              <line x1="177" y1="92" x2="189" y2="102" />
+              <line x1="183" y1="88" x2="195" y2="98" />
+            </g>
+            <g stroke="var(--illus-rope)" strokeWidth="2.2" strokeLinecap="round">
+              <line x1="177" y1="92" x2="189" y2="102" />
+              <line x1="183" y1="88" x2="195" y2="98" />
+            </g>
 
-          {/* Adjustable Sliding Knot Coils */}
-          <circle cx="186" cy="100" r="16" fill="#38bdf8" fillOpacity="0.16" stroke="#38bdf8" strokeWidth="1.8" strokeDasharray="3 2" />
-          <g stroke="#e0f2fe" strokeWidth="3.2" strokeLinecap="round">
-            <line x1="178" y1="93" x2="191" y2="104" />
-            <line x1="183" y1="89" x2="196" y2="100" />
-            <line x1="173" y1="97" x2="186" y2="108" />
-          </g>
+            {/* Flèche coulissement */}
+            <path d="M168 68 L151 56" stroke="var(--illus-rope)" strokeWidth="1.8" markerEnd={`url(#${uid}-arr)`} />
+            <path d="M206 96 L223 108" stroke="var(--illus-rope)" strokeWidth="1.8" markerEnd={`url(#${uid}-arr)`} />
 
-          {/* Slide Arrows */}
-          <g stroke="#bae6fd" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M168 70 L152 58 M153 66 L152 58 L160 58" />
-            <path d="M206 100 L222 112 M221 104 L222 112 L214 112" />
-          </g>
-
-          <rect x="158" y="24" width="142" height="22" rx="11" fill="#0b150f" stroke="#38bdf8" strokeWidth="1.2" />
-          <text x="229" y="38" textAnchor="middle" fill="#bae6fd" fontSize="9.5" fontWeight="700">Hauban réglable</text>
+            <rect x="82" y="170" width="156" height="20" rx="10" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+            <text x="160" y="183" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">HAUBAN RÉGLABLE</text>
+          </PlateFrame>
         </svg>
       );
 
     case 'fixed-loop':
       return (
-        <svg viewBox="0 0 320 200" className={`night-tint ${className}`} width="100%" height="100%" aria-label="Boucle fixe accrochée à un anneau ou mousqueton">
-          <rect width="320" height="200" fill="#121712" />
-          {/* Wooden branch */}
-          <path d="M14 40 L94 40 C104 40 104 70 94 70 L14 70 Z" fill="#684329" stroke="#3b2314" strokeWidth="2" />
-          <ellipse cx="94" cy="55" rx="7" ry="15" fill="#8f6340" stroke="#3b2314" strokeWidth="2" />
-          {/* Carabiner */}
-          <rect x="64" y="64" width="26" height="46" rx="13" fill="none" stroke="#94a3b8" strokeWidth="6" />
-          <line x1="90" y1="79" x2="90" y2="95" stroke="#e2e8f0" strokeWidth="4" strokeLinecap="round" />
+        <svg viewBox="0 0 320 200" className={className} width="100%" height="100%" aria-label="Boucle fixe ne se serrant jamais sous tension">
+          <PlateFrame uid={uid}>
+            {/* Branche bois sectionnée (dessin technique) */}
+            <path d="M14 44 L94 44 C104 44 104 72 94 72 L14 72 Z" fill="var(--illus-wood)" stroke="var(--illus-ink)" strokeWidth="1.7" />
+            <ellipse cx="94" cy="58" rx="6.5" ry="14" fill="var(--illus-ground)" stroke="var(--illus-ink)" strokeWidth="1.7" />
+            <circle cx="94" cy="58" r="2.2" fill="var(--illus-ink-soft)" />
 
-          {/* Bowline fixed loop with proper collar crossing */}
-          <SceneRope d="M84 96 C98 76 174 74 196 102 C206 116 192 146 154 144 C118 142 84 126 84 96" main="#fb923c" edge="#9a3412" braid="#ffedd5" w={6.5} />
-          <SceneRope d="M198 112 L306 112" main="#34d399" edge="#065f46" braid="#d1fae5" w={6.5} />
+            {/* Mousqueton */}
+            <rect x="64" y="66" width="24" height="44" rx="12" fill="none" stroke="var(--illus-ink)" strokeWidth="5.4" />
+            <rect x="64" y="66" width="24" height="44" rx="12" fill="none" stroke="var(--illus-badge-bg)" strokeWidth="2.4" />
+            <line x1="88" y1="80" x2="88" y2="96" stroke="var(--illus-ink)" strokeWidth="3.5" strokeLinecap="round" />
 
-          {/* Bowline Collar */}
-          <circle cx="196" cy="112" r="19" fill="#fb923c" fillOpacity="0.14" stroke="#fdba74" strokeWidth="1.8" strokeDasharray="3 2" />
-          <SceneRope d="M188 100 C200 94 212 126 196 124 C184 122 192 104 206 112" main="#fbbf24" edge="#92400e" braid="#fef3c7" w={5.5} />
+            {/* Boucle fixe + dormant */}
+            <TechRope d="M84 96 C98 76 174 74 196 102 C206 116 192 144 154 142 C118 140 84 126 84 96" stroke="var(--illus-rope)" w={5.6} />
+            <TechRope d="M198 110 L304 110" stroke="var(--illus-rope-2)" w={5.6} />
 
-          {/* Pull Force Arrow */}
-          <path d="M238 90 L286 90 M278 84 L286 90 L278 96" fill="none" stroke="#a7f3d0" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          <text x="262" y="80" textAnchor="middle" fill="#a7f3d0" fontSize="9.5" fontWeight="700">Charge</text>
+            {/* Collet du nœud de chaise */}
+            <circle cx="196" cy="110" r="18" fill="none" stroke="var(--illus-ink-soft)" strokeWidth="1.4" strokeDasharray="3 2" />
+            <TechRope d="M188 99 C200 94 211 124 196 122 C184 120 192 103 206 110" stroke="var(--illus-rope)" w={4.8} />
 
-          <rect x="86" y="158" width="152" height="22" rx="11" fill="#0b150f" stroke="#fb923c" strokeWidth="1.2" />
-          <text x="162" y="172" textAnchor="middle" fill="#fed7aa" fontSize="9.5" fontWeight="700">Boucle ne se serre pas</text>
+            {/* Vecteur traction */}
+            <path d="M238 86 L288 86" stroke="var(--illus-rope-2)" strokeWidth="2" markerEnd={`url(#${uid}-arr2)`} />
+            <text x="263" y="77" textAnchor="middle" fill="var(--illus-ink-soft)" fontSize="8.2" fontWeight="700" fontFamily="var(--font-mono)">TRACTION</text>
+
+            <rect x="68" y="168" width="184" height="20" rx="10" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+            <text x="160" y="181" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">BOUCLE FIXE • DÉFAIT À LA MAIN</text>
+          </PlateFrame>
         </svg>
       );
 
     case 'join-ropes':
       return (
-        <svg viewBox="0 0 320 200" className={`night-tint ${className}`} width="100%" height="100%" aria-label="Raccordement de deux cordes de couleurs différentes">
-          <rect width="320" height="200" fill="#10131c" />
-          <SceneRope d="M14 102 L144 102" main="#fb923c" edge="#9a3412" braid="#ffedd5" w={7} />
-          <SceneRope d="M176 102 L306 102" main="#38bdf8" edge="#075985" braid="#e0f2fe" w={7} />
+        <svg viewBox="0 0 320 200" className={className} width="100%" height="100%" aria-label="Raccordement bout à bout de deux cordes">
+          <PlateFrame uid={uid}>
+            {/* Corde A & Corde B */}
+            <TechRope d="M14 96 L142 96" stroke="var(--illus-rope)" w={6} />
+            <TechRope d="M178 96 L306 96" stroke="var(--illus-rope-2)" w={6} />
 
-          {/* Interlocking X-barrels */}
-          <circle cx="160" cy="102" r="32" fill="#a78bfa" fillOpacity="0.12" stroke="#c4b5fd" strokeWidth="1.8" strokeDasharray="4 3" />
-          <SceneRope d="M138 86 L138 118 M150 86 L150 118" main="#fb923c" edge="#9a3412" braid="#ffedd5" w={6.5} />
-          <SceneRope d="M136 90 L152 114" main="#fb923c" edge="#9a3412" braid="#ffedd5" w={6.5} />
-          <SceneRope d="M170 86 L170 118 M182 86 L182 118" main="#38bdf8" edge="#075985" braid="#e0f2fe" w={6.5} />
-          <SceneRope d="M184 90 L168 114" main="#38bdf8" edge="#075985" braid="#e0f2fe" w={6.5} />
+            {/* Jonction double X */}
+            <circle cx="160" cy="96" r="30" fill="none" stroke="var(--illus-ink-soft)" strokeWidth="1.4" strokeDasharray="4 3" />
+            <TechRope d="M138 81 L138 111 M150 81 L150 111" stroke="var(--illus-rope)" w={5.4} />
+            <TechRope d="M136 85 L152 107" stroke="var(--illus-rope)" w={5.4} />
+            <TechRope d="M170 81 L170 111 M182 81 L182 111" stroke="var(--illus-rope-2)" w={5.4} />
+            <TechRope d="M184 85 L168 107" stroke="var(--illus-rope-2)" w={5.4} />
 
-          {/* Pull Arrows */}
-          <path d="M74 76 L38 76 M45 70 L38 76 L45 82" fill="none" stroke="#fdba74" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M246 76 L282 76 M275 70 L282 76 L275 82" fill="none" stroke="#7dd3fc" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            {/* Vecteurs traction opposés */}
+            <path d="M74 72 L36 72" stroke="var(--illus-rope)" strokeWidth="1.9" markerEnd={`url(#${uid}-arr)`} />
+            <path d="M246 72 L284 72" stroke="var(--illus-rope-2)" strokeWidth="1.9" markerEnd={`url(#${uid}-arr2)`} />
 
-          <text x="58" y="132" textAnchor="middle" fill="#fdba74" fontSize="10" fontWeight="700">Corde A</text>
-          <text x="262" y="132" textAnchor="middle" fill="#7dd3fc" fontSize="10" fontWeight="700">Corde B</text>
+            <text x="56" y="122" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">CORDE A</text>
+            <text x="264" y="122" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">CORDE B</text>
 
-          <rect x="94" y="154" width="132" height="22" rx="11" fill="#0b150f" stroke="#a78bfa" strokeWidth="1.2" />
-          <text x="160" y="168" textAnchor="middle" fill="#ddd6fe" fontSize="9.5" fontWeight="700">Raccord solide</text>
+            <rect x="74" y="168" width="172" height="20" rx="10" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+            <text x="160" y="181" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">RACCORD BOUT À BOUT</text>
+          </PlateFrame>
         </svg>
       );
 
     case 'lashing-poles':
       return (
-        <svg viewBox="0 0 320 200" className={`night-tint ${className}`} width="100%" height="100%" aria-label="Perches en bois assemblées par un brêlage en corde">
-          <rect width="320" height="200" fill="#101911" />
-          <path d="M0 172 Q160 164 320 172 L320 200 L0 200 Z" fill="#182b1c" />
-          <path d="M0 172 Q160 164 320 172" fill="none" stroke="#2d5237" strokeWidth="1.8" />
+        <svg viewBox="0 0 320 200" className={className} width="100%" height="100%" aria-label="Perches assemblées par brêlage">
+          <PlateFrame uid={uid} groundY={158}>
+            {/* Pied arrière */}
+            <line x1="160" y1="28" x2="176" y2="162" stroke="var(--illus-ink)" strokeWidth="10" strokeLinecap="round" />
+            <line x1="160" y1="28" x2="176" y2="162" stroke="var(--illus-wood-shade)" strokeWidth="6.6" strokeLinecap="round" />
 
-          {/* Back tripod leg */}
-          <line x1="160" y1="30" x2="176" y2="180" stroke="#4f3320" strokeWidth="11" strokeLinecap="round" />
-          {/* Left pole */}
-          <line x1="170" y1="24" x2="86" y2="180" stroke="#744b2e" strokeWidth="13" strokeLinecap="round" />
-          <line x1="168" y1="26" x2="86" y2="178" stroke="#9b6a43" strokeWidth="2.5" strokeOpacity="0.45" strokeLinecap="round" />
-          {/* Right pole */}
-          <line x1="150" y1="24" x2="234" y2="180" stroke="#855736" strokeWidth="13" strokeLinecap="round" />
-          <line x1="152" y1="26" x2="234" y2="178" stroke="#b07d52" strokeWidth="2.5" strokeOpacity="0.45" strokeLinecap="round" />
+            {/* Pied gauche */}
+            <line x1="170" y1="22" x2="92" y2="164" stroke="var(--illus-ink)" strokeWidth="12" strokeLinecap="round" />
+            <line x1="170" y1="22" x2="92" y2="164" stroke="var(--illus-wood)" strokeWidth="8.2" strokeLinecap="round" />
 
-          {/* Hanging pot & warm embers */}
-          <line x1="160" y1="68" x2="160" y2="120" stroke="#94a3b8" strokeWidth="2" strokeDasharray="3 3" />
-          <ellipse cx="160" cy="176" rx="28" ry="6" fill="#f59e0b" fillOpacity="0.22" />
-          <path d="M160 156 C166 164 168 171 164 176 C161 178 159 178 156 176 C152 171 154 164 160 156 Z" fill="#f59e0b" />
-          <path d="M144 124 L176 124 L173 146 C173 150 147 150 147 146 Z" fill="#27323b" stroke="#64748b" strokeWidth="1.8" />
-          <path d="M146 124 C146 114 174 114 174 124" fill="none" stroke="#94a3b8" strokeWidth="1.8" />
+            {/* Pied droit */}
+            <line x1="150" y1="22" x2="228" y2="164" stroke="var(--illus-ink)" strokeWidth="12" strokeLinecap="round" />
+            <line x1="150" y1="22" x2="228" y2="164" stroke="var(--illus-wood)" strokeWidth="8.2" strokeLinecap="round" />
 
-          {/* Braided Lashing Wraps at top intersection */}
-          <circle cx="160" cy="54" r="27" fill="#facc15" fillOpacity="0.14" stroke="#fde047" strokeWidth="1.8" strokeDasharray="3 2" />
-          <SceneRope d="M142 45 L178 49 M141 53 L179 57 M143 61 L177 65" main="#facc15" edge="#854d0e" braid="#fef9c3" w={5} />
-          <SceneRope d="M160 38 L160 69" main="#fb923c" edge="#9a3412" braid="#ffedd5" w={4.5} />
+            {/* Popote suspendue + petit foyer */}
+            <line x1="160" y1="64" x2="160" y2="112" stroke="var(--illus-ink)" strokeWidth="1.8" strokeDasharray="3 2" />
+            <path d="M146 116 L174 116 L171 136 C171 139 149 139 149 136 Z" fill="var(--illus-badge-bg)" stroke="var(--illus-ink)" strokeWidth="1.6" />
+            <path d="M148 116 C148 107 172 107 172 116" fill="none" stroke="var(--illus-ink)" strokeWidth="1.5" />
+            <path d="M160 144 C165 150 166 155 163 158 C161 160 159 160 157 158 C154 155 155 150 160 144 Z" fill="var(--illus-flame)" stroke="var(--illus-ink)" strokeWidth="1.1" />
 
-          <rect x="200" y="32" width="106" height="22" rx="11" fill="#0b150f" stroke="#facc15" strokeWidth="1.2" />
-          <text x="253" y="46" textAnchor="middle" fill="#fef08a" fontSize="9.5" fontWeight="700">Brêlage / Trépied</text>
+            {/* Ligature + tours de frappe */}
+            <circle cx="160" cy="50" r="24" fill="none" stroke="var(--illus-rope-2)" strokeWidth="1.5" strokeDasharray="3 2" />
+            <TechRope d="M143 42 L177 46 M142 50 L178 54 M144 58 L176 62" stroke="var(--illus-rope)" w={4.4} />
+            <TechRope d="M160 35 L160 65" stroke="var(--illus-rope-2)" w={4} />
+
+            <rect x="78" y="170" width="164" height="20" rx="10" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+            <text x="160" y="183" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.8" fontWeight="700" fontFamily="var(--font-mono)">BRÊLAGE &amp; TRÉPIED</text>
+          </PlateFrame>
         </svg>
       );
   }

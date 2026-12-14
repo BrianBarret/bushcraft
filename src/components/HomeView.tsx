@@ -1,7 +1,33 @@
 import React from 'react';
-import { Backpack, CloudRain, Compass, Droplets, Flame, MapPin, Shirt, Tent, Utensils } from 'lucide-react';
+import {
+  Backpack,
+  BatteryCharging,
+  CloudRain,
+  Compass,
+  Droplets,
+  FileHeart,
+  Flame,
+  HeartPulse,
+  MapPin,
+  PackageCheck,
+  ShieldPlus,
+  Shirt,
+  Tent,
+  Utensils
+} from 'lucide-react';
 import { CHECKLIST_CATEGORIES, getActivePrepItems } from '../data/preparation';
-import { BivouacEnv, ChecklistCategoryId, PageId, PrepSeason, SituationId } from '../types';
+import { EVAC_CATEGORIES, getActiveEvacItems, getEvacCategorySubtitle } from '../data/evacuation';
+import {
+  BivouacEnv,
+  ChecklistCategoryId,
+  EvacCategoryId,
+  EvacDuration,
+  EvacMode,
+  MaisonHorizon,
+  PageId,
+  PrepSeason,
+  SituationId
+} from '../types';
 
 interface Props {
   situation: SituationId;
@@ -12,6 +38,14 @@ interface Props {
   onToggleRain: () => void;
   bivEnv: BivouacEnv;
   onChangeBivEnv: (e: BivouacEnv) => void;
+  evacMode: EvacMode;
+  onChangeEvacMode: (m: EvacMode) => void;
+  evacDuration: EvacDuration;
+  onChangeEvacDuration: (d: EvacDuration) => void;
+  maisonHorizon: MaisonHorizon;
+  onChangeMaisonHorizon: (h: MaisonHorizon) => void;
+  evacPeople: number;
+  onChangeEvacPeople: (p: number) => void;
   checkedIds: Record<string, boolean>;
   onNavigate: (page: PageId) => void;
 }
@@ -34,6 +68,39 @@ const CAT_ICON: Record<ChecklistCategoryId, { icon: React.ReactNode; bg: string;
   }
 };
 
+const EVAC_ICON: Record<EvacCategoryId, { icon: React.ReactNode; bg: string; color: string }> = {
+  'evac-eau': {
+    icon: <Droplets size={21} />,
+    bg: 'var(--accent-sky-soft)',
+    color: 'var(--accent-sky)'
+  },
+  'evac-abri': {
+    icon: <ShieldPlus size={21} />,
+    bg: 'var(--accent-amber-soft)',
+    color: 'var(--accent-amber)'
+  },
+  'evac-sante': {
+    icon: <FileHeart size={21} />,
+    bg: 'var(--accent-emerald-soft)',
+    color: 'var(--accent-emerald)'
+  },
+  'maison-stock': {
+    icon: <PackageCheck size={21} />,
+    bg: 'var(--accent-amber-soft)',
+    color: 'var(--accent-amber)'
+  },
+  'maison-energie': {
+    icon: <BatteryCharging size={21} />,
+    bg: 'var(--accent-sky-soft)',
+    color: 'var(--accent-sky)'
+  },
+  'maison-sante': {
+    icon: <HeartPulse size={21} />,
+    bg: 'var(--accent-emerald-soft)',
+    color: 'var(--accent-emerald)'
+  }
+};
+
 export const HomeView: React.FC<Props> = ({
   situation,
   onChangeSituation,
@@ -43,6 +110,14 @@ export const HomeView: React.FC<Props> = ({
   onToggleRain,
   bivEnv,
   onChangeBivEnv,
+  evacMode,
+  onChangeEvacMode,
+  evacDuration,
+  onChangeEvacDuration,
+  maisonHorizon,
+  onChangeMaisonHorizon,
+  evacPeople,
+  onChangeEvacPeople,
   checkedIds,
   onNavigate
 }) => {
@@ -73,9 +148,11 @@ export const HomeView: React.FC<Props> = ({
     );
   };
 
+  const activeEvacCategories = EVAC_CATEGORIES.filter((c) => c.mode === evacMode);
+
   return (
     <div className="home-body">
-      {/* MOITIÉ SUPÉRIEURE : 2 Situations (gauche sélectionnée par défaut) + Contexte */}
+      {/* MOITIÉ SUPÉRIEURE : 3 Situations (gauche sélectionnée par défaut) + Contexte */}
       <div className="situation-zone">
         <div className="sit-grid">
           <button
@@ -84,8 +161,8 @@ export const HomeView: React.FC<Props> = ({
             onClick={() => onChangeSituation('prep')}
           >
             <span className="sit-badge">À la maison</span>
-            <span className="sit-title">Je prépare ma sortie</span>
-            <span className="sit-hint">Checklists &amp; guides choix</span>
+            <span className="sit-title">Préparer ma sortie</span>
+            <span className="sit-hint">Checklists &amp; guides</span>
             <span className="sit-arrow" />
           </button>
 
@@ -94,14 +171,25 @@ export const HomeView: React.FC<Props> = ({
             className={`sit-card ${situation === 'bivouac' ? 'active' : ''}`}
             onClick={() => onChangeSituation('bivouac')}
           >
-            <span className="sit-badge">Sur le terrain</span>
-            <span className="sit-title">Sur mon lieu de Bivouac</span>
-            <span className="sit-hint">Abri, feu, eau, nœuds, GPS</span>
+            <span className="sit-badge">Terrain</span>
+            <span className="sit-title">Lieu de Bivouac</span>
+            <span className="sit-hint">Abri, feu, eau, nœuds</span>
+            <span className="sit-arrow" />
+          </button>
+
+          <button
+            type="button"
+            className={`sit-card ${situation === 'evac' ? 'active' : ''}`}
+            onClick={() => onChangeSituation('evac')}
+          >
+            <span className="sit-badge">Autonomie</span>
+            <span className="sit-title">Évacuation &amp; Réserves</span>
+            <span className="sit-hint">Sac départ &amp; maison</span>
             <span className="sit-arrow" />
           </button>
         </div>
 
-        {situation === 'prep' ? (
+        {situation === 'prep' && (
           <div className="context-panel">
             <div className="context-label">Durée / Saison</div>
             <div className="segmented-2">
@@ -139,9 +227,11 @@ export const HomeView: React.FC<Props> = ({
               </div>
             </div>
           </div>
-        ) : (
+        )}
+
+        {situation === 'bivouac' && (
           <div className="context-panel">
-            <div className="context-label">Mon milieu (adapte les montages d’abri &amp; le feu)</div>
+            <div className="context-label">Mon milieu (adapte abri, feu &amp; eau)</div>
             <div className="segmented-2">
               <button
                 type="button"
@@ -160,10 +250,94 @@ export const HomeView: React.FC<Props> = ({
             </div>
           </div>
         )}
+
+        {situation === 'evac' && (
+          <div className="context-panel">
+            <div className="context-label">Mode d’autonomie &amp; effectif</div>
+            <div className="segmented-2">
+              <button
+                type="button"
+                className={`seg-choice ${evacMode === 'sac' ? 'selected' : ''}`}
+                onClick={() => onChangeEvacMode('sac')}
+              >
+                🎒 Sac d’évacuation
+              </button>
+              <button
+                type="button"
+                className={`seg-choice ${evacMode === 'maison' ? 'selected' : ''}`}
+                onClick={() => onChangeEvacMode('maison')}
+              >
+                🏠 Réserves maison
+              </button>
+            </div>
+
+            <div className="evac-control-row">
+              {evacMode === 'sac' ? (
+                <div className="evac-dur-group" role="group" aria-label="Durée du sac d’évacuation">
+                  <button
+                    type="button"
+                    className={`evac-dur-btn ${evacDuration === '24h' ? 'selected' : ''}`}
+                    onClick={() => onChangeEvacDuration('24h')}
+                  >
+                    24 h
+                  </button>
+                  <button
+                    type="button"
+                    className={`evac-dur-btn ${evacDuration === '48h' ? 'selected' : ''}`}
+                    onClick={() => onChangeEvacDuration('48h')}
+                  >
+                    48 h
+                  </button>
+                </div>
+              ) : (
+                <div className="evac-dur-group" role="group" aria-label="Durée des réserves maison">
+                  <button
+                    type="button"
+                    className={`evac-dur-btn ${maisonHorizon === '7j' ? 'selected' : ''}`}
+                    onClick={() => onChangeMaisonHorizon('7j')}
+                  >
+                    7 jours
+                  </button>
+                  <button
+                    type="button"
+                    className={`evac-dur-btn ${maisonHorizon === '15j' ? 'selected' : ''}`}
+                    onClick={() => onChangeMaisonHorizon('15j')}
+                  >
+                    15 jours
+                  </button>
+                </div>
+              )}
+
+              <div className="people-stepper" aria-label="Nombre de personnes">
+                <button
+                  type="button"
+                  className="stepper-btn"
+                  disabled={evacPeople <= 1}
+                  onClick={() => onChangeEvacPeople(Math.max(1, evacPeople - 1))}
+                  aria-label="Retirer une personne"
+                >
+                  −
+                </button>
+                <span className="stepper-val">
+                  {evacPeople === 1 ? '👤 Seul' : `👥 ×${evacPeople} pers.`}
+                </span>
+                <button
+                  type="button"
+                  className="stepper-btn"
+                  disabled={evacPeople >= 8}
+                  onClick={() => onChangeEvacPeople(Math.min(8, evacPeople + 1))}
+                  aria-label="Ajouter une personne"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* MOITIÉ INFÉRIEURE : Propositions liées à la situation */}
-      {situation === 'prep' ? (
+      {situation === 'prep' && (
         <div className="proposals-zone">
           <div className="section-head">
             <span>Mes 3 checklists dédiées</span>
@@ -210,7 +384,9 @@ export const HomeView: React.FC<Props> = ({
             })}
           </div>
         </div>
-      ) : (
+      )}
+
+      {situation === 'bivouac' && (
         <div className="proposals-zone">
           <div className="section-head">
             <span>Modules terrain (5 accès)</span>
@@ -295,6 +471,61 @@ export const HomeView: React.FC<Props> = ({
           </div>
         </div>
       )}
+
+      {situation === 'evac' && (
+        <div className="proposals-zone">
+          <div className="section-head">
+            <span>{evacMode === 'sac' ? 'Checklists sac d’évacuation' : 'Checklists réserves maison'}</span>
+            <span>
+              {evacMode === 'sac' ? (evacDuration === '48h' ? '48 h' : '24 h') : horizonLabel(maisonHorizon)}
+              {' • '}
+              {evacPeople === 1 ? 'Seul' : `×${evacPeople}`}
+            </span>
+          </div>
+
+          <div className="prep-list">
+            {activeEvacCategories.map((cat) => {
+              const items = getActiveEvacItems(cat.id, evacDuration, maisonHorizon, evacPeople);
+              const done = items.filter((it) => checkedIds[it.id]).length;
+              const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+              const visual = EVAC_ICON[cat.id];
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className="prep-card"
+                  onClick={() => onNavigate(cat.pageId)}
+                >
+                  <div className="card-ico" style={{ background: visual.bg, color: visual.color }}>
+                    {visual.icon}
+                  </div>
+                  <div className="prep-info">
+                    <div className="prep-title">
+                      <span>{cat.title}</span>
+                    </div>
+                    <div className="prep-sub">
+                      {getEvacCategorySubtitle(cat.id, evacDuration, maisonHorizon, evacPeople)}
+                    </div>
+                    <div className="prep-meta">
+                      <span>
+                        {done} / {items.length} prêts
+                      </span>
+                      <span className="mini-bar">
+                        <span style={{ width: `${pct}%` }} />
+                      </span>
+                    </div>
+                  </div>
+                  <span style={{ color: 'var(--accent-amber)', fontWeight: 800, fontSize: '1.1rem' }}>›</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
+
+function horizonLabel(h: MaisonHorizon): string {
+  return h === '15j' ? '15 jours' : '7 jours';
+}

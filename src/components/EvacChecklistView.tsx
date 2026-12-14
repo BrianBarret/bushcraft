@@ -1,0 +1,114 @@
+import React from 'react';
+import { Check, RotateCcw } from 'lucide-react';
+import { EVAC_CATEGORIES, getActiveEvacItems } from '../data/evacuation';
+import { ChoiceGuideData, EvacCategoryId, EvacDuration, MaisonHorizon } from '../types';
+
+interface Props {
+  category: EvacCategoryId;
+  duration: EvacDuration;
+  horizon: MaisonHorizon;
+  people: number;
+  checkedIds: Record<string, boolean>;
+  onToggleItem: (id: string) => void;
+  onResetCategory: (ids: string[]) => void;
+  onOpenGuide: (item: ChoiceGuideData) => void;
+}
+
+export const EvacChecklistView: React.FC<Props> = ({
+  category,
+  duration,
+  horizon,
+  people,
+  checkedIds,
+  onToggleItem,
+  onResetCategory,
+  onOpenGuide
+}) => {
+  const meta = EVAC_CATEGORIES.find((c) => c.id === category) ?? EVAC_CATEGORIES[0];
+  const isMaison = meta.mode === 'maison';
+  const items = getActiveEvacItems(category, duration, horizon, people);
+  const doneCount = items.filter((it) => checkedIds[it.id]).length;
+
+  return (
+    <div style={{ flex: '1 1 0%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+      {/* Context summary strip */}
+      <div
+        style={{
+          flexShrink: 0,
+          padding: '8px 13px',
+          background: 'var(--bg-surface)',
+          borderBottom: '1px solid var(--border-subtle)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+          flexWrap: 'wrap'
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+          <span className="badge badge-amber">
+            {isMaison
+              ? `🏠 Maison ${horizon === '15j' ? '15 j' : '7 j'}`
+              : `🎒 Sac ${duration === '48h' ? '48 h' : '24 h'}`}
+          </span>
+          <span className="badge badge-emerald">
+            {people === 1 ? '👤 Seul' : `👥 ×${people} pers.`}
+          </span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <strong className="mono" style={{ fontSize: '0.82rem', color: 'var(--accent-emerald)' }}>
+            {doneCount} / {items.length}
+          </strong>
+          {doneCount > 0 && (
+            <button
+              type="button"
+              className="btn"
+              style={{ minHeight: 28, padding: '0 9px', fontSize: '0.73rem' }}
+              onClick={() => onResetCategory(items.map((i) => i.id))}
+            >
+              <RotateCcw size={12} /> RAZ
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Checklist (~8 items visibles par écran, flex-shrink: 0 garanti) */}
+      <div className="checklist-scroll" aria-label={meta.title}>
+        {items.map((item) => {
+          const isDone = Boolean(checkedIds[item.id]);
+          const hasHighlight = Boolean(item.badge);
+          return (
+            <div
+              key={item.id}
+              className={`check-row ${isDone ? 'done' : ''} ${hasHighlight ? 'season-item' : ''}`}
+            >
+              <button
+                type="button"
+                className="check-box"
+                onClick={() => onToggleItem(item.id)}
+                aria-label={isDone ? `Décocher ${item.name}` : `Cocher ${item.name}`}
+              >
+                {isDone && <Check size={15} strokeWidth={3} />}
+              </button>
+              <div
+                className="check-main"
+                onClick={() => onToggleItem(item.id)}
+                style={{ cursor: 'pointer' }}
+              >
+                <div className="check-name">{item.name}</div>
+                <div className="check-note">{item.note}</div>
+              </div>
+              <button
+                type="button"
+                className="guide-pill"
+                onClick={() => onOpenGuide(item)}
+              >
+                Choisir ›
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

@@ -2,8 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BookOpen, Download, Sunset, X } from 'lucide-react';
 import {
   BivouacEnv,
+  ChoiceGuideData,
+  EvacCategoryId,
+  EvacDuration,
+  EvacMode,
+  MaisonHorizon,
   PageId,
-  PrepItemDef,
   PrepSeason,
   ScenarioId,
   SituationId,
@@ -12,6 +16,7 @@ import {
 } from './types';
 import { HomeView } from './components/HomeView';
 import { ChoiceGuideView, PrepChecklistView } from './components/PrepChecklistView';
+import { EvacChecklistView } from './components/EvacChecklistView';
 import { LexiqueView } from './components/LexiqueView';
 import { KnotsView } from './components/KnotsView';
 import { TarpView } from './components/TarpView';
@@ -20,7 +25,7 @@ import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.1.0';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
@@ -28,6 +33,10 @@ const STORAGE_KEYS = {
   season: 'sylva_season_v2',
   rain: 'sylva_rain_v2',
   bivEnv: 'sylva_biv_env_v2',
+  evacMode: 'sylva_evac_mode_v2',
+  evacDuration: 'sylva_evac_dur_v2',
+  maisonHorizon: 'sylva_maison_horizon_v2',
+  evacPeople: 'sylva_evac_people_v2',
   prepChecked: 'sylva_prep_checked_v2',
   favorites: 'sylva_favorites_v1',
   waypoints: 'sylva_waypoints_v1'
@@ -52,6 +61,12 @@ const PAGE_TITLES: Record<PageId, string> = {
   'checklist-materiel': 'Checklist Matériel',
   'checklist-vetements': 'Checklist Vêtements',
   'checklist-alimentation': 'Checklist Alimentation',
+  'checklist-evac-eau': 'Sac — Eau & Rations',
+  'checklist-evac-abri': 'Sac — Abri & Outils',
+  'checklist-evac-sante': 'Sac — Papiers & Santé',
+  'checklist-maison-stock': 'Maison — Eau & Stock',
+  'checklist-maison-energie': 'Maison — Énergie & Chaleur',
+  'checklist-maison-sante': 'Maison — Santé & Autonomie',
   'choice-guide': 'Aide au choix',
   lexique: '📖 Lexique Bushcraft',
   tarp: 'Tente / Tarp',
@@ -59,6 +74,15 @@ const PAGE_TITLES: Record<PageId, string> = {
   water: 'Eau & Secours',
   knots: 'Les 12 Nœuds',
   map: 'GPS & Carte Topo'
+};
+
+const EVAC_PAGE_TO_CAT: Partial<Record<PageId, EvacCategoryId>> = {
+  'checklist-evac-eau': 'evac-eau',
+  'checklist-evac-abri': 'evac-abri',
+  'checklist-evac-sante': 'evac-sante',
+  'checklist-maison-stock': 'maison-stock',
+  'checklist-maison-energie': 'maison-energie',
+  'checklist-maison-sante': 'maison-sante'
 };
 
 export const App: React.FC = () => {
@@ -81,6 +105,19 @@ export const App: React.FC = () => {
   const [bivEnv, setBivEnv] = useState<BivouacEnv>(() =>
     loadJSON<BivouacEnv>(STORAGE_KEYS.bivEnv, 'foret')
   );
+  const [evacMode, setEvacMode] = useState<EvacMode>(() =>
+    loadJSON<EvacMode>(STORAGE_KEYS.evacMode, 'sac')
+  );
+  const [evacDuration, setEvacDuration] = useState<EvacDuration>(() =>
+    loadJSON<EvacDuration>(STORAGE_KEYS.evacDuration, '24h')
+  );
+  const [maisonHorizon, setMaisonHorizon] = useState<MaisonHorizon>(() =>
+    loadJSON<MaisonHorizon>(STORAGE_KEYS.maisonHorizon, '7j')
+  );
+  const [evacPeople, setEvacPeople] = useState<number>(() => {
+    const val = loadJSON<number>(STORAGE_KEYS.evacPeople, 1);
+    return typeof val === 'number' && val >= 1 && val <= 8 ? val : 1;
+  });
 
   const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>(() =>
     loadJSON<Record<string, boolean>>(STORAGE_KEYS.prepChecked, {
@@ -89,7 +126,7 @@ export const App: React.FC = () => {
     })
   );
 
-  const [activeGuideItem, setActiveGuideItem] = useState<PrepItemDef | null>(null);
+  const [activeGuideItem, setActiveGuideItem] = useState<ChoiceGuideData | null>(null);
   const [highlightTermId, setHighlightTermId] = useState<string | null>(null);
 
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
@@ -146,6 +183,18 @@ export const App: React.FC = () => {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.bivEnv, JSON.stringify(bivEnv));
   }, [bivEnv]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.evacMode, JSON.stringify(evacMode));
+  }, [evacMode]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.evacDuration, JSON.stringify(evacDuration));
+  }, [evacDuration]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.maisonHorizon, JSON.stringify(maisonHorizon));
+  }, [maisonHorizon]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.evacPeople, JSON.stringify(evacPeople));
+  }, [evacPeople]);
 
   // Réseau + cycle d'installation PWA (playbook pwa-mobile-terrain)
   useEffect(() => {
@@ -209,7 +258,7 @@ export const App: React.FC = () => {
     navigateTo('lexique');
   };
 
-  const openChoiceGuide = (item: PrepItemDef) => {
+  const openChoiceGuide = (item: ChoiceGuideData) => {
     setActiveGuideItem(item);
     navigateTo('choice-guide');
   };
@@ -331,6 +380,14 @@ export const App: React.FC = () => {
           onToggleRain={() => setRain((r) => !r)}
           bivEnv={bivEnv}
           onChangeBivEnv={setBivEnv}
+          evacMode={evacMode}
+          onChangeEvacMode={setEvacMode}
+          evacDuration={evacDuration}
+          onChangeEvacDuration={setEvacDuration}
+          maisonHorizon={maisonHorizon}
+          onChangeMaisonHorizon={setMaisonHorizon}
+          evacPeople={evacPeople}
+          onChangeEvacPeople={setEvacPeople}
           checkedIds={checkedIds}
           onNavigate={navigateTo}
         />
@@ -365,6 +422,19 @@ export const App: React.FC = () => {
           category="alimentation"
           season={season}
           rain={rain}
+          checkedIds={checkedIds}
+          onToggleItem={togglePrepItem}
+          onResetCategory={resetPrepCategory}
+          onOpenGuide={openChoiceGuide}
+        />
+      )}
+
+      {EVAC_PAGE_TO_CAT[currentPage] && (
+        <EvacChecklistView
+          category={EVAC_PAGE_TO_CAT[currentPage]!}
+          duration={evacDuration}
+          horizon={maisonHorizon}
+          people={evacPeople}
           checkedIds={checkedIds}
           onToggleItem={togglePrepItem}
           onResetCategory={resetPrepCategory}

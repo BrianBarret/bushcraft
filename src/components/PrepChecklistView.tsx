@@ -5,7 +5,7 @@ import {
   getActivePrepItems,
   getPrepItemDisplay
 } from '../data/preparation';
-import { ChecklistCategoryId, PrepItemDef, PrepSeason } from '../types';
+import { ChecklistCategoryId, ChoiceGuideData, PrepItemDef, PrepSeason } from '../types';
 import { LexText } from './LexText';
 
 interface ChecklistProps {
@@ -32,7 +32,7 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
   const doneCount = items.filter((it) => checkedIds[it.id]).length;
 
   return (
-    <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+    <div style={{ flex: '1 1 0%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
       {/* Context summary strip */}
       <div
         style={{
@@ -123,7 +123,7 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
 };
 
 interface GuideProps {
-  item: PrepItemDef;
+  item: ChoiceGuideData;
   onOpenTerm: (termId: string) => void;
   onOpenLexique: () => void;
 }

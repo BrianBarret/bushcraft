@@ -1,16 +1,33 @@
 export type ThemeId = 'savane' | 'sombre' | 'nuit';
 
-export type SituationId = 'prep' | 'bivouac';
+export type SituationId = 'prep' | 'bivouac' | 'evac';
 export type PrepSeason = 'ete' | '3s';
 export type BivouacEnv = 'foret' | 'ouvert';
 
+export type EvacMode = 'sac' | 'maison';
+export type EvacDuration = '24h' | '48h';
+export type MaisonHorizon = '7j' | '15j';
+
 export type ChecklistCategoryId = 'materiel' | 'vetements' | 'alimentation';
+export type EvacCategoryId =
+  | 'evac-eau'
+  | 'evac-abri'
+  | 'evac-sante'
+  | 'maison-stock'
+  | 'maison-energie'
+  | 'maison-sante';
 
 export type PageId =
   | 'home'
   | 'checklist-materiel'
   | 'checklist-vetements'
   | 'checklist-alimentation'
+  | 'checklist-evac-eau'
+  | 'checklist-evac-abri'
+  | 'checklist-evac-sante'
+  | 'checklist-maison-stock'
+  | 'checklist-maison-energie'
+  | 'checklist-maison-sante'
   | 'choice-guide'
   | 'lexique'
   | 'tarp'
@@ -74,7 +91,14 @@ export interface PrepGuideSection {
   points: string[];
 }
 
-export interface PrepItemDef {
+export interface ChoiceGuideData {
+  guideTitle: string;
+  guideSummary: string;
+  guideSections: PrepGuideSection[];
+  guideMistake: string;
+}
+
+export interface PrepItemDef extends ChoiceGuideData {
   id: string;
   category: ChecklistCategoryId;
   nameEte: string;
@@ -84,10 +108,14 @@ export interface PrepItemDef {
   noteRain?: string;
   onlySeason?: PrepSeason;
   onlyRain?: boolean;
-  guideTitle: string;
-  guideSummary: string;
-  guideSections: PrepGuideSection[];
-  guideMistake: string;
+}
+
+export interface EvacItemDef extends ChoiceGuideData {
+  id: string;
+  category: EvacCategoryId;
+  name: string;
+  note: string;
+  badge?: string;
 }
 
 export interface LexiqueEntry {

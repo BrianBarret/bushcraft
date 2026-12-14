@@ -151,7 +151,7 @@ export const KnotsView: React.FC<Props> = ({
             className="card"
             style={{ padding: 0, overflow: 'hidden', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))' }}
           >
-            <div style={{ background: '#0b140e', minHeight: 180 }}>
+            <div style={{ background: 'var(--illus-bg)', minHeight: 180 }}>
               <KnotScenarioIllustration scenarioId={selectedScenario.id} />
             </div>
             <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10, justifyContent: 'center' }}>

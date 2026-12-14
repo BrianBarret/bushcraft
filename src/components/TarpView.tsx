@@ -110,141 +110,210 @@ const CAMP_CHECKLIST = [
   { title: '5. Distance du feu', desc: 'Garde au moins 2 à 3 m entre le feu et un tarp synthétique pour éviter les trous d’escarbilles.' }
 ];
 
-const TarpDiagram: React.FC<{ id: TarpConfig['id'] }> = ({ id }) => {
+const TarpDiagram: React.FC<{ id: TarpConfig['id']; bivEnv: BivouacEnv }> = ({ id, bivEnv }) => {
+  const uid = `tarp-${id}-${bivEnv}`;
+  const isOuvert = bivEnv === 'ouvert';
   return (
-    <svg viewBox="0 0 380 205" className="night-tint" style={{ width: '100%', height: 'auto', display: 'block', background: '#0a140e', borderRadius: 14, border: '1px solid rgba(163,198,171,0.12)' }}>
+    <svg
+      viewBox="0 0 380 205"
+      style={{
+        width: '100%',
+        height: 'auto',
+        display: 'block',
+        background: 'var(--illus-bg)',
+        borderRadius: 14,
+        border: '1px solid var(--border-subtle)'
+      }}
+    >
       <defs>
-        <linearGradient id="tarp-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#12241a" />
-          <stop offset="100%" stopColor="#09120c" />
-        </linearGradient>
-        <linearGradient id="tarp-bark" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#7a5134" />
-          <stop offset="55%" stopColor="#583722" />
-          <stop offset="100%" stopColor="#3b2314" />
-        </linearGradient>
-        <linearGradient id="tarp-cloth-front" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#397a56" />
-          <stop offset="100%" stopColor="#214c35" />
-        </linearGradient>
-        <linearGradient id="tarp-cloth-back" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#1f4631" />
-          <stop offset="100%" stopColor="#122b1e" />
-        </linearGradient>
-        <radialGradient id="fire-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
-        </radialGradient>
+        <pattern id={`${uid}-hatch`} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <line x1="0" y1="0" x2="0" y2="10" stroke="var(--illus-grid)" strokeWidth="1.2" />
+        </pattern>
+        <marker id={`${uid}-arrow`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--illus-rope-2)" />
+        </marker>
+        <marker id={`${uid}-arrow-warm`} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--illus-flame)" />
+        </marker>
       </defs>
 
-      <rect width="380" height="205" fill="url(#tarp-sky)" />
-      {/* Background forest */}
-      <path d="M115 162 L134 102 L153 162 Z M225 162 L248 96 L271 162 Z" fill="#122419" />
-      {/* Ground */}
-      <path d="M0 162 Q190 152 380 162 L380 205 L0 205 Z" fill="#15271b" />
-      <path d="M0 162 Q190 152 380 162" fill="none" stroke="#2f563c" strokeWidth="2" />
+      {/* Fond papier/plan topo + courbes discrètes + repères d'angles */}
+      <rect width="380" height="205" fill="var(--illus-bg)" />
+      <path d="M-10 46 Q95 28 190 48 T395 36" fill="none" stroke="var(--illus-grid)" strokeWidth="1.1" />
+      <path d="M-10 92 Q110 74 215 96 T395 82" fill="none" stroke="var(--illus-grid)" strokeWidth="1.1" strokeDasharray="5 4" />
+      <path d="M10 22 L10 10 L22 10 M370 22 L370 10 L358 10" fill="none" stroke="var(--illus-ink-soft)" strokeWidth="1.2" opacity="0.6" />
+
+      {/* Sol technique hachuré */}
+      <path d="M0 162 Q190 156 380 162 L380 205 L0 205 Z" fill="var(--illus-ground)" />
+      <path d="M0 162 Q190 156 380 162 L380 205 L0 205 Z" fill={`url(#${uid}-hatch)`} />
+      <path d="M0 162 Q190 156 380 162" fill="none" stroke="var(--illus-ink)" strokeWidth="1.7" />
 
       {id === 'a-frame' && (
         <>
-          {/* Two textured trees */}
-          <rect x="34" y="18" width="22" height="150" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
-          <rect x="324" y="18" width="22" height="150" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
-          {/* Ridgeline */}
-          <line x1="45" y1="68" x2="335" y2="68" stroke="#9a3412" strokeWidth="6.5" strokeLinecap="round" />
-          <line x1="45" y1="68" x2="335" y2="68" stroke="#fbbf24" strokeWidth="3.8" strokeLinecap="round" />
-          {/* Shelter interior shadow */}
-          <polygon points="94,148 286,148 268,162 112,162" fill="#08100a" opacity="0.65" />
-          {/* Back & Front slopes */}
-          <polygon points="92,68 288,68 312,142 68,142" fill="url(#tarp-cloth-back)" stroke="#34d399" strokeOpacity="0.45" strokeWidth="1.5" />
-          <polygon points="92,68 288,68 268,150 112,150" fill="url(#tarp-cloth-front)" stroke="#6ee7b7" strokeWidth="2" />
-          {/* Center seam */}
-          <line x1="190" y1="68" x2="190" y2="150" stroke="#6ee7b7" strokeOpacity="0.28" strokeWidth="1.4" strokeDasharray="4 3" />
-          {/* Guylines to stakes */}
-          <line x1="112" y1="150" x2="74" y2="170" stroke="#38bdf8" strokeWidth="2.6" strokeDasharray="4 2" />
-          <line x1="268" y1="150" x2="306" y2="170" stroke="#38bdf8" strokeWidth="2.6" strokeDasharray="4 2" />
-          {/* Stakes */}
-          <line x1="72" y1="162" x2="78" y2="178" stroke="#eab308" strokeWidth="4.2" strokeLinecap="round" />
-          <line x1="308" y1="162" x2="302" y2="178" stroke="#eab308" strokeWidth="4.2" strokeLinecap="round" />
-          {/* Rain */}
-          <g stroke="#7dd3fc" strokeWidth="1.8" strokeLinecap="round" opacity="0.65">
-            <line x1="132" y1="22" x2="124" y2="38" />
-            <line x1="190" y1="16" x2="182" y2="32" />
-            <line x1="248" y1="22" x2="240" y2="38" />
+          {/* Arbre gauche & Arbre droit (dessin technique bicolore) */}
+          <g stroke="var(--illus-ink)" strokeWidth="1.6" strokeLinejoin="round">
+            <rect x="34" y="20" width="20" height="144" rx="2" fill="var(--illus-wood)" />
+            <rect x="46" y="20" width="8" height="144" fill="var(--illus-wood-shade)" stroke="none" />
+            <rect x="34" y="20" width="20" height="144" rx="2" fill="none" />
+            <path d="M40 36 L40 152 M49 48 L49 144" stroke="var(--illus-ink-soft)" strokeWidth="1" opacity="0.5" />
+
+            <rect x="326" y="20" width="20" height="144" rx="2" fill="var(--illus-wood)" />
+            <rect x="338" y="20" width="8" height="144" fill="var(--illus-wood-shade)" stroke="none" />
+            <rect x="326" y="20" width="20" height="144" rx="2" fill="none" />
+            <path d="M332 36 L332 152 M341 48 L341 144" stroke="var(--illus-ink-soft)" strokeWidth="1" opacity="0.5" />
           </g>
-          <rect x="64" y="180" width="252" height="19" rx="9.5" fill="#0b150f" stroke="#34d399" strokeOpacity="0.5" strokeWidth="1" />
-          <text x="190" y="193" textAnchor="middle" fill="#a7f3d0" fontSize="9.8" fontWeight="700">Toit symétrique protégé sous la ligne de faîte</text>
+
+          {/* Ligne de faîte + boucles sur troncs */}
+          <path d="M33 66 Q44 71 55 66 L325 66 Q336 71 347 66" fill="none" stroke="var(--illus-ink)" strokeWidth="4.4" strokeLinecap="round" />
+          <path d="M33 66 Q44 71 55 66 L325 66 Q336 71 347 66" fill="none" stroke="var(--illus-rope)" strokeWidth="2.4" strokeLinecap="round" />
+
+          {/* Pan arrière ombré + pan avant */}
+          <polygon points="94,66 286,66 308,142 72,142" fill="var(--illus-fabric-shade)" stroke="var(--illus-ink)" strokeWidth="1.5" strokeLinejoin="round" />
+          <polygon points="94,66 286,66 266,152 114,152" fill="var(--illus-fabric)" stroke="var(--illus-ink)" strokeWidth="1.8" strokeLinejoin="round" />
+          {/* Coutures & axe */}
+          <line x1="190" y1="66" x2="190" y2="152" stroke="var(--illus-ink)" strokeWidth="1.1" strokeDasharray="4 3" opacity="0.55" />
+          {/* Prusik points */}
+          <circle cx="98" cy="66" r="4" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.4" />
+          <circle cx="282" cy="66" r="4" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.4" />
+
+          {/* Haubans 45° + piquets */}
+          <line x1="114" y1="152" x2="78" y2="169" stroke="var(--illus-rope-2)" strokeWidth="2" strokeDasharray="4 2" />
+          <line x1="266" y1="152" x2="302" y2="169" stroke="var(--illus-rope-2)" strokeWidth="2" strokeDasharray="4 2" />
+          <line x1="74" y1="157" x2="81" y2="177" stroke="var(--illus-ink)" strokeWidth="3.2" strokeLinecap="round" />
+          <line x1="306" y1="157" x2="299" y2="177" stroke="var(--illus-ink)" strokeWidth="3.2" strokeLinecap="round" />
+
+          {/* Cote hauteur indicative */}
+          <path d="M22 66 L22 162 M18 66 L26 66 M18 162 L26 162" stroke="var(--illus-ink-soft)" strokeWidth="1.1" />
+          <text x="16" y="116" textAnchor="middle" fill="var(--illus-ink-soft)" fontSize="8" fontFamily="var(--font-mono)" transform="rotate(-90 16 116)">1,1 m</text>
+
+          {/* Pluie vectorielle discrète */}
+          <g stroke="var(--illus-rope-2)" strokeWidth="1.5" strokeLinecap="round" opacity="0.7">
+            <line x1="138" y1="22" x2="131" y2="37" />
+            <line x1="190" y1="18" x2="183" y2="33" />
+            <line x1="242" y1="22" x2="235" y2="37" />
+          </g>
+
+          <rect x="64" y="179" width="252" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+          <text x="190" y="191.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)">A-FRAME • TOIT SYMÉTRIQUE SOUS FAÎTAGE</text>
         </>
       )}
 
       {id === 'lean-to' && (
         <>
-          <rect x="48" y="18" width="22" height="150" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
-          <rect x="244" y="18" width="22" height="150" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
-          {/* Ridgeline */}
-          <line x1="58" y1="54" x2="255" y2="54" stroke="#9a3412" strokeWidth="6.5" strokeLinecap="round" />
-          <line x1="58" y1="54" x2="255" y2="54" stroke="#fbbf24" strokeWidth="3.8" strokeLinecap="round" />
-          {/* Sloped roof back */}
-          <polygon points="72,54 242,54 202,162 32,162" fill="url(#tarp-cloth-front)" stroke="#6ee7b7" strokeWidth="2" />
-          {/* Wind arrows on back */}
-          <g stroke="#38bdf8" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M10 98 L46 98 M40 93 L46 98 L40 103" />
-            <path d="M8 118 L40 118 M34 113 L40 118 L34 123" />
+          <g stroke="var(--illus-ink)" strokeWidth="1.6">
+            <rect x="48" y="20" width="20" height="144" rx="2" fill="var(--illus-wood)" />
+            <rect x="60" y="20" width="8" height="144" fill="var(--illus-wood-shade)" stroke="none" />
+            <rect x="48" y="20" width="20" height="144" rx="2" fill="none" />
+
+            <rect x="236" y="20" width="20" height="144" rx="2" fill="var(--illus-wood)" />
+            <rect x="248" y="20" width="8" height="144" fill="var(--illus-wood-shade)" stroke="none" />
+            <rect x="236" y="20" width="20" height="144" rx="2" fill="none" />
           </g>
-          <text x="26" y="86" fill="#7dd3fc" fontSize="9.2" fontWeight="800">VENT</text>
-          {/* Campfire with glow */}
-          <circle cx="326" cy="146" r="38" fill="url(#fire-glow)" />
-          <path d="M312 162 L340 162" stroke="#7c4f2b" strokeWidth="5" strokeLinecap="round" />
-          <path d="M326 122 C338 136 342 148 335 158 C330 164 322 164 317 158 C310 148 314 136 326 122 Z" fill="#f59e0b" />
-          <path d="M326 136 C332 144 333 152 330 156 C327 159 325 159 322 156 C319 152 320 144 326 136 Z" fill="#fef08a" />
-          {/* Heat reflection wave */}
-          <path d="M300 132 Q256 96 202 110" fill="none" stroke="#fb923c" strokeWidth="2.2" strokeDasharray="4 3" />
-          <rect x="84" y="180" width="212" height="19" rx="9.5" fill="#0b150f" stroke="#f59e0b" strokeOpacity="0.55" strokeWidth="1" />
-          <text x="190" y="193" textAnchor="middle" fill="#fde68a" fontSize="9.8" fontWeight="700">Dos au vent • Chaleur du feu réfléchie (2–3 m)</text>
+
+          {/* Ligne de faîte */}
+          <line x1="58" y1="54" x2="246" y2="54" stroke="var(--illus-ink)" strokeWidth="4.4" strokeLinecap="round" />
+          <line x1="58" y1="54" x2="246" y2="54" stroke="var(--illus-rope)" strokeWidth="2.4" strokeLinecap="round" />
+
+          {/* Pan incliné vers le vent + ombre interne */}
+          <polygon points="74,54 230,54 192,161 36,161" fill="var(--illus-fabric)" stroke="var(--illus-ink)" strokeWidth="1.8" strokeLinejoin="round" />
+          <polygon points="74,54 152,54 114,161 36,161" fill="var(--illus-fabric-shade)" opacity="0.35" />
+          <line x1="48" y1="154" x2="40" y2="174" stroke="var(--illus-ink)" strokeWidth="3" strokeLinecap="round" />
+          <line x1="196" y1="154" x2="188" y2="174" stroke="var(--illus-ink)" strokeWidth="3" strokeLinecap="round" />
+
+          {/* Vecteurs vent sur le dos */}
+          <g stroke="var(--illus-rope-2)" strokeWidth="2" fill="none" markerEnd={`url(#${uid}-arrow)`}>
+            <path d="M8 94 L42 94" />
+            <path d="M8 116 L36 116" />
+          </g>
+          <text x="10" y="83" fill="var(--illus-rope-2)" fontSize="8.8" fontWeight="800" fontFamily="var(--font-mono)">VENT</text>
+
+          {/* Foyer devant à 2-3 m + réflexion thermique */}
+          <line x1="308" y1="162" x2="340" y2="162" stroke="var(--illus-wood-shade)" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M324 126 C334 138 337 149 331 158 C327 162 321 162 317 158 C311 149 314 138 324 126 Z" fill="var(--illus-flame)" stroke="var(--illus-ink)" strokeWidth="1.4" />
+          <path d="M324 140 C329 147 330 153 327 157 C325 159 323 159 321 157 C318 153 319 147 324 140 Z" fill="var(--illus-flame-core)" />
+          <path d="M298 134 Q256 104 202 114" fill="none" stroke="var(--illus-flame)" strokeWidth="2" strokeDasharray="4 3" markerEnd={`url(#${uid}-arrow-warm)`} />
+          <text x="275" y="152" textAnchor="middle" fill="var(--illus-ink-soft)" fontSize="8.2" fontFamily="var(--font-mono)">2–3 m</text>
+
+          <rect x="64" y="179" width="252" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+          <text x="190" y="191.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)">APPENTIS • DOS AU VENT + RÉFLEXION FEU</text>
         </>
       )}
 
       {id === 'diamond' && (
         <>
-          <rect x="26" y="16" width="22" height="152" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
-          <rect x="332" y="16" width="22" height="152" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
-          {/* Ridgeline */}
-          <line x1="37" y1="54" x2="343" y2="54" stroke="#9a3412" strokeWidth="6.5" strokeLinecap="round" />
-          <line x1="37" y1="54" x2="343" y2="54" stroke="#fbbf24" strokeWidth="3.8" strokeLinecap="round" />
-          {/* Hammock silhouette under tarp */}
-          <path d="M48 88 Q190 148 332 88" fill="none" stroke="#94a3b8" strokeWidth="3" />
-          <path d="M102 108 Q190 146 278 108 Q190 128 102 108 Z" fill="#334155" stroke="#64748b" strokeWidth="1.6" />
-          {/* Diamond Tarp */}
-          <polygon points="62,54 190,114 318,54 190,32" fill="url(#tarp-cloth-front)" fillOpacity="0.92" stroke="#6ee7b7" strokeWidth="2" />
-          <line x1="62" y1="54" x2="318" y2="54" stroke="#a7f3d0" strokeOpacity="0.45" strokeWidth="1.5" />
-          {/* Side guyline & stake */}
-          <line x1="190" y1="114" x2="190" y2="168" stroke="#38bdf8" strokeWidth="2.6" strokeDasharray="4 2" />
-          <line x1="186" y1="162" x2="194" y2="176" stroke="#eab308" strokeWidth="4.2" strokeLinecap="round" />
-          <rect x="78" y="180" width="224" height="19" rx="9.5" fill="#0b150f" stroke="#34d399" strokeOpacity="0.5" strokeWidth="1" />
-          <text x="190" y="193" textAnchor="middle" fill="#a7f3d0" fontSize="9.8" fontWeight="700">Diagonale longue (4,2 m) • 2 piquets seulement</text>
+          <g stroke="var(--illus-ink)" strokeWidth="1.6">
+            <rect x="26" y="18" width="20" height="146" rx="2" fill="var(--illus-wood)" />
+            <rect x="38" y="18" width="8" height="146" fill="var(--illus-wood-shade)" stroke="none" />
+            <rect x="26" y="18" width="20" height="146" rx="2" fill="none" />
+
+            <rect x="334" y="18" width="20" height="146" rx="2" fill="var(--illus-wood)" />
+            <rect x="346" y="18" width="8" height="146" fill="var(--illus-wood-shade)" stroke="none" />
+            <rect x="334" y="18" width="20" height="146" rx="2" fill="none" />
+          </g>
+
+          {/* Ligne de faîte */}
+          <line x1="36" y1="52" x2="344" y2="52" stroke="var(--illus-ink)" strokeWidth="4.4" strokeLinecap="round" />
+          <line x1="36" y1="52" x2="344" y2="52" stroke="var(--illus-rope)" strokeWidth="2.4" strokeLinecap="round" />
+
+          {/* Hamac suspendu dessous */}
+          <path d="M46 84 Q190 144 334 84" fill="none" stroke="var(--illus-ink-soft)" strokeWidth="2.4" />
+          <path d="M100 104 Q190 140 280 104 Q190 124 100 104 Z" fill="var(--illus-ground)" stroke="var(--illus-ink)" strokeWidth="1.6" />
+
+          {/* Tarp en pointe de diamant (diagonale) */}
+          <polygon points="62,52 190,114 318,52 190,32" fill="var(--illus-fabric)" fillOpacity="0.92" stroke="var(--illus-ink)" strokeWidth="1.8" strokeLinejoin="round" />
+          <polygon points="62,52 190,114 318,52" fill="var(--illus-fabric-shade)" opacity="0.28" />
+          <line x1="62" y1="52" x2="318" y2="52" stroke="var(--illus-ink)" strokeWidth="1.2" strokeDasharray="4 3" />
+
+          {/* Hauban latéral + piquet */}
+          <line x1="190" y1="114" x2="190" y2="167" stroke="var(--illus-rope-2)" strokeWidth="2.2" strokeDasharray="4 2" />
+          <line x1="186" y1="158" x2="194" y2="176" stroke="var(--illus-ink)" strokeWidth="3.2" strokeLinecap="round" />
+
+          <rect x="64" y="179" width="252" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+          <text x="190" y="191.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)">DIAGONALE 4,2 m • 2 PIQUETS SEULEMENT</text>
         </>
       )}
 
       {id === 'plow-point' && (
         <>
-          <rect x="290" y="16" width="24" height="152" rx="5" fill="url(#tarp-bark)" stroke="#331d10" strokeWidth="1.5" />
-          {/* Cord to single tree */}
-          <line x1="244" y1="56" x2="294" y2="48" stroke="#9a3412" strokeWidth="6.5" strokeLinecap="round" />
-          <line x1="244" y1="56" x2="294" y2="48" stroke="#fbbf24" strokeWidth="3.8" strokeLinecap="round" />
-          {/* Plow point pyramid */}
-          <polygon points="244,56 54,160 226,170" fill="url(#tarp-cloth-front)" stroke="#6ee7b7" strokeWidth="2" />
-          <polygon points="244,56 226,170 282,148" fill="url(#tarp-cloth-back)" stroke="#34d399" strokeWidth="1.6" />
-          {/* Strong wind arrows */}
-          <g stroke="#38bdf8" strokeWidth="2.3" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14 96 L82 96 M75 91 L82 96 L75 101" />
-            <path d="M14 120 L66 120 M59 115 L66 120 L59 125" />
+          {isOuvert ? (
+            /* Milieu ouvert / Désert : Bâton de marche planté + rocher d'ancrage */
+            <g>
+              <line x1="252" y1="54" x2="294" y2="162" stroke="var(--illus-ink)" strokeWidth="6" strokeLinecap="round" />
+              <line x1="252" y1="54" x2="294" y2="162" stroke="var(--illus-wood)" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="252" y1="54" x2="328" y2="158" stroke="var(--illus-rope)" strokeWidth="2.2" />
+              <ellipse cx="330" cy="158" rx="14" ry="8" fill="var(--illus-wood-shade)" stroke="var(--illus-ink)" strokeWidth="1.5" />
+            </g>
+          ) : (
+            /* Milieu arboré : 1 seul tronc */
+            <g stroke="var(--illus-ink)" strokeWidth="1.6">
+              <rect x="292" y="18" width="22" height="146" rx="2" fill="var(--illus-wood)" />
+              <rect x="305" y="18" width="9" height="146" fill="var(--illus-wood-shade)" stroke="none" />
+              <rect x="292" y="18" width="22" height="146" rx="2" fill="none" />
+              <line x1="246" y1="56" x2="303" y2="46" stroke="var(--illus-ink)" strokeWidth="4.4" strokeLinecap="round" />
+              <line x1="246" y1="56" x2="303" y2="46" stroke="var(--illus-rope)" strokeWidth="2.4" strokeLinecap="round" />
+            </g>
+          )}
+
+          {/* Pyramide aérodynamique */}
+          <polygon points="246,56 54,159 224,169" fill="var(--illus-fabric)" stroke="var(--illus-ink)" strokeWidth="1.8" strokeLinejoin="round" />
+          <polygon points="246,56 224,169 278,148" fill="var(--illus-fabric-shade)" stroke="var(--illus-ink)" strokeWidth="1.6" strokeLinejoin="round" />
+
+          {/* Vecteurs vent fort */}
+          <g stroke="var(--illus-rope-2)" strokeWidth="2" fill="none" markerEnd={`url(#${uid}-arrow)`}>
+            <path d="M12 94 L82 94" />
+            <path d="M12 116 L66 116" />
           </g>
-          <text x="48" y="84" textAnchor="middle" fill="#7dd3fc" fontSize="9.2" fontWeight="800">VENT FORT</text>
-          {/* Stakes */}
-          <circle cx="54" cy="160" r="4.5" fill="#eab308" stroke="#713f12" strokeWidth="1.4" />
-          <circle cx="226" cy="170" r="4.5" fill="#eab308" stroke="#713f12" strokeWidth="1.4" />
-          <circle cx="282" cy="148" r="4.5" fill="#eab308" stroke="#713f12" strokeWidth="1.4" />
-          <rect x="78" y="180" width="224" height="19" rx="9.5" fill="#0b150f" stroke="#38bdf8" strokeOpacity="0.5" strokeWidth="1" />
-          <text x="190" y="193" textAnchor="middle" fill="#bae6fd" fontSize="9.8" fontWeight="700">1 seul arbre • 3 côtés fermés contre la tempête</text>
+          <text x="14" y="83" fill="var(--illus-rope-2)" fontSize="8.8" fontWeight="800" fontFamily="var(--font-mono)">VENT FORT</text>
+
+          {/* Points d'ancrage au sol */}
+          <circle cx="54" cy="159" r="4.2" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.5" />
+          <circle cx="224" cy="169" r="4.2" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.5" />
+          <circle cx="278" cy="148" r="4.2" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.5" />
+
+          <rect x="52" y="179" width="276" height="19" rx="9.5" fill="var(--illus-badge-bg)" stroke="var(--illus-ink-soft)" strokeWidth="1" />
+          <text x="190" y="191.5" textAnchor="middle" fill="var(--illus-ink)" fontSize="9.4" fontWeight="700" fontFamily="var(--font-mono)">
+            {isOuvert ? 'BÂTON + PIERRES • 3 CÔTÉS COUPE-VENT' : '1 SEUL ARBRE • ABRI TEMPÊTE 3 CÔTÉS'}
+          </text>
         </>
       )}
     </svg>
@@ -314,7 +383,7 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
           </span>
         </div>
 
-        <TarpDiagram id={active.id} />
+        <TarpDiagram id={active.id} bivEnv={bivEnv} />
 
         {/* Quick Specs */}
         <div className="grid-3">
