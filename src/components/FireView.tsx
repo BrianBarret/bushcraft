@@ -77,30 +77,32 @@ const FIRE_METHODS: Record<'firesteel' | 'wet-match', FireMethod> = {
   }
 };
 
-const FOYERS: Record<FoyerId, FoyerDef> = {
+const FOYERS: Record<FoyerId, FoyerDef & { openCompatible: boolean }> = {
   tipi: {
     id: 'tipi',
     tabLabel: '⛺ Tipi',
     name: 'Foyer Tipi (Cône)',
     badge: 'Démarrage rapide',
-    bestFor: 'Flamme haute pour bouillir de l’eau vite et lancer des braises.',
+    bestFor: 'Flamme haute pour bouillir de l’eau vite avec brindilles et petit bois.',
     imageFile: 'illustrations/fire-tipi.jpg',
     caption: 'BRINDILLES EN CÔNE • OUVERTURE FACE AU VENT',
+    openCompatible: true,
     steps: [
-      'Pose ton nid d’amadou sur une écorce sèche pour l’isoler de l’humidité du sol.',
-      'Appuie les brindilles sèches (allumette puis crayon) en cône serré tout autour.',
+      'Pose ton nid d’amadou sur une écorce ou pierre plate sèche pour l’isoler du sol.',
+      'Appuie les brindilles sèches en cône serré tout autour (protégé derrière un muret de pierres s’il y a du vent).',
       'Laisse une ouverture en V face au vent pour l’allumage et le tirage d’air.'
     ],
-    tip: 'Parfait pour démarrer vite ; dès que le cœur s’effondre en braises, ajoute progressivement les calibres pouce puis poignet.'
+    tip: 'En milieu ouvert sans gros bois, alimente juste par poignées de brindilles et broussailles sèches le temps de bouillir ton eau.'
   },
   pyramide: {
     id: 'pyramide',
     tabLabel: '🪵 Pyramide',
     name: 'Pyramide inversée',
     badge: 'Longue durée',
-    bestFor: 'Brûle 2 à 4 h presque sans entretien : idéal bivouac du soir ou sol humide.',
+    bestFor: 'Brûle 2 à 4 h presque sans entretien : idéal bivouac du soir en forêt.',
     imageFile: 'illustrations/fire-pyramid.jpg',
     caption: 'GROSSES BÛCHES EN BAS • ALLUMAGE AU SOMMET',
+    openCompatible: false,
     steps: [
       'Dispose 4 à 5 grosses bûches bien serrées côte à côte au sol (elles isolent de l’humidité).',
       'Croise à 90° une couche de rondins moyens, puis calibre pouce, puis calibre crayon.',
@@ -113,19 +115,20 @@ const FOYERS: Record<FoyerId, FoyerDef> = {
     tabLabel: '🕳️ Dakota',
     name: 'Foyer Dakota (enterré)',
     badge: 'Coupe-vent',
-    bestFor: 'Effet forge économe en bois, protégé des rafales et très discret la nuit.',
+    bestFor: 'Effet forge très économe en brindilles, protégé des rafales et discret.',
     imageFile: 'illustrations/fire-dakota.jpg',
     caption: 'COUPE : CONDUIT D’AIR AU VENT → CHAMBRE DE FEU',
+    openCompatible: true,
     steps: [
       'Creuse un trou principal (30 cm de profondeur, 25–30 cm de large) pour le feu.',
       'À ~30 cm côté vent dominant, creuse un conduit plus étroit incliné qui rejoint le fond du 1er trou en tunnel.',
-      'Pose 2 bâtons verts en travers du bord pour y caler directement ton quart inox ou ta popote.'
+      'Pose 2 bâtons verts (ou pierres plates) en travers du bord pour y caler directement ton quart inox.'
     ],
-    tip: 'Évite les sols riches en racines ou tourbe (risque de feu couvant sous terre) ; noie soigneusement avant de reboucher.'
+    tip: 'Évite les sols riches en racines ou tourbe ; idéal en milieu ouvert pour faire bouillir 1 L avec une simple poignée de brindilles.'
   }
 };
 
-const WOOD_LADDER = [
+const WOOD_LADDER_FORET = [
   { name: '1. Amadou', size: 'Cheveu / poudre', ex: 'Écorce de bouleau grattée, résine, herbes sèches, coton' },
   { name: '2. Allumette', size: '2 – 4 mm', ex: 'Brindilles mortes sur résineux, copeaux fins (feather sticks)' },
   { name: '3. Crayon', size: '6 – 10 mm', ex: 'Rameaux secs cassant net (« crac » sec, jamais mou)' },
@@ -133,29 +136,40 @@ const WOOD_LADDER = [
   { name: '5. Poignet', size: '6 – 10 cm', ex: 'Bûches de bois dur (chêne, hêtre, charme) pour des braises longues' }
 ];
 
+const WOOD_LADDER_OUVERT = [
+  { name: '1. Amadou', size: 'Fibre fine', ex: 'Herbes sèches frottées, duvets végétaux, coton vaseliné' },
+  { name: '2. Brindilles fines', size: '1 – 4 mm', ex: 'Tiges sèches cassantes, broussailles basses, touffes mortes' },
+  { name: '3. Rameaux / Bois sec', size: '5 – 15 mm', ex: 'Branches mortes d’arbustes, bois flotté sec, bouse très sèche' }
+];
+
 interface Props {
   bivEnv: BivouacEnv;
 }
 
 export const FireView: React.FC<Props> = ({ bivEnv }) => {
+  const isOuvert = bivEnv === 'ouvert';
   const [tab, setTab] = useState<FireTabId>('firesteel');
-  const [foyerId, setFoyerId] = useState<FoyerId>(bivEnv === 'ouvert' ? 'dakota' : 'tipi');
+  const [foyerId, setFoyerId] = useState<FoyerId>(isOuvert ? 'dakota' : 'tipi');
 
   useEffect(() => {
-    if (bivEnv === 'ouvert') {
-      setFoyerId('dakota');
-    }
-  }, [bivEnv]);
+    setFoyerId(isOuvert ? 'dakota' : 'tipi');
+  }, [isOuvert]);
 
   const baseUrl = import.meta.env.BASE_URL || '/';
+  const woodLadder = isOuvert ? WOOD_LADDER_OUVERT : WOOD_LADDER_FORET;
+  const availableFoyers = (Object.keys(FOYERS) as FoyerId[]).filter(
+    (fid) => !isOuvert || FOYERS[fid].openCompatible
+  );
 
   const renderWoodLadder = () => (
     <div className="card">
       <h3 style={{ margin: '0 0 10px', fontSize: '1rem' }}>
-        La règle d’or : préparer les 5 calibres AVANT d’allumer
+        {isOuvert
+          ? 'Combustible en milieu ouvert : préparer ses brindilles AVANT d’allumer'
+          : 'La règle d’or : préparer les 5 calibres AVANT d’allumer'}
       </h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-        {WOOD_LADDER.map((w, i) => (
+        {woodLadder.map((w, i) => (
           <div
             key={w.name}
             style={{
@@ -193,7 +207,39 @@ export const FireView: React.FC<Props> = ({ bivEnv }) => {
   );
 
   const activeMethod = tab !== 'foyers' ? FIRE_METHODS[tab] : null;
-  const activeFoyer = FOYERS[foyerId];
+  const activeFoyer = availableFoyers.includes(foyerId) ? FOYERS[foyerId] : FOYERS[availableFoyers[0]];
+
+  const methodTitle =
+    isOuvert && tab === 'wet-match'
+      ? 'Briquet & allumettes (brindilles & vent)'
+      : activeMethod?.name;
+  const methodBestFor =
+    isOuvert && tab === 'wet-match'
+      ? 'Allumer rapidement des herbes et brindilles sèches à l’abri du vent'
+      : activeMethod?.bestFor;
+  const methodMaterial =
+    isOuvert && tab === 'wet-match'
+      ? [
+          'Touffes d’herbes sèches frottées + brindilles fines d’arbustes (cassant net)',
+          '2 à 4 grosses pierres disposées en muret coupe-vent',
+          'Briquet Bic ou allumettes tempête'
+        ]
+      : activeMethod?.material ?? [];
+  const methodSteps =
+    isOuvert && tab === 'wet-match'
+      ? [
+          'Monte un petit muret coupe-vent en pierres (ou creuse un foyer Dakota) avant de sortir ta flamme.',
+          'Fais un nid d’herbes sèches frottées + brindilles très fines (jamais tassées).',
+          'Allume par-dessous dos au vent et alimente régulièrement en petites brindilles : la flamme brûle vite en milieu ouvert.'
+        ]
+      : isOuvert && tab === 'firesteel'
+        ? [
+            'Prépare tout ton tas de brindilles et broussailles sèches AVANT la 1re étincelle.',
+            'Pose l’amadou sur une pierre plate ou terre sèche à l’abri d’un petit muret de pierres.',
+            'Plante le bout du firesteel à côté du nid et TIRE le firesteel vers toi (couteau fixe) pour ne pas disperser l’amadou.',
+            'Alimente vite avec des tiges fines bien sèches (pas besoin de grosses bûches).'
+          ]
+        : activeMethod?.steps ?? [];
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 13 }}>
@@ -246,16 +292,16 @@ export const FireView: React.FC<Props> = ({ bivEnv }) => {
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: '1.14rem' }}>{activeMethod.name}</h2>
+                <h2 style={{ margin: 0, fontSize: '1.14rem' }}>{methodTitle}</h2>
                 <p style={{ margin: '2px 0 0', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                  {activeMethod.bestFor}
+                  {methodBestFor}
                 </p>
               </div>
               <span className="badge badge-amber">{activeMethod.badge}</span>
             </div>
 
             <div className="sketch-plate">
-              <img src={`${baseUrl}${activeMethod.imageFile}`} alt={activeMethod.name} />
+              <img src={`${baseUrl}${activeMethod.imageFile}`} alt={methodTitle} />
               <div className="sketch-caption">{activeMethod.caption}</div>
             </div>
 
@@ -264,7 +310,7 @@ export const FireView: React.FC<Props> = ({ bivEnv }) => {
                 {activeMethod.materialTitle} :
               </div>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-                {activeMethod.material.map((m) => (
+                {methodMaterial.map((m) => (
                   <li key={m}>{m}</li>
                 ))}
               </ul>
@@ -284,7 +330,7 @@ export const FireView: React.FC<Props> = ({ bivEnv }) => {
                   color: 'var(--text-secondary)'
                 }}
               >
-                {activeMethod.steps.map((s) => (
+                {methodSteps.map((s) => (
                   <li key={s}>{s}</li>
                 ))}
               </ol>
@@ -308,8 +354,8 @@ export const FireView: React.FC<Props> = ({ bivEnv }) => {
             </div>
           )}
 
-          <div className="foyer-pills" role="tablist" aria-label="Types de foyer">
-            {(Object.keys(FOYERS) as FoyerId[]).map((fid) => (
+          <div className="foyer-pills" role="tablist" aria-label="Types de foyer" style={{ gridTemplateColumns: `repeat(${availableFoyers.length}, minmax(0, 1fr))` }}>
+            {availableFoyers.map((fid) => (
               <button
                 key={fid}
                 type="button"

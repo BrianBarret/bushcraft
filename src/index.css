@@ -1182,7 +1182,8 @@ html.ios-standalone select {
   overflow: hidden;
 }
 
-.sketch-plate img {
+.sketch-plate img,
+.sketch-plate svg.sketch-svg {
   width: 100%;
   height: auto;
   display: block;

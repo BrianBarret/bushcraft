@@ -559,7 +559,7 @@ export const HomeView: React.FC<Props> = ({
               </div>
               <div className="biv-title">Tente / Tarp</div>
               <div className="biv-desc">
-                {isForet ? 'A-Frame, Appentis, Diamant' : 'Pyramide bas sur bâton'}
+                {isForet ? 'A-Frame, Appentis, Diamant, Tente' : 'Pyramide sans arbre & Tente'}
               </div>
             </button>
 
