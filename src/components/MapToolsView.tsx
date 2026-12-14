@@ -15,13 +15,15 @@ import {
   Mountain,
   Navigation,
   Radio,
+  RotateCcw,
   Sun,
   Sunset,
   Trash2,
   Copy,
   Check,
   HardDrive,
-  ChevronDown
+  ChevronDown,
+  X
 } from 'lucide-react';
 import { Waypoint } from '../types';
 import {
@@ -143,6 +145,46 @@ const WAYPOINT_META: Record<Waypoint['type'], { label: string; color: string; em
   poi: { label: 'Repère terrain', color: '#c084fc', emoji: '📍' }
 };
 
+const COMPASS_OFFSET_STORAGE_KEY = 'bivouac_compass_offset_v1';
+
+const COMPASS_TICK_ANGLES = Array.from({ length: 72 }, (_, i) => i * 5);
+const COMPASS_DEGREE_LABELS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+const COMPASS_CARDINALS: Array<{ label: string; deg: number; primary?: boolean }> = [
+  { label: 'N', deg: 0, primary: true },
+  { label: 'E', deg: 90, primary: true },
+  { label: 'S', deg: 180, primary: true },
+  { label: 'O', deg: 270, primary: true },
+  { label: 'NE', deg: 45 },
+  { label: 'SE', deg: 135 },
+  { label: 'SO', deg: 225 },
+  { label: 'NO', deg: 315 }
+];
+
+function normalizeDeg(deg: number): number {
+  return ((Math.round(deg) % 360) + 360) % 360;
+}
+
+function readScreenAngle(): number {
+  if (typeof window === 'undefined') return 0;
+  const angle =
+    window.screen?.orientation?.angle ??
+    (window as unknown as { orientation?: number }).orientation ??
+    0;
+  return typeof angle === 'number' && Number.isFinite(angle) ? angle : 0;
+}
+
+function loadCompassOffset(): number {
+  try {
+    const raw = localStorage.getItem(COMPASS_OFFSET_STORAGE_KEY);
+    if (!raw) return 0;
+    const parsed = Number.parseInt(raw, 10);
+    if (!Number.isFinite(parsed)) return 0;
+    return Math.max(-180, Math.min(180, parsed));
+  } catch {
+    return 0;
+  }
+}
+
 function cardinalFromDeg(deg: number): string {
   const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
   return dirs[Math.round(deg / 45) % 8];
@@ -205,6 +247,87 @@ export const MapToolsView: React.FC<Props> = ({
   const [sosActive, setSosActive] = useState(false);
   const [sosFlashOn, setSosFlashOn] = useState(false);
   const [heading, setHeading] = useState<number | null>(null);
+  const [compassOpen, setCompassOpen] = useState(false);
+  const [compassSource, setCompassSource] = useState<'none' | 'magnetic' | 'relative'>('none');
+  const [compassPermError, setCompassPermError] = useState<string | null>(null);
+  const [compassOffsetDeg, setCompassOffsetDeg] = useState<number>(() => loadCompassOffset());
+  const [compassTargetWpId, setCompassTargetWpId] = useState<string>('');
+  const [manualDemoDeg, setManualDemoDeg] = useState<number>(0);
+
+  const calibratedHeading = useMemo(
+    () => (heading !== null ? normalizeDeg(heading + compassOffsetDeg) : null),
+    [heading, compassOffsetDeg]
+  );
+
+  const displayHeading = calibratedHeading ?? manualDemoDeg;
+  const visualHeadingRef = useRef<number>(displayHeading);
+  const [visualHeading, setVisualHeading] = useState<number>(displayHeading);
+
+  useEffect(() => {
+    const prevNorm = ((visualHeadingRef.current % 360) + 360) % 360;
+    const shortestDelta = ((displayHeading - prevNorm + 540) % 360) - 180;
+    const next = visualHeadingRef.current + shortestDelta;
+    visualHeadingRef.current = next;
+    setVisualHeading(next);
+  }, [displayHeading]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(COMPASS_OFFSET_STORAGE_KEY, String(compassOffsetDeg));
+    } catch {
+      // ignore storage errors
+    }
+  }, [compassOffsetDeg]);
+
+  const adjustCompassOffset = (delta: number) => {
+    setCompassOffsetDeg((prev) => {
+      if (delta === 0) return 0;
+      const wrapped = ((prev + delta + 180) % 360 + 360) % 360 - 180;
+      return wrapped;
+    });
+  };
+
+  const requestCompassPermission = async () => {
+    const devOri = window.DeviceOrientationEvent as unknown as
+      | { requestPermission?: () => Promise<'granted' | 'denied'> }
+      | undefined;
+    if (typeof devOri?.requestPermission === 'function') {
+      try {
+        const res = await devOri.requestPermission();
+        if (res === 'granted') {
+          setCompassPermError(null);
+        } else {
+          setCompassPermError('Accès capteur boussole refusé.');
+        }
+      } catch {
+        setCompassPermError('Autorisation capteur requise.');
+      }
+    }
+  };
+
+  const openCompass = () => {
+    setCompassOpen(true);
+    void requestCompassPermission();
+  };
+
+  const selectedTargetWp = useMemo(
+    () => waypoints.find((wp) => wp.id === compassTargetWpId) ?? null,
+    [waypoints, compassTargetWpId]
+  );
+
+  const cycleTargetWaypoint = () => {
+    if (waypoints.length === 0) return;
+    if (!compassTargetWpId) {
+      setCompassTargetWpId(waypoints[0].id);
+      return;
+    }
+    const idx = waypoints.findIndex((wp) => wp.id === compassTargetWpId);
+    if (idx === -1 || idx === waypoints.length - 1) {
+      setCompassTargetWpId('');
+    } else {
+      setCompassTargetWpId(waypoints[idx + 1].id);
+    }
+  };
 
   useEffect(() => {
     try {
@@ -229,18 +352,49 @@ export const MapToolsView: React.FC<Props> = ({
     };
   }, []);
 
-  // Boussole via DeviceOrientation si disponible sur mobile
+  // Boussole via deviceorientationabsolute (Nord magnétique Android) + webkitCompassHeading (iOS) + repli relatif
   useEffect(() => {
-    const handler = (e: DeviceOrientationEvent) => {
+    let hasAbsolute = false;
+
+    const handleAbsolute = (e: DeviceOrientationEvent) => {
       const webkitHeading = (e as unknown as { webkitCompassHeading?: number }).webkitCompassHeading;
-      if (typeof webkitHeading === 'number') {
-        setHeading(Math.round(webkitHeading));
-      } else if (typeof e.alpha === 'number') {
-        setHeading(Math.round((360 - e.alpha) % 360));
+      if (typeof webkitHeading === 'number' && Number.isFinite(webkitHeading)) {
+        hasAbsolute = true;
+        setCompassSource('magnetic');
+        setHeading(normalizeDeg(webkitHeading));
+      } else if (typeof e.alpha === 'number' && Number.isFinite(e.alpha)) {
+        hasAbsolute = true;
+        setCompassSource('magnetic');
+        setHeading(normalizeDeg(360 - e.alpha + readScreenAngle()));
       }
     };
-    window.addEventListener('deviceorientation', handler, true);
-    return () => window.removeEventListener('deviceorientation', handler, true);
+
+    const handleOrientation = (e: DeviceOrientationEvent) => {
+      const webkitHeading = (e as unknown as { webkitCompassHeading?: number }).webkitCompassHeading;
+      if (typeof webkitHeading === 'number' && Number.isFinite(webkitHeading)) {
+        hasAbsolute = true;
+        setCompassSource('magnetic');
+        setHeading(normalizeDeg(webkitHeading));
+        return;
+      }
+      if (e.absolute === true && typeof e.alpha === 'number' && Number.isFinite(e.alpha)) {
+        hasAbsolute = true;
+        setCompassSource('magnetic');
+        setHeading(normalizeDeg(360 - e.alpha + readScreenAngle()));
+        return;
+      }
+      if (!hasAbsolute && typeof e.alpha === 'number' && Number.isFinite(e.alpha)) {
+        setCompassSource('relative');
+        setHeading(normalizeDeg(360 - e.alpha + readScreenAngle()));
+      }
+    };
+
+    window.addEventListener('deviceorientationabsolute', handleAbsolute as EventListener, true);
+    window.addEventListener('deviceorientation', handleOrientation, true);
+    return () => {
+      window.removeEventListener('deviceorientationabsolute', handleAbsolute as EventListener, true);
+      window.removeEventListener('deviceorientation', handleOrientation, true);
+    };
   }, []);
 
   // SOS Morse Visual Beacon (... --- ...)
@@ -592,26 +746,37 @@ export const MapToolsView: React.FC<Props> = ({
         </p>
       </div>
 
-      {/* Controls Bar */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-        <button className="btn btn-primary" onClick={requestGPS}>
-          <Crosshair size={16} /> Localiser GPS
-        </button>
-        <button
-          className={`btn ${mapMode === 'topo' ? 'btn-primary' : ''}`}
-          onClick={() => setMapMode('topo')}
-        >
-          <Mountain size={15} /> Topo / Rando
-        </button>
-        <button
-          className={`btn ${mapMode === 'vector' ? 'btn-primary' : ''}`}
-          onClick={() => setMapMode('vector')}
-        >
-          <Layers size={15} /> Vectoriel OSM
-        </button>
-        <button className="btn btn-danger" style={{ marginLeft: 'auto' }} onClick={() => setSosActive(true)}>
-          <Radio size={16} /> Balise SOS
-        </button>
+      {/* Controls Bar rangée : actions terrain + choix de fond de carte */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="map-action-grid">
+          <button className="btn btn-primary" onClick={requestGPS}>
+            <Crosshair size={15} /> GPS
+          </button>
+          <button className="btn" onClick={openCompass}>
+            <Compass size={15} color="var(--accent-amber)" />
+            <span>{calibratedHeading !== null ? `${calibratedHeading}°` : 'Boussole'}</span>
+          </button>
+          <button className="btn btn-danger" onClick={() => setSosActive(true)}>
+            <Radio size={15} /> SOS
+          </button>
+        </div>
+
+        <div className="segmented">
+          <button
+            className={`seg-btn ${mapMode === 'topo' ? 'active' : ''}`}
+            onClick={() => setMapMode('topo')}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+          >
+            <Mountain size={14} /> Topo / Rando
+          </button>
+          <button
+            className={`seg-btn ${mapMode === 'vector' ? 'active' : ''}`}
+            onClick={() => setMapMode('vector')}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+          >
+            <Layers size={14} /> Vectoriel OSM
+          </button>
+        </div>
       </div>
 
       <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 }}>
@@ -999,14 +1164,386 @@ export const MapToolsView: React.FC<Props> = ({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-            <span>Cap boussole capteur :</span>
-            <strong className="mono" style={{ color: 'var(--text-primary)' }}>
-              {heading !== null ? `${heading}° (${cardinalFromDeg(heading)})` : 'Disponible sur mobile'}
-            </strong>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.82rem', color: 'var(--text-secondary)', gap: 8 }}>
+            <span>Cap boussole :</span>
+            <button
+              type="button"
+              onClick={openCompass}
+              style={{
+                border: '1px solid var(--border-subtle)',
+                background: 'var(--bg-elevated)',
+                color: 'var(--text-primary)',
+                borderRadius: 8,
+                padding: '4px 10px',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                fontSize: '0.8rem',
+                fontWeight: 700
+              }}
+            >
+              <Compass size={14} color="var(--accent-amber)" />
+              <span className="mono">
+                {calibratedHeading !== null
+                  ? `${calibratedHeading}° (${cardinalFromDeg(calibratedHeading)})`
+                  : 'Ouvrir boussole'}
+              </span>
+            </button>
           </div>
         </div>
       </div>
+
+      {/* Square Integrated Field Compass Overlay */}
+      {compassOpen && (
+        <div
+          className="compass-modal-backdrop"
+          onClick={() => setCompassOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Boussole de terrain"
+        >
+          <div className="compass-square-card" onClick={(e) => e.stopPropagation()}>
+            {/* Header Strip */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
+                <Compass size={16} color="var(--accent-amber)" />
+                <strong style={{ fontSize: '0.9rem', fontFamily: 'var(--font-display)' }}>Boussole</strong>
+                <span
+                  className={`badge ${
+                    compassSource === 'magnetic'
+                      ? 'badge-emerald'
+                      : compassSource === 'relative'
+                        ? 'badge-amber'
+                        : 'badge-sky'
+                  }`}
+                  style={{ fontSize: '0.64rem', padding: '2px 7px' }}
+                >
+                  {compassSource === 'magnetic'
+                    ? 'Nord mag.'
+                    : compassSource === 'relative'
+                      ? 'Relatif'
+                      : 'Aperçu'}
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span className="mono" style={{ fontSize: '1.05rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+                  {displayHeading}° {cardinalFromDeg(displayHeading)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCompassOpen(false)}
+                  aria-label="Fermer la boussole"
+                  style={{
+                    width: 30,
+                    height: 30,
+                    borderRadius: 9,
+                    border: '1px solid var(--border-subtle)',
+                    background: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer'
+                  }}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            </div>
+
+            {/* Optional Waypoint Bearing Pill */}
+            {waypoints.length > 0 && (
+              <button
+                type="button"
+                onClick={cycleTargetWaypoint}
+                style={{
+                  width: '100%',
+                  minHeight: 28,
+                  padding: '3px 10px',
+                  borderRadius: 9,
+                  border: '1px solid var(--border-subtle)',
+                  background: selectedTargetWp ? 'var(--accent-emerald-soft)' : 'var(--bg-surface)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.73rem',
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 6,
+                  cursor: 'pointer'
+                }}
+              >
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {selectedTargetWp
+                    ? `🎯 Cap vers ${WAYPOINT_META[selectedTargetWp.type].emoji} ${selectedTargetWp.name}`
+                    : '🎯 Suivre un repère enregistré (tap)'}
+                </span>
+                {selectedTargetWp && (
+                  <span className="mono" style={{ color: 'var(--accent-emerald)', flexShrink: 0 }}>
+                    {Math.round(bearingDegrees(position.lat, position.lng, selectedTargetWp.lat, selectedTargetWp.lng))}° •{' '}
+                    {formatDistance(haversineDistanceMeters(position.lat, position.lng, selectedTargetWp.lat, selectedTargetWp.lng))}
+                  </span>
+                )}
+              </button>
+            )}
+
+            {/* Expedition Compass Dial SVG */}
+            <div
+              style={{
+                flex: 1,
+                minHeight: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <svg
+                viewBox="0 0 260 260"
+                style={{
+                  width: '100%',
+                  maxWidth: 222,
+                  maxHeight: '100%',
+                  aspectRatio: '1 / 1',
+                  display: 'block'
+                }}
+                aria-label="Cadran boussole gradué"
+              >
+                {/* Boîtier extérieur fixe */}
+                <circle
+                  cx="130"
+                  cy="130"
+                  r="122"
+                  fill="var(--bg-elevated)"
+                  stroke="var(--border-strong)"
+                  strokeWidth="2.5"
+                />
+                <circle
+                  cx="130"
+                  cy="130"
+                  r="113"
+                  fill="none"
+                  stroke="var(--border-subtle)"
+                  strokeWidth="1"
+                  strokeDasharray="3 4"
+                />
+
+                {/* Repères fixes 45° sur la lunette */}
+                {[45, 135, 225, 315].map((ang) => (
+                  <line
+                    key={`bezel-${ang}`}
+                    x1="130"
+                    y1="10"
+                    x2="130"
+                    y2="16"
+                    stroke="var(--text-muted)"
+                    strokeWidth="1.5"
+                    transform={`rotate(${ang} 130 130)`}
+                  />
+                ))}
+
+                {/* Rose des vents rotative */}
+                <g
+                  style={{
+                    transform: `rotate(${-visualHeading}deg)`,
+                    transformOrigin: '130px 130px',
+                    transition: 'transform 0.14s ease-out'
+                  }}
+                >
+                  <circle
+                    cx="130"
+                    cy="130"
+                    r="104"
+                    fill="var(--bg-surface)"
+                    stroke="var(--border-strong)"
+                    strokeWidth="1.8"
+                  />
+                  <circle
+                    cx="130"
+                    cy="130"
+                    r="72"
+                    fill="none"
+                    stroke="var(--border-subtle)"
+                    strokeWidth="0.9"
+                    strokeDasharray="2 4"
+                  />
+                  <circle
+                    cx="130"
+                    cy="130"
+                    r="42"
+                    fill="none"
+                    stroke="var(--border-subtle)"
+                    strokeWidth="0.8"
+                  />
+
+                  {/* Croix centrale discrète */}
+                  <line x1="94" y1="130" x2="166" y2="130" stroke="var(--border-subtle)" strokeWidth="0.9" />
+                  <line x1="130" y1="94" x2="130" y2="166" stroke="var(--border-subtle)" strokeWidth="0.9" />
+
+                  {/* 72 graduations tous les 5° */}
+                  {COMPASS_TICK_ANGLES.map((deg) => {
+                    const isMajor = deg % 30 === 0;
+                    const isMid = !isMajor && deg % 15 === 0;
+                    const y2 = isMajor ? 36 : isMid ? 33 : 30;
+                    return (
+                      <line
+                        key={`tick-${deg}`}
+                        x1="130"
+                        y1="26"
+                        x2="130"
+                        y2={y2}
+                        stroke={deg === 0 ? 'var(--accent-rose)' : isMajor ? 'var(--text-primary)' : 'var(--text-muted)'}
+                        strokeWidth={isMajor ? 2 : isMid ? 1.3 : 0.9}
+                        transform={`rotate(${deg} 130 130)`}
+                      />
+                    );
+                  })}
+
+                  {/* Chiffres des caps tous les 30° */}
+                  {COMPASS_DEGREE_LABELS.map((deg) => (
+                    <text
+                      key={`deg-${deg}`}
+                      x="130"
+                      y="48"
+                      textAnchor="middle"
+                      fontSize="9.5"
+                      fontWeight="700"
+                      fontFamily="var(--font-mono)"
+                      fill={deg === 0 ? 'var(--accent-rose)' : 'var(--text-secondary)'}
+                      transform={`rotate(${deg} 130 130)`}
+                    >
+                      {deg}°
+                    </text>
+                  ))}
+
+                  {/* Points cardinaux & intercardinaux */}
+                  {COMPASS_CARDINALS.map((c) => (
+                    <text
+                      key={`card-${c.label}`}
+                      x="130"
+                      y={c.primary ? 67 : 65}
+                      textAnchor="middle"
+                      fontSize={c.primary ? '14' : '8.5'}
+                      fontWeight={c.primary ? '800' : '700'}
+                      fontFamily="var(--font-display)"
+                      fill={c.label === 'N' ? 'var(--accent-rose)' : c.primary ? 'var(--text-primary)' : 'var(--text-muted)'}
+                      transform={`rotate(${c.deg} 130 130)`}
+                    >
+                      {c.label}
+                    </text>
+                  ))}
+
+                  {/* Flèche Nord / Sud au centre de la rose */}
+                  <polygon points="130,74 123,130 137,130" fill="var(--accent-rose)" opacity="0.92" />
+                  <polygon points="130,186 123,130 137,130" fill="var(--text-muted)" opacity="0.55" />
+                  <circle cx="130" cy="130" r="6.5" fill="var(--accent-amber)" stroke="var(--bg-base)" strokeWidth="2" />
+
+                  {/* Flèche cap du repère sélectionné */}
+                  {selectedTargetWp && (
+                    <g
+                      transform={`rotate(${Math.round(
+                        bearingDegrees(position.lat, position.lng, selectedTargetWp.lat, selectedTargetWp.lng)
+                      )} 130 130)`}
+                    >
+                      <line
+                        x1="130"
+                        y1="130"
+                        x2="130"
+                        y2="29"
+                        stroke="var(--accent-emerald)"
+                        strokeWidth="2"
+                        strokeDasharray="4 3"
+                      />
+                      <polygon
+                        points="130,22 124,33 136,33"
+                        fill="var(--accent-emerald)"
+                        stroke="var(--bg-base)"
+                        strokeWidth="1"
+                      />
+                    </g>
+                  )}
+                </g>
+
+                {/* Index fixe de visée à 12h (ligne de foi) */}
+                <polygon
+                  points="130,24 123,9 137,9"
+                  fill="var(--accent-rose)"
+                  stroke="var(--bg-base)"
+                  strokeWidth="1.2"
+                />
+                <line
+                  x1="130"
+                  y1="24"
+                  x2="130"
+                  y2="38"
+                  stroke="var(--accent-rose)"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+
+            {/* Footer Calibration & Desktop Slider / iOS Permission */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4 }}>
+                <span style={{ fontSize: '0.73rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+                  Cal.{' '}
+                  <span className="mono" style={{ color: 'var(--accent-amber)' }}>
+                    {compassOffsetDeg > 0 ? `+${compassOffsetDeg}°` : `${compassOffsetDeg}°`}
+                  </span>
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <button type="button" className="compass-cal-btn" onClick={() => adjustCompassOffset(-5)}>
+                    −5°
+                  </button>
+                  <button type="button" className="compass-cal-btn" onClick={() => adjustCompassOffset(-1)}>
+                    −1°
+                  </button>
+                  <button
+                    type="button"
+                    className="compass-cal-btn"
+                    onClick={() => adjustCompassOffset(0)}
+                    title="Réinitialiser la calibration"
+                    aria-label="Réinitialiser la calibration"
+                  >
+                    <RotateCcw size={12} />
+                  </button>
+                  <button type="button" className="compass-cal-btn" onClick={() => adjustCompassOffset(1)}>
+                    +1°
+                  </button>
+                  <button type="button" className="compass-cal-btn" onClick={() => adjustCompassOffset(5)}>
+                    +5°
+                  </button>
+                </div>
+              </div>
+
+              {compassPermError && (
+                <div style={{ fontSize: '0.7rem', color: 'var(--accent-rose)', textAlign: 'center' }}>
+                  {compassPermError}
+                </div>
+              )}
+
+              {heading === null && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                    Test PC
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={359}
+                    value={manualDemoDeg}
+                    onChange={(e) => setManualDemoDeg(Number(e.target.value))}
+                    style={{ flex: 1, accentColor: 'var(--accent-amber)', cursor: 'pointer' }}
+                    aria-label="Simuler l'angle de la boussole"
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Fullscreen SOS Morse Beacon Overlay */}
       {sosActive && (
