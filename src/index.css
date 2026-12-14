@@ -63,6 +63,15 @@
   --illus-flame-core: #f3c46b;
   --illus-badge-bg: #f8f1e1;
 
+  /* Menu principal en biais — Gravure Topo (Savane) */
+  --slice-idle-bg: #f5ecda;
+  --slice-active-tint: #e8d2ae;
+  --slice-tex-ink: rgba(138, 86, 30, 0.18);
+  --slice-border-rgb: 140, 88, 32;
+  --slice-frame-rgb: 112, 82, 46;
+  --slice-ico-bg: rgba(138, 86, 30, 0.09);
+  --slice-ico-active-bg: rgba(180, 90, 16, 0.18);
+
   --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -125,6 +134,15 @@
   --illus-flame: #d8a74a;
   --illus-flame-core: #f6e3a1;
   --illus-badge-bg: #0c2016;
+
+  /* Menu principal en biais — Gravure Topo (Sombre forêt) */
+  --slice-idle-bg: #173827;
+  --slice-active-tint: #23543b;
+  --slice-tex-ink: rgba(216, 194, 116, 0.20);
+  --slice-border-rgb: 216, 194, 116;
+  --slice-frame-rgb: 145, 228, 184;
+  --slice-ico-bg: rgba(145, 228, 184, 0.10);
+  --slice-ico-active-bg: rgba(216, 194, 116, 0.22);
 }
 
 /* THÈME 3 : NUIT (Vision nocturne rouge sur noir pur OLED) */
@@ -179,6 +197,15 @@
   --illus-flame: #ef4444;
   --illus-flame-core: #fca5a5;
   --illus-badge-bg: #120303;
+
+  /* Menu principal en biais — Gravure Topo (Nuit OLED) */
+  --slice-idle-bg: #100202;
+  --slice-active-tint: #260505;
+  --slice-tex-ink: rgba(239, 68, 68, 0.24);
+  --slice-border-rgb: 239, 68, 68;
+  --slice-frame-rgb: 220, 38, 38;
+  --slice-ico-bg: rgba(239, 68, 68, 0.10);
+  --slice-ico-active-bg: rgba(239, 68, 68, 0.24);
 }
 
 [data-theme='nuit'] .night-tint,
@@ -385,12 +412,12 @@ html.ios-standalone select {
 }
 
 /* =========================================================================
-   ACCUEIL — 0 SCROLL GARANTI (AVANT & APRÈS INSTALL + PLUIE ON + 356px SE)
+   ACCUEIL — MENU EN BIAIS GRAVURE TOPO + HAUTEURS VERROUILLÉES (0 SCROLL)
    ========================================================================= */
 .home-body {
   flex: 1 1 0%;
   min-height: 0;
-  padding: 9px 14px 9px;
+  padding: 9px 13px 9px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -398,135 +425,194 @@ html.ios-standalone select {
 }
 
 .has-install-pill .home-body {
-  padding: 6px 14px 7px;
+  padding: 6px 13px 7px;
   gap: 6px;
 }
 
-.situation-zone {
-  flex-shrink: 0;
+/* 1) Menu principal en biais (3 tranches parallèles, hauteur stable, 0 saut) */
+.slash-deck-wrap {
+  flex: 1.04 1 0%;
+  min-height: 146px;
+  max-height: 224px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 
-.sit-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
+.has-install-pill .slash-deck-wrap {
+  min-height: 132px;
+  max-height: 196px;
 }
 
-.sit-card {
-  border-radius: 13px;
-  border: 1.5px solid var(--border-subtle);
-  background: var(--bg-surface-grad);
-  box-shadow: var(--card-highlight), var(--shadow-card);
-  padding: 8px 8px;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.slash-deck {
   position: relative;
-  min-width: 0;
-  transition: all 0.16s ease;
+  flex: 1 1 0%;
+  min-height: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--slice-idle-bg);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+  user-select: none;
 }
 
-.has-install-pill .sit-card {
-  padding: 7px 7px;
+.slash-slice {
+  position: absolute;
+  inset: 0;
+  border: none;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  color: var(--text-primary);
+  text-align: left;
+  background-color: var(--slice-idle-bg);
+  transition: background 0.2s ease;
 }
 
-.sit-card.active {
-  border-color: var(--accent-amber);
-  background: var(--bg-elevated-grad);
-  box-shadow: var(--card-highlight), 0 0 0 2px var(--accent-amber-soft);
+/* Coupes parallèles douces (12 % de pente : textes & logos bien dégagés) */
+.slash-1 {
+  clip-path: polygon(0% 0%, 39.5% 0%, 27.5% 100%, 0% 100%);
+}
+.slash-2 {
+  clip-path: polygon(39.5% 0%, 72.5% 0%, 60.5% 100%, 27.5% 100%);
+}
+.slash-3 {
+  clip-path: polygon(72.5% 0%, 100% 0%, 100% 100%, 60.5% 100%);
 }
 
-.sit-badge {
-  font-size: 0.59rem;
+.slash-slice:not(.active) .slice-content {
+  opacity: 0.72;
+}
+.slash-slice:not(.active):hover .slice-content {
+  opacity: 0.92;
+}
+
+/* Gravure Topo : texture moyenne de courbes topographiques sur la zone active */
+.slash-slice.active {
+  background-color: var(--slice-active-tint);
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.20) 0%, transparent 65%),
+    repeating-radial-gradient(circle at 20% 120%, transparent 0, transparent 10px, var(--slice-tex-ink) 10px, var(--slice-tex-ink) 11.4px),
+    repeating-radial-gradient(circle at 85% -15%, transparent 0, transparent 14px, var(--slice-tex-ink) 14px, var(--slice-tex-ink) 15.2px);
+}
+
+.slash-lines-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.slice-content {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.18s ease;
+}
+
+.slice-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+  background: var(--slice-ico-bg);
+  border: 1px solid rgba(var(--slice-frame-rgb), 0.22);
+  transition: all 0.18s ease;
+}
+
+.slash-slice.active .slice-ico {
+  background: var(--slice-ico-active-bg);
+  color: var(--accent-amber);
+  border-color: rgba(var(--slice-border-rgb), 0.55);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.slice-kicker {
+  font-size: 0.56rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.06em;
   color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.sit-card.active .sit-badge {
+.slash-slice.active .slice-kicker {
   color: var(--accent-amber);
 }
 
-.sit-title {
+.slice-title {
   font-family: var(--font-display);
-  font-size: 0.84rem;
+  font-size: 0.92rem;
   font-weight: 700;
   line-height: 1.14;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
-.sit-hint {
-  font-size: 0.66rem;
-  color: var(--text-secondary);
-  line-height: 1.18;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.slice-dot {
+  display: inline-block;
+  width: 18px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: rgba(var(--slice-border-rgb), 0.22);
+  margin-top: 5px;
 }
 
-.sit-arrow {
-  position: absolute;
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%) rotate(45deg);
-  width: 11px;
-  height: 11px;
-  background: var(--bg-elevated);
-  border-right: 1.5px solid var(--accent-amber);
-  border-bottom: 1.5px solid var(--accent-amber);
-  display: none;
+.slash-slice.active .slice-dot {
+  background: var(--accent-amber);
+  width: 24px;
 }
 
-.sit-card.active .sit-arrow {
-  display: block;
-}
+/* Marges de sécurité calées sur la géométrie de chaque tranche */
+.sc-1 .blk-ico { position: absolute; top: 15px; left: 14px; }
+.sc-1 .blk-txt { position: absolute; top: 54%; left: 14px; width: 24%; transform: translateY(-38%); }
+.sc-1 .blk-bot { position: absolute; bottom: 13px; left: 14px; width: 22%; }
 
-/* Panneau de contexte (Durée + Interrupteur Pluie || Milieu arboré / ouvert) */
+.sc-2 .blk-ico { position: absolute; top: 15px; left: 53.5%; transform: translateX(-50%); }
+.sc-2 .blk-txt { position: absolute; top: 54%; left: 49.5%; width: 23%; transform: translate(-50%, -38%); text-align: center; }
+.sc-2 .blk-bot { position: absolute; bottom: 13px; left: 45.5%; width: 22%; transform: translateX(-50%); text-align: center; }
+
+.sc-3 .blk-ico { position: absolute; top: 15px; right: 15px; }
+.sc-3 .blk-txt { position: absolute; top: 54%; right: 15px; width: 26%; transform: translateY(-38%); text-align: right; }
+.sc-3 .blk-bot { position: absolute; bottom: 13px; right: 15px; width: 28%; text-align: right; }
+
+/* 2) Panneau de contexte : HAUTEUR STRICTEMENT FIXE (86px dans les 3 situations) */
 .context-panel {
+  flex-shrink: 0;
+  height: 86px;
   background: var(--bg-surface-grad);
   box-shadow: var(--card-highlight);
   border: 1px solid var(--border-subtle);
-  border-radius: 13px;
+  border-radius: 12px;
   padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
-}
-
-.context-label {
-  font-size: 0.65rem;
-  font-weight: 800;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  justify-content: space-between;
 }
 
 .segmented-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 7px;
+  gap: 6px;
 }
 
 .seg-choice {
   border: 1.5px solid var(--border-subtle);
   background: var(--bg-chip);
   color: var(--text-secondary);
-  border-radius: 10px;
-  padding: 7px 8px;
-  font-size: 0.78rem;
+  border-radius: 9px;
+  height: 32px;
+  padding: 0 8px;
+  font-size: 0.77rem;
   font-weight: 700;
   cursor: pointer;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -538,20 +624,30 @@ html.ios-standalone select {
   color: var(--accent-amber);
 }
 
-/* Interrupteur Pluie BLEU FROID — 1 ligne fixe (zéro scroll !) */
-.rain-toggle-row {
+.ctx-row-2 {
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+/* Interrupteur Pluie BLEU FROID — 1 ligne fixe (zéro scroll) */
+.rain-toggle-row {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 9px;
   border: 1.5px dashed var(--accent-sky-border);
   background: var(--accent-sky-soft);
   cursor: pointer;
-  height: 36px;
   flex-shrink: 0;
-  opacity: 0.88;
+  opacity: 0.9;
   transition: all 0.16s ease;
 }
 
@@ -563,7 +659,7 @@ html.ios-standalone select {
 }
 
 .rain-title {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 800;
   color: var(--accent-sky);
   display: flex;
@@ -573,7 +669,7 @@ html.ios-standalone select {
 }
 
 .rain-status {
-  font-size: 0.69rem;
+  font-size: 0.68rem;
   font-weight: 800;
   color: var(--accent-sky);
   margin-left: auto;
@@ -581,8 +677,8 @@ html.ios-standalone select {
 }
 
 .switch-track {
-  width: 40px;
-  height: 22px;
+  width: 36px;
+  height: 20px;
   border-radius: 999px;
   background: rgba(21, 88, 166, 0.30);
   position: relative;
@@ -596,8 +692,8 @@ html.ios-standalone select {
 
 .switch-thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -607,39 +703,52 @@ html.ios-standalone select {
 }
 
 .rain-toggle-row.on .switch-thumb {
-  transform: translateX(18px);
+  transform: translateX(16px);
 }
 
-/* Barre fixe 1 ligne pour Évacuation / Réserves (durée + nombre de personnes) */
-.evac-control-row {
+.biv-info-bar {
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  height: 36px;
-  flex-shrink: 0;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--accent-emerald-soft);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.73rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.biv-info-bar > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .evac-dur-group {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   background: var(--bg-chip);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: 9px;
   padding: 2px;
-  height: 34px;
+  height: 30px;
 }
 
 .evac-dur-btn {
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 800;
   padding: 0 9px;
-  height: 28px;
-  border-radius: 8px;
+  height: 24px;
+  border-radius: 7px;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -655,19 +764,19 @@ html.ios-standalone select {
   gap: 6px;
   background: var(--bg-chip);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: 9px;
   padding: 2px 4px;
-  height: 34px;
+  height: 30px;
 }
 
 .stepper-btn {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 800;
   display: grid;
   place-items: center;
@@ -681,68 +790,28 @@ html.ios-standalone select {
 }
 
 .stepper-val {
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 800;
   color: var(--text-primary);
-  min-width: 64px;
+  min-width: 62px;
   text-align: center;
   white-space: nowrap;
 }
 
-@media (max-height: 700px) {
-  .home-body {
-    padding: 6px 12px 6px;
-    gap: 6px;
-  }
-  .situation-zone {
-    gap: 5px;
-  }
-  .sit-card {
-    padding: 6px 7px;
-  }
-  .sit-title {
-    font-size: 0.79rem;
-  }
-  .sit-hint {
-    display: none;
-  }
-  .context-panel {
-    padding: 6px 8px;
-    gap: 5px;
-  }
-  .seg-choice {
-    padding: 5px 6px;
-    font-size: 0.74rem;
-  }
-  .prep-card {
-    padding: 7px 11px;
-  }
-  .card-ico {
-    width: 38px;
-    height: 38px;
-  }
-  .biv-card {
-    padding: 7px 10px;
-  }
-  .biv-card.full {
-    padding: 7px 11px;
-  }
-}
-
-/* Moitié inférieure de l'Accueil */
+/* 3) Moitié inférieure de l'Accueil */
 .proposals-zone {
-  flex: 1 1 0%;
+  flex: 1.05 1 0%;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
 }
 
 .section-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.7rem;
+  font-size: 0.67rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -750,26 +819,25 @@ html.ios-standalone select {
   flex-shrink: 0;
 }
 
-/* 3 cartes Checklists fluides (remplissent la moitié basse sans scroll) */
+/* 3 checklists compactes (hauteur naturelle, plus d'énormes bulles vides) */
 .prep-list {
-  flex: 1;
-  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .prep-card {
-  flex: 1;
-  min-height: 0;
-  border-radius: 15px;
+  flex-shrink: 0;
+  height: 62px;
+  border-radius: 12px;
   border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-amber);
   background: var(--bg-surface-grad);
   box-shadow: var(--card-highlight), var(--shadow-card);
-  padding: 9px 13px;
+  padding: 7px 11px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   cursor: pointer;
   text-align: left;
   overflow: hidden;
@@ -782,9 +850,9 @@ html.ios-standalone select {
 }
 
 .card-ico {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -795,12 +863,12 @@ html.ios-standalone select {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .prep-title {
   font-family: var(--font-display);
-  font-size: 0.98rem;
+  font-size: 0.91rem;
   font-weight: 700;
   color: var(--text-primary);
   display: flex;
@@ -812,7 +880,7 @@ html.ios-standalone select {
 
 .rain-badge {
   font-family: var(--font-sans);
-  font-size: 0.62rem;
+  font-size: 0.61rem;
   font-weight: 800;
   padding: 2px 7px;
   border-radius: 999px;
@@ -822,9 +890,9 @@ html.ios-standalone select {
 }
 
 .prep-sub {
-  font-size: 0.76rem;
+  font-size: 0.72rem;
   color: var(--text-secondary);
-  line-height: 1.25;
+  line-height: 1.22;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -834,19 +902,19 @@ html.ios-standalone select {
   margin-top: 2px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 0.7rem;
-  font-weight: 700;
+  gap: 7px;
+  font-size: 0.66rem;
+  font-weight: 800;
   color: var(--accent-emerald);
 }
 
 .mini-bar {
   flex: 1;
-  height: 5px;
+  height: 4px;
   border-radius: 99px;
   background: var(--bg-base);
   overflow: hidden;
-  max-width: 90px;
+  max-width: 68px;
 }
 
 .mini-bar > span {
@@ -856,30 +924,47 @@ html.ios-standalone select {
   border-radius: 99px;
 }
 
-/* 5 cartes Terrain Bivouac fluides (0 scroll) */
+.sub-summary-strip {
+  margin-top: auto;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px dashed var(--border-subtle);
+  background: var(--bg-chip);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* 5 cartes Terrain Bivouac — CENTRÉES & AGRANDIES pour choix rapide sur le terrain */
 .biv-grid {
-  flex: 1;
+  flex: 1 1 0%;
   min-height: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr 0.85fr;
+  grid-template-rows: 1fr 1fr 0.78fr;
   gap: 8px;
 }
 
 .biv-card {
   min-height: 0;
-  border-radius: 15px;
+  border-radius: 14px;
   border: 1px solid var(--border-subtle);
   background: var(--bg-surface-grad);
   box-shadow: var(--card-highlight), var(--shadow-card);
-  padding: 10px 12px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   cursor: pointer;
-  text-align: left;
+  text-align: center;
   overflow: hidden;
+  position: relative;
   transition: transform 0.14s ease, border-color 0.14s ease;
 }
 
@@ -887,8 +972,10 @@ html.ios-standalone select {
   grid-column: 1 / -1;
   flex-direction: row;
   align-items: center;
-  padding: 9px 13px;
-  gap: 11px;
+  justify-content: center;
+  text-align: left;
+  padding: 8px 14px;
+  gap: 12px;
 }
 
 .biv-card:hover {
@@ -896,24 +983,27 @@ html.ios-standalone select {
   transform: translateY(-1px);
 }
 
-.biv-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+.biv-ico-lg {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .biv-title {
   font-family: var(--font-display);
-  font-size: 0.96rem;
+  font-size: 1.06rem;
   font-weight: 700;
+  line-height: 1.15;
   color: var(--text-primary);
 }
 
 .biv-desc {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   color: var(--text-secondary);
-  line-height: 1.26;
+  line-height: 1.24;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -921,9 +1011,12 @@ html.ios-standalone select {
 }
 
 .biv-tag {
-  font-size: 0.64rem;
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  font-size: 0.6rem;
   font-weight: 800;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: 999px;
   background: var(--accent-amber-soft);
   color: var(--accent-amber);
@@ -933,6 +1026,71 @@ html.ios-standalone select {
 .biv-tag.ok {
   background: var(--accent-emerald-soft);
   color: var(--accent-emerald);
+}
+
+@media (max-height: 700px) {
+  .home-body {
+    padding: 6px 11px 6px;
+    gap: 6px;
+  }
+  .slash-deck-wrap {
+    min-height: 118px;
+    max-height: 162px;
+  }
+  .slice-ico {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .slice-title {
+    font-size: 0.81rem;
+  }
+  .sc-1 .blk-ico,
+  .sc-2 .blk-ico,
+  .sc-3 .blk-ico {
+    top: 10px;
+  }
+  .sc-1 .blk-bot,
+  .sc-2 .blk-bot,
+  .sc-3 .blk-bot {
+    bottom: 9px;
+  }
+  .context-panel {
+    height: 76px;
+    padding: 6px 8px;
+  }
+  .seg-choice {
+    height: 28px;
+    font-size: 0.72rem;
+  }
+  .ctx-row-2 {
+    height: 28px;
+  }
+  .evac-dur-group,
+  .people-stepper {
+    height: 27px;
+  }
+  .prep-card {
+    height: 52px;
+    padding: 5px 10px;
+  }
+  .card-ico {
+    width: 30px;
+    height: 30px;
+  }
+  .sub-summary-strip {
+    display: none;
+  }
+  .biv-ico-lg {
+    width: 36px;
+    height: 36px;
+  }
+  .biv-title {
+    font-size: 0.96rem;
+  }
+  .biv-desc {
+    font-size: 0.71rem;
+  }
 }
 
 /* =========================================================================
