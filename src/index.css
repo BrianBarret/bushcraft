@@ -1926,3 +1926,69 @@ html.ios-standalone .checklist-scroll {
   text-align: center;
   transition: background 0.08s linear;
 }
+
+/* Barre d'actions Carte + Modale Boussole carrée (règle #7 pwa-mobile-terrain : 0 backdrop-filter) */
+.map-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.map-action-grid .btn {
+  padding: 0 8px;
+  font-size: 0.79rem;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.compass-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(10, 14, 11, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.compass-square-card {
+  position: relative;
+  isolation: isolate;
+  width: min(92vw, 376px);
+  min-height: min(92vw, 376px);
+  max-height: 92dvh;
+  background: var(--bg-base);
+  background-image: var(--bg-app-fx);
+  border: 2px solid var(--border-strong);
+  border-radius: 22px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
+}
+
+.compass-cal-btn {
+  min-height: 30px;
+  min-width: 36px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.compass-cal-btn:hover {
+  border-color: var(--accent-amber);
+  background: var(--bg-card-hover);
+}
