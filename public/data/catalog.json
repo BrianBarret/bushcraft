@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-15T21:12:06.092Z",
+  "source": "snapshot",
+  "config": {
+    "transparencyNotice": "Ordres de prix indicatifs. Sélection indépendante orientée terrain, fiabilité et rapport poids/durabilité.",
+    "affiliateNotice": "Certains liens sont affiliés : ils soutiennent le développement gratuit de l'application, sans aucun surcoût pour vous.",
+    "validationBannerActive": false,
+    "validationBannerTitle": "Sélection relue et validée sur le terrain",
+    "validationBannerText": "Matériel testé et approuvé en conditions réelles de bivouac.",
+    "catalogUpdatedLabel": "Décembre 2026"
+  },
+  "products": [
+    {
+      "id": "p-1-mat-couteau-essentiel",
+      "itemIds": [
+        "mat-couteau"
+      ],
+      "subGroup": "Couteau fixe",
+      "tier": "essentiel",
+      "brand": "Morakniv",
+      "name": "Companion Inox",
+      "why": "Lame inox 10,4 cm fiable et facile d'entretien : la référence imbattable pour débuter sans se ruiner.",
+      "priceHint": "~18–22 €",
+      "weightG": 118,
+      "links": [
+        {
+          "merchant": "Morakniv (Site officiel)",
+          "url": "https://morakniv.com/en/?s=companion",
+          "affiliate": false
+        },
+        {
+          "merchant": "Decathlon (Recherche)",
+          "url": "https://www.decathlon.fr/search?Ntt=mora+companion",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-15"
+    },
+    {
+      "id": "p-2-mat-couteau-equilibre",
+      "itemIds": [
+        "mat-couteau"
+      ],
+      "subGroup": "Couteau fixe",
+      "tier": "equilibre",
+      "brand": "Morakniv",
+      "name": "Kansbol",
+      "why": "Dos affûté à 90° prêt pour le firesteel, lame polyvalente légère et étui ambidextre très sûr.",
+      "priceHint": "~38–45 €",
+      "weightG": 134,
+      "links": [
+        {
+          "merchant": "Morakniv (Site officiel)",
+          "url": "https://morakniv.com/en/?s=kansbol",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-15"
+    },
+    {
+      "id": "p-3-mat-couteau-reference",
+      "itemIds": [
+        "mat-couteau"
+      ],
+      "subGroup": "Couteau fixe",
+      "tier": "reference",
+      "brand": "Morakniv",
+      "name": "Garberg Full Tang Inox",
+      "why": "Construction pleine soie (full tang) increvable, dos 90° feu et lame 3,2 mm taillée pour durer des années.",
+      "priceHint": "~85–100 €",
+      "weightG": 272,
+      "links": [
+        {
+          "merchant": "Morakniv (Site officiel)",
+          "url": "https://morakniv.com/en/?s=garberg",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-15"
+    },
+    {
+      "id": "p-4-mat-couteau-essentiel",
+      "itemIds": [
+        "mat-couteau"
+      ],
+      "subGroup": "Scie pliante",
+      "tier": "essentiel",
+      "brand": "Opinel",
+      "name": "Scie pliante N°12",
+      "why": "Compacte, très légère (110 g) et efficace sur branches mortes jusqu'à 8 cm.",
+      "priceHint": "~22–28 €",
+      "weightG": 110,
+      "links": [
+        {
+          "merchant": "Opinel (Site officiel)",
+          "url": "https://www.opinel.com/fr/search?q=scie+12",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-15"
+    },
+    {
+      "id": "p-5-mat-couteau-equilibre",
+      "itemIds": [
+        "mat-couteau"
+      ],
+      "subGroup": "Scie pliante",
+      "tier": "equilibre",
+      "brand": "Bahco",
+      "name": "Laplander 396-LAP",
+      "why": "Le grand classique bushcraft : denture XT robuste sur bois sec comme vert, verrouillage sûr.",
+      "priceHint": "~28–35 €",
+      "weightG": 190,
+      "links": [
+        {
+          "merchant": "Bahco (Site officiel)",
+          "url": "https://www.bahco.com/fr_fr/scie-egoine-pliante-laplander--pour-le-bois--le-plastique-et-les-os-pb_396-lap_.html",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-15"
+    },
+    {
+      "id": "p-6-ali-filtre-essentiel",
+      "itemIds": [
+        "ali-filtre",
+        "ev-eau-filtre"
+      ],
+      "tier": "essentiel",
+      "brand": "Katadyn",
+      "name": "Micropur Forte MF 1T (pastilles)",
+      "why": "Ultra-léger (5 g), ne gèle jamais et traite bactéries + virus : parfait en secours fond de sac.",
+      "priceHint": "~18–24 €",
+      "weightG": 15,
+      "links": [
+        {
+          "merchant": "Decathlon (Recherche)",
+          "url": "https://www.decathlon.fr/search?Ntt=micropur+forte",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-15"
+    },
+    {
+      "id": "p-7-ali-filtre-equilibre",
+      "itemIds": [
+        "ali-filtre",
+        "ev-eau-filtre"
+      ],
+      "tier": "equilibre",
+      "brand": "Katadyn",
+      "name": "BeFree 1,0 L",
+      "why": "Débit très rapide (2 L/min), gourde souple pliable ultra-compacte, nettoyage simple par secouage.",
+      "priceHint": "~45–55 €",
+      "weightG": 63,
+      "links": [
+        {
+          "merchant": "Decathlon (Recherche)",
+          "url": "https://www.decathlon.fr/search?Ntt=katadyn+befree",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-15"
+    },
+    {
+      "id": "p-8-ali-filtre-reference",
+      "itemIds": [
+        "ali-filtre",
+        "ev-eau-filtre"
+      ],
+      "tier": "reference",
+      "brand": "Sawyer",
+      "name": "Squeeze (0,1 µm)",
+      "why": "Longévité record, se visse sur une bouteille standard et se rince à contre-courant sur le terrain.",
+      "priceHint": "~55–65 €",
+      "weightG": 85,
+      "links": [
+        {
+          "merchant": "Sawyer (Site officiel)",
+          "url": "https://www.sawyer.com/product/squeeze-water-filter-system",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-15"
+    }
+  ]
+}
