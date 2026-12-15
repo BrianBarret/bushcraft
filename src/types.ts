@@ -94,10 +94,52 @@ export interface PrepGuideSection {
 }
 
 export interface ChoiceGuideData {
+  id: string;
   guideTitle: string;
   guideSummary: string;
   guideSections: PrepGuideSection[];
   guideMistake: string;
+}
+
+export type ProductTier = 'essentiel' | 'equilibre' | 'reference';
+
+export interface CatalogMerchantLink {
+  merchant: string;
+  url: string;
+  affiliate: boolean;
+}
+
+export interface CatalogProduct {
+  id: string;
+  itemIds: string[];
+  subGroup?: string;
+  tier: ProductTier;
+  brand: string;
+  name: string;
+  why: string;
+  priceHint: string;
+  weightG?: number;
+  links: CatalogMerchantLink[];
+  validatedBy?: string;
+  verifiedAt?: string;
+}
+
+export interface CatalogConfigMentions {
+  transparencyNotice: string;
+  affiliateNotice: string;
+  validationBannerActive: boolean;
+  validationBannerTitle: string;
+  validationBannerText: string;
+  validationBannerUrl?: string;
+  catalogUpdatedLabel?: string;
+}
+
+export interface CatalogData {
+  version: number;
+  generatedAt: string;
+  source: 'snapshot' | 'live';
+  config: CatalogConfigMentions;
+  products: CatalogProduct[];
 }
 
 export interface PrepItemDef extends ChoiceGuideData {

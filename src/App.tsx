@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BookOpen, Check, Download, Palette, Sunset, X } from 'lucide-react';
 import {
   BivouacEnv,
+  CatalogData,
   ChecklistCategoryId,
   ChoiceGuideData,
   EvacCategoryId,
@@ -27,8 +28,9 @@ import { FireView } from './components/FireView';
 import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
 import { calculateSolarInfo, formatTime } from './utils/solar';
+import { hydrateCatalog, readCachedCatalog } from './utils/catalogService';
 
-export const APP_VERSION = '2.6.6';
+export const APP_VERSION = '2.7.0';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
@@ -157,6 +159,7 @@ export const App: React.FC = () => {
 
   const [activeGuideItem, setActiveGuideItem] = useState<ChoiceGuideData | null>(null);
   const [highlightTermId, setHighlightTermId] = useState<string | null>(null);
+  const [catalog, setCatalog] = useState<CatalogData | null>(() => readCachedCatalog());
 
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [isStandalone, setIsStandalone] = useState<boolean>(() => {
@@ -376,6 +379,17 @@ export const App: React.FC = () => {
   const showInstallPill = currentPage === 'home' && !isStandalone;
   const baseUrl = import.meta.env.BASE_URL || '/';
 
+  // Chargement hybride du catalogue matériel (cache local → snapshot offline → Google Sheets à chaud)
+  useEffect(() => {
+    let active = true;
+    hydrateCatalog(baseUrl, (next) => {
+      if (active) setCatalog(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, [baseUrl, isOnline]);
+
   return (
     <div className={`app-shell ${showInstallPill ? 'has-install-pill' : ''}`}>
       {/* EN-TÊTE UNIQUE : Logo + Bivouac & Braise + Version (ou Retour ←) + Bouton Thème */}
@@ -511,6 +525,8 @@ export const App: React.FC = () => {
       {currentPage === 'choice-guide' && activeGuideItem && (
         <ChoiceGuideView
           item={activeGuideItem}
+          catalog={catalog}
+          isOnline={isOnline}
           onOpenTerm={(termId) => openLexique(termId)}
           onOpenLexique={() => openLexique(null)}
         />
