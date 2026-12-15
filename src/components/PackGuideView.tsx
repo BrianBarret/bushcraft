@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Backpack, Check, Scale, ShieldCheck } from 'lucide-react';
 import {
   computePackSummary,
@@ -7,7 +7,7 @@ import {
   getPrepItemWeightG,
   PACK_ZONES_META
 } from '../data/preparation';
-import { PrepSeason } from '../types';
+import { PackZone, PrepSeason } from '../types';
 
 interface Props {
   season: PrepSeason;
@@ -16,65 +16,74 @@ interface Props {
   onToggleItem: (id: string) => void;
 }
 
-const PackCutawaySvg: React.FC = () => (
-  <svg
-    viewBox="0 0 360 190"
-    style={{
-      width: '100%',
-      height: 'auto',
-      display: 'block',
-      background: 'var(--illus-bg)',
-      borderRadius: 12,
-      border: '1px solid var(--border-subtle)'
-    }}
-  >
-    <rect width="360" height="190" fill="var(--illus-bg)" />
-    <path d="M10 18 L10 8 L20 8 M350 18 L350 8 L340 8" fill="none" stroke="var(--illus-ink-soft)" strokeWidth="1.2" opacity="0.55" />
+interface PackPin {
+  key: string;
+  badge: string;
+  zoneId?: PackZone;
+  title: string;
+  summary: string;
+  px: number;
+  py: number;
+  tx: number;
+  ty: number;
+}
 
-    {/* Silhouette dos du marcheur + bretelle/ceinture à gauche */}
-    <path d="M72 28 C64 56 64 110 70 156" fill="none" stroke="var(--illus-ink-soft)" strokeWidth="2.5" strokeDasharray="4 3" />
-    <text x="54" y="96" textAnchor="middle" fill="var(--illus-ink-soft)" fontSize="8.5" fontWeight="700" fontFamily="var(--font-mono)" transform="rotate(-90 54 96)">DOS DU MARCHEUR</text>
-
-    {/* Ceinture ventrale portante (60-70% du poids sur les hanches) */}
-    <rect x="64" y="138" width="42" height="15" rx="6" fill="var(--illus-rope)" stroke="var(--illus-ink)" strokeWidth="1.5" />
-    <text x="16" y="150" fill="var(--illus-rope)" fontSize="7.6" fontWeight="800" fontFamily="var(--font-mono)">HANCHES</text>
-    <text x="16" y="160" fill="var(--illus-ink-soft)" fontSize="7.2" fontFamily="var(--font-mono)">65% poids</text>
-
-    {/* Corps du sac à dos en coupe (4 zones nettes) */}
-    {/* 1. Haut / Rabat */}
-    <path d="M90 24 Q138 14 186 28 L186 52 L90 52 Z" fill="var(--illus-rope-2)" fillOpacity="0.24" stroke="var(--illus-ink)" strokeWidth="1.7" strokeLinejoin="round" />
-    <text x="138" y="41" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.4" fontWeight="800" fontFamily="var(--font-mono)">1. HAUT / ACCÈS</text>
-
-    {/* 2. Contre le dos (Lourd & dense) */}
-    <rect x="90" y="52" width="48" height="82" fill="var(--illus-rope)" fillOpacity="0.32" stroke="var(--illus-ink)" strokeWidth="1.7" />
-    <text x="114" y="88" textAnchor="middle" fill="var(--illus-ink)" fontSize="8" fontWeight="800" fontFamily="var(--font-mono)">LOURD</text>
-    <text x="114" y="100" textAnchor="middle" fill="var(--illus-ink-soft)" fontSize="7.2" fontFamily="var(--font-mono)">Eau/Popote</text>
-
-    {/* 3. Avant / Milieu (Moyen) */}
-    <rect x="138" y="52" width="48" height="82" fill="var(--illus-fabric)" fillOpacity="0.36" stroke="var(--illus-ink)" strokeWidth="1.7" />
-    <text x="162" y="88" textAnchor="middle" fill="var(--illus-ink)" fontSize="8" fontWeight="800" fontFamily="var(--font-mono)">MOYEN</text>
-    <text x="162" y="100" textAnchor="middle" fill="var(--illus-ink-soft)" fontSize="7.2" fontFamily="var(--font-mono)">Tarp/Tapis</text>
-
-    {/* 4. Fond du sac (Léger & volumineux) */}
-    <path d="M90 134 L186 134 L182 166 Q138 174 94 166 Z" fill="var(--illus-wood)" fillOpacity="0.34" stroke="var(--illus-ink)" strokeWidth="1.7" strokeLinejoin="round" />
-    <text x="138" y="154" textAnchor="middle" fill="var(--illus-ink)" fontSize="8.3" fontWeight="800" fontFamily="var(--font-mono)">4. FOND : DUVET</text>
-
-    {/* Légende claire à droite */}
-    <g fontFamily="var(--font-sans)" fontSize="9.2">
-      <circle cx="212" cy="36" r="5" fill="var(--illus-rope-2)" fillOpacity="0.55" stroke="var(--illus-ink)" strokeWidth="1.2" />
-      <text x="223" y="39" fill="var(--illus-ink)" fontWeight="700">Pluie, frontale, secours, couteau</text>
-
-      <circle cx="212" cy="76" r="5" fill="var(--illus-rope)" fillOpacity="0.6" stroke="var(--illus-ink)" strokeWidth="1.2" />
-      <text x="223" y="79" fill="var(--illus-ink)" fontWeight="700">Eau, nourriture, popote (collé dos)</text>
-
-      <circle cx="212" cy="112" r="5" fill="var(--illus-fabric)" fillOpacity="0.65" stroke="var(--illus-ink)" strokeWidth="1.2" />
-      <text x="223" y="115" fill="var(--illus-ink)" fontWeight="700">Tarp, tapis, polaire (avant)</text>
-
-      <circle cx="212" cy="150" r="5" fill="var(--illus-wood)" fillOpacity="0.65" stroke="var(--illus-ink)" strokeWidth="1.2" />
-      <text x="223" y="153" fill="var(--illus-ink)" fontWeight="700">Duvet + tenue nuit (sac étanche)</text>
-    </g>
-  </svg>
-);
+const PACK_PINS: PackPin[] = [
+  {
+    key: 'haut',
+    badge: '1',
+    zoneId: 'haut',
+    title: 'Haut / Rabat (Accès rapide)',
+    summary: 'Frontale, veste pluie, trousse secours, couteau et encas à portée de main.',
+    px: 84,
+    py: 17,
+    tx: 60.5,
+    ty: 24.5
+  },
+  {
+    key: 'dos',
+    badge: '2',
+    zoneId: 'dos',
+    title: 'Contre le dos (Lourd & dense)',
+    summary: 'Eau, popote, réchaud et nourriture : collés à la colonne pour ne pas tirer en arrière.',
+    px: 84,
+    py: 36,
+    tx: 57.5,
+    ty: 41
+  },
+  {
+    key: 'milieu',
+    badge: '3',
+    zoneId: 'milieu',
+    title: 'Avant / Milieu (Poids moyen)',
+    summary: 'Tarp/tente, matelas roulé et polaire : faciles à sortir dès l’arrivée au bivouac.',
+    px: 84,
+    py: 53,
+    tx: 64.5,
+    ty: 51
+  },
+  {
+    key: 'fond',
+    badge: '4',
+    zoneId: 'fond',
+    title: 'Fond du sac (Léger & volumineux)',
+    summary: 'Sac de couchage et tenue de nuit en sac étanche, sortis uniquement le soir.',
+    px: 84,
+    py: 72,
+    tx: 60,
+    ty: 67.5
+  },
+  {
+    key: 'hanches',
+    badge: 'H',
+    title: 'Ceinture ventrale — 65 % du poids',
+    summary: 'Serrée sur les os des hanches (pas la taille) pour soulager tes épaules et ton dos.',
+    px: 18,
+    py: 70,
+    tx: 41,
+    ty: 70
+  }
+];
 
 export const PackGuideView: React.FC<Props> = ({
   season,
@@ -82,6 +91,8 @@ export const PackGuideView: React.FC<Props> = ({
   checkedIds,
   onToggleItem
 }) => {
+  const [activePinKey, setActivePinKey] = useState<string>('dos');
+  const baseUrl = import.meta.env.BASE_URL || '/';
   const summary = computePackSummary(season, rain, checkedIds);
   const pct = Math.min(100, Math.round((summary.carriedCheckedG / summary.targetMaxG) * 100));
   const statusColor =
@@ -90,6 +101,32 @@ export const PackGuideView: React.FC<Props> = ({
       : summary.carriedCheckedG > summary.targetMaxG * 0.85
         ? 'var(--accent-amber)'
         : 'var(--accent-emerald)';
+
+  const activePin = PACK_PINS.find((p) => p.key === activePinKey) ?? PACK_PINS[1];
+
+  const zoneWeights: Record<PackZone, number> = {
+    haut: 0,
+    dos: 0,
+    milieu: 0,
+    fond: 0,
+    porte: 0
+  };
+  PACK_ZONES_META.forEach((z) => {
+    zoneWeights[z.id] = summary.byZone[z.id].reduce(
+      (acc, it) => acc + (checkedIds[it.id] ? getPrepItemWeightG(it, season) : 0),
+      0
+    );
+  });
+
+  const handleSelectPin = (pin: PackPin) => {
+    setActivePinKey(pin.key);
+    if (pin.zoneId) {
+      const targetEl = document.getElementById(`pack-zone-${pin.zoneId}`);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  };
 
   return (
     <div className="page-scroll">
@@ -101,7 +138,7 @@ export const PackGuideView: React.FC<Props> = ({
           </span>
         </div>
         <p className="page-desc">
-          Calcule la masse de ton sac en direct selon tes cases cochées et range chaque objet au bon endroit.
+          Calcule le poids de ton sac en direct selon tes cases cochées et range chaque objet au bon endroit.
         </p>
       </div>
 
@@ -110,7 +147,7 @@ export const PackGuideView: React.FC<Props> = ({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
           <strong style={{ fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Scale size={17} color={statusColor} />
-            Poids coché dans le sac
+            Poids du sac
           </strong>
           <span className="mono" style={{ fontSize: '1.15rem', fontWeight: 800, color: statusColor }}>
             {formatWeight(summary.carriedCheckedG)}
@@ -145,25 +182,153 @@ export const PackGuideView: React.FC<Props> = ({
         )}
       </div>
 
-      {/* Coupe technique du sac */}
+      {/* Gravure technique du sac porté en coupe + repères interactifs */}
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <strong style={{ fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Backpack size={17} color="var(--accent-amber)" />
-          Où ranger chaque objet (équilibre du dos)
-        </strong>
-        <PackCutawaySvg />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+          <strong style={{ fontSize: '0.96rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <Backpack size={17} color="var(--accent-amber)" />
+            Plan du sac porté (4 zones)
+          </strong>
+          <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+            Touche 1–4 ou H
+          </span>
+        </div>
+
+        <div className="sketch-plate">
+          <div className="sketch-stage">
+            <img
+              src={`${baseUrl}illustrations/pack-cutaway.jpg`}
+              alt="Plan en coupe d’un sac à dos porté avec les 4 zones de répartition et la ceinture ventrale"
+            />
+            <svg className="callout-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              {PACK_PINS.map((pin) => {
+                const isActive = pin.key === activePin.key;
+                return (
+                  <g key={pin.key}>
+                    <line
+                      x1={pin.px}
+                      y1={pin.py}
+                      x2={pin.tx}
+                      y2={pin.ty}
+                      stroke="var(--accent-amber)"
+                      strokeWidth={isActive ? 2.2 : 1.35}
+                      strokeDasharray="2.5 2"
+                      vectorEffect="non-scaling-stroke"
+                      opacity={isActive ? 1 : 0.78}
+                    />
+                    <circle
+                      cx={pin.tx}
+                      cy={pin.ty}
+                      r={isActive ? '1.4' : '1.1'}
+                      fill="var(--accent-amber)"
+                    />
+                  </g>
+                );
+              })}
+            </svg>
+
+            {PACK_PINS.map((pin) => (
+              <button
+                key={pin.key}
+                type="button"
+                className={`callout-pin ${pin.key === activePin.key ? 'active' : ''}`}
+                style={{ left: `${pin.px}%`, top: `${pin.py}%` }}
+                onClick={() => handleSelectPin(pin)}
+                aria-label={pin.title}
+                title={pin.title}
+              >
+                {pin.badge}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Encart explicatif du repère sélectionné */}
+        <div
+          style={{
+            background: 'var(--bg-elevated)',
+            border: '1px solid var(--border-strong)',
+            borderRadius: 11,
+            padding: '8px 11px',
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 9
+          }}
+        >
+          <span className="knot-num" style={{ flexShrink: 0, marginTop: 1 }}>
+            {activePin.badge}
+          </span>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ fontSize: '0.84rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+              {activePin.title}
+              {activePin.zoneId && (
+                <span className="mono" style={{ marginLeft: 7, fontSize: '0.74rem', color: 'var(--accent-emerald)' }}>
+                  ({formatWeight(zoneWeights[activePin.zoneId])})
+                </span>
+              )}
+            </div>
+            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.38, marginTop: 2 }}>
+              {activePin.summary}
+            </div>
+          </div>
+        </div>
+
+        {/* Légende rapide interactive 2x2 des 4 compartiments */}
+        <div className="knot-shortcuts">
+          {PACK_PINS.filter((p) => p.zoneId).map((pin) => {
+            const isActive = pin.key === activePin.key;
+            const zoneMeta = PACK_ZONES_META.find((z) => z.id === pin.zoneId);
+            return (
+              <button
+                key={pin.key}
+                type="button"
+                className={`knot-btn ${isActive ? 'active' : ''}`}
+                onClick={() => handleSelectPin(pin)}
+              >
+                <span className="knot-num" style={{ flexShrink: 0 }}>
+                  {pin.badge}
+                </span>
+                <span style={{ minWidth: 0, flex: 1 }}>
+                  <span
+                    style={{
+                      display: 'block',
+                      fontSize: '0.76rem',
+                      fontWeight: 800,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis'
+                    }}
+                  >
+                    {zoneMeta?.shortLabel ?? pin.title}
+                  </span>
+                  <span className="mono" style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                    {pin.zoneId ? formatWeight(zoneWeights[pin.zoneId]) : ''}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Répartition interactive de tes items par zone */}
       {PACK_ZONES_META.map((zone) => {
         const items = summary.byZone[zone.id];
         if (items.length === 0) return null;
-        const zoneWeight = items.reduce(
-          (acc, it) => acc + (checkedIds[it.id] ? getPrepItemWeightG(it, season) : 0),
-          0
-        );
+        const zoneWeight = zoneWeights[zone.id];
+        const isHighlighted = activePin.zoneId === zone.id;
         return (
-          <div key={zone.id} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div
+            key={zone.id}
+            id={`pack-zone-${zone.id}`}
+            className="card"
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 8,
+              borderColor: isHighlighted ? 'var(--accent-amber)' : undefined
+            }}
+          >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
               <strong style={{ fontSize: '0.92rem' }}>{zone.title}</strong>
               <span className="badge badge-emerald mono">{formatWeight(zoneWeight)}</span>

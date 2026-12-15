@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AlertTriangle, BookOpen, Check, CloudRain, RotateCcw, Scale } from 'lucide-react';
 import {
   CHECKLIST_CATEGORIES,
@@ -33,12 +33,107 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
   onOpenGuide,
   onOpenPackGuide
 }) => {
+  const [show5cInfo, setShow5cInfo] = useState(false);
+  const [confirmRaz, setConfirmRaz] = useState(false);
+
+  useEffect(() => {
+    setShow5cInfo(false);
+    setConfirmRaz(false);
+  }, [category]);
+
+  useEffect(() => {
+    if (!confirmRaz) return;
+    const t = window.setTimeout(() => setConfirmRaz(false), 3200);
+    return () => window.clearTimeout(t);
+  }, [confirmRaz]);
+
   const meta = CHECKLIST_CATEGORIES.find((c) => c.id === category) ?? CHECKLIST_CATEGORIES[0];
   const items = getActivePrepItems(category, season, rain);
   const doneCount = items.filter((it) => checkedIds[it.id]).length;
   const packSummary = computePackSummary(season, rain, checkedIds);
   const zoneLabelMap = Object.fromEntries(PACK_ZONES_META.map((z) => [z.id, z.shortLabel]));
   const weightOver = packSummary.carriedCheckedG > packSummary.targetMaxG;
+  const weightPct =
+    packSummary.carriedCheckedG > 0
+      ? Math.max(4, Math.min(100, Math.round((packSummary.carriedCheckedG / Math.max(1, packSummary.targetMaxG)) * 100)))
+      : 0;
+
+  const fiveCItems = items.filter((it) => Boolean(it.fiveC));
+  const otherItems = items.filter((it) => !it.fiveC);
+  const done5cCount = fiveCItems.filter((it) => checkedIds[it.id]).length;
+
+  const restLabel =
+    category === 'materiel'
+      ? 'Reste du matériel'
+      : category === 'alimentation'
+        ? 'Reste de l’alimentation'
+        : 'Équipements';
+
+  const handleRazClick = () => {
+    if (!confirmRaz) {
+      setConfirmRaz(true);
+      return;
+    }
+    onResetCategory(items.map((i) => i.id));
+    setConfirmRaz(false);
+  };
+
+  const renderCheckRow = (item: PrepItemDef) => {
+    const isDone = Boolean(checkedIds[item.id]);
+    const { name, note } = getPrepItemDisplay(item, season, rain);
+    const isRainItem = Boolean(item.onlyRain);
+    const isFiveC = Boolean(item.fiveC);
+    const isSeasonItem = Boolean(item.onlySeason === '3s' || (season === '3s' && item.name3s));
+    const w = getPrepItemWeightG(item, season);
+    const zLabel = item.packZone ? zoneLabelMap[item.packZone] : '';
+    const hasMeta = Boolean(item.fiveC || w > 0 || zLabel);
+
+    return (
+      <div
+        key={item.id}
+        className={`check-row check-row-stacked ${isDone ? 'done' : ''} ${
+          isFiveC ? 'five-c' : isRainItem ? 'rain-item' : isSeasonItem ? 'season-item' : ''
+        }`}
+      >
+        {/* Étage 1 : Case + Titre/Note + Bouton Choisir */}
+        <div className="check-top-row">
+          <button
+            type="button"
+            className="check-box"
+            onClick={() => onToggleItem(item.id)}
+            aria-label={isDone ? `Décocher ${name}` : `Cocher ${name}`}
+          >
+            {isDone && <Check size={15} strokeWidth={3} />}
+          </button>
+          <div
+            className="check-main"
+            onClick={() => onToggleItem(item.id)}
+            style={{ cursor: 'pointer' }}
+          >
+            <div className="check-name">
+              {isRainItem ? '🌧️ ' : ''}
+              {name}
+            </div>
+            <div className="check-note">{note}</div>
+          </div>
+          <button type="button" className="guide-pill" onClick={() => onOpenGuide(item)}>
+            Choisir ›
+          </button>
+        </div>
+
+        {/* Étage 2 : Badges pleine largeur (ne touche jamais le bouton Choisir) */}
+        {hasMeta && (
+          <div className="check-meta-row">
+            {item.fiveC && (
+              <span className="five-c-badge is-pulsing">★ Indispensable · 5C {item.fiveC}</span>
+            )}
+            {w > 0 && <span className="check-chip weight mono">~{formatWeight(w)}</span>}
+            {zLabel && <span className="check-chip">{zLabel}</span>}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div style={{ flex: '1 1 0%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -74,103 +169,97 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
             <button
               type="button"
               className="btn"
-              style={{ minHeight: 28, padding: '0 9px', fontSize: '0.73rem' }}
-              onClick={() => onResetCategory(items.map((i) => i.id))}
+              style={{
+                minHeight: 28,
+                padding: '0 9px',
+                fontSize: '0.73rem',
+                borderColor: confirmRaz ? 'var(--accent-rose)' : undefined,
+                color: confirmRaz ? 'var(--accent-rose)' : undefined
+              }}
+              onClick={handleRazClick}
             >
-              <RotateCcw size={12} /> RAZ
+              <RotateCcw size={12} /> {confirmRaz ? 'Confirmer ?' : 'RAZ'}
             </button>
           )}
         </div>
       </div>
 
-      {/* Barre compacte Poids & Répartition du sac (ouvre la page dédiée) */}
-      <button
-        type="button"
-        onClick={onOpenPackGuide}
-        style={{
-          flexShrink: 0,
-          width: '100%',
-          padding: '6px 13px',
-          background: 'var(--bg-elevated)',
-          border: 'none',
-          borderBottom: '1px solid var(--border-subtle)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 8,
-          cursor: 'pointer',
-          textAlign: 'left'
-        }}
-      >
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-          <Scale size={14} color={weightOver ? 'var(--accent-rose)' : 'var(--accent-emerald)'} />
-          Sac coché :{' '}
-          <strong className="mono" style={{ color: weightOver ? 'var(--accent-rose)' : 'var(--accent-emerald)' }}>
-            {formatWeight(packSummary.carriedCheckedG)}
-          </strong>
-          <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>
-            / {formatWeight(packSummary.targetMaxG)} max
-          </span>
-        </span>
-        <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--accent-amber)', whiteSpace: 'nowrap' }}>
-          Répartition &amp; sac ›
-        </span>
-      </button>
-
-      {/* Compact scrollable checklist (8 items visibles, flex-shrink: 0 garanti) */}
-      <div className="checklist-scroll" aria-label={meta.title}>
-        {items.map((item) => {
-          const isDone = Boolean(checkedIds[item.id]);
-          const { name, note } = getPrepItemDisplay(item, season, rain);
-          const isRainItem = Boolean(item.onlyRain);
-          const isFiveC = Boolean(item.fiveC);
-          const isSeasonItem = Boolean(item.onlySeason === '3s' || (season === '3s' && item.name3s));
-          const w = getPrepItemWeightG(item, season);
-          const zLabel = item.packZone ? zoneLabelMap[item.packZone] : '';
-          return (
-            <div
-              key={item.id}
-              className={`check-row ${isDone ? 'done' : ''} ${
-                isFiveC ? 'five-c' : isRainItem ? 'rain-item' : isSeasonItem ? 'season-item' : ''
-              }`}
-            >
-              <button
-                type="button"
-                className="check-box"
-                onClick={() => onToggleItem(item.id)}
-                aria-label={isDone ? `Décocher ${name}` : `Cocher ${name}`}
+      {/* Barre Poids sac & Répartition aérée (1 seule ligne garantie même en 356 px) */}
+      <div className="pack-bar-wrap">
+        <button type="button" className="pack-bar-card" onClick={onOpenPackGuide}>
+          <div className="pack-bar-left">
+            <div className="pack-line">
+              <Scale
+                size={14}
+                color={weightOver ? 'var(--accent-rose)' : 'var(--accent-emerald)'}
+                style={{ flexShrink: 0, alignSelf: 'center' }}
+              />
+              <span>Poids sac :</span>
+              <strong
+                className="mono"
+                style={{ color: weightOver ? 'var(--accent-rose)' : 'var(--accent-emerald)' }}
               >
-                {isDone && <Check size={15} strokeWidth={3} />}
-              </button>
+                {formatWeight(packSummary.carriedCheckedG)}
+              </strong>
+              <span style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.74rem' }}>
+                / {formatWeight(packSummary.targetMaxG)}
+              </span>
+            </div>
+            <div className="pack-gauge-track">
               <div
-                className="check-main"
-                onClick={() => onToggleItem(item.id)}
-                style={{ cursor: 'pointer' }}
-              >
-                {/* Ligne 1 : Titre complet (jamais poussé par un badge) */}
-                <div className="check-name">
-                  {isRainItem ? '🌧️ ' : ''}
-                  {name}
-                </div>
-                {/* Ligne 2 : Détail complet de l'item */}
-                <div className="check-note">{note}</div>
-                {/* Ligne 3 : Pilules 5C, masse & zone de rangement */}
-                <div className="check-meta-row">
-                  {item.fiveC && <span className="five-c-badge">5C • {item.fiveC}</span>}
-                  {w > 0 && <span className="check-chip weight mono">~{formatWeight(w)}</span>}
-                  {zLabel && <span className="check-chip">{zLabel}</span>}
-                </div>
-              </div>
+                className="pack-gauge-fill"
+                style={{
+                  width: `${weightPct}%`,
+                  background: weightOver ? 'var(--accent-rose)' : 'var(--accent-emerald)'
+                }}
+              />
+            </div>
+          </div>
+          <span className="pack-cta-pill">Répartition ›</span>
+        </button>
+      </div>
+
+      {/* Scrollable checklist (flex-shrink: 0 garanti) */}
+      <div className="checklist-scroll" aria-label={meta.title}>
+        {fiveCItems.length > 0 && (
+          <>
+            <div className="list-section-head">
+              <span className="list-section-title">
+                ★ Essentiels · Règle des 5C ({done5cCount}/{fiveCItems.length})
+              </span>
               <button
                 type="button"
-                className="guide-pill"
-                onClick={() => onOpenGuide(item)}
+                className="fivec-help-btn"
+                onClick={() => setShow5cInfo((v) => !v)}
+                aria-expanded={show5cInfo}
               >
-                Choisir ›
+                {show5cInfo ? 'Fermer' : '? C’est quoi'}
               </button>
             </div>
-          );
-        })}
+
+            {show5cInfo && (
+              <div className="fivec-explainer">
+                <strong style={{ color: 'var(--text-primary)' }}>
+                  La règle des 5C (base du bushcraft) :
+                </strong>{' '}
+                les 5 objets prioritaires difficiles à fabriquer dans la nature —{' '}
+                <strong>Coupant</strong>, <strong>Combustion</strong>, <strong>Couvrant</strong>,{' '}
+                <strong>Contenant</strong> (dans Alimentation) et <strong>Cordage</strong>. À
+                sécuriser en premier !
+              </div>
+            )}
+
+            {fiveCItems.map(renderCheckRow)}
+
+            {otherItems.length > 0 && (
+              <div className="list-section-head">
+                <span className="list-section-title is-muted">{restLabel}</span>
+              </div>
+            )}
+          </>
+        )}
+
+        {otherItems.map(renderCheckRow)}
       </div>
     </div>
   );
