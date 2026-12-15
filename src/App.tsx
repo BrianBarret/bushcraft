@@ -26,7 +26,7 @@ import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 
-export const APP_VERSION = '2.6.1';
+export const APP_VERSION = '2.6.2';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
