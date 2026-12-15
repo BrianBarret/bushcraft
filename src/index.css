@@ -86,6 +86,24 @@
   --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Couleurs distinctes des zones du sac à dos (Savane) */
+  --pack-pin-ink: #fffaf0;
+  --pack-z1: #c25e0e;
+  --pack-z1-soft: rgba(194, 94, 14, 0.12);
+  --pack-z1-border: rgba(194, 94, 14, 0.45);
+  --pack-z2: #b92b3a;
+  --pack-z2-soft: rgba(185, 43, 58, 0.11);
+  --pack-z2-border: rgba(185, 43, 58, 0.42);
+  --pack-z3: #1860ab;
+  --pack-z3-soft: rgba(24, 96, 171, 0.11);
+  --pack-z3-border: rgba(24, 96, 171, 0.42);
+  --pack-z4: #2d7a47;
+  --pack-z4-soft: rgba(45, 122, 71, 0.12);
+  --pack-z4-border: rgba(45, 122, 71, 0.44);
+  --pack-zh: #6d3fa8;
+  --pack-zh-soft: rgba(109, 63, 168, 0.11);
+  --pack-zh-border: rgba(109, 63, 168, 0.42);
 }
 
 /* THÈME 2 : SOMBRE (Forêt humide — vert sapin prononcé, texture organique, lichen doré) */
@@ -164,6 +182,24 @@
   --float-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
   --pulse-rgb: 216, 194, 116;
   --sheen-color: rgba(236, 220, 150, 0.24);
+
+  /* Couleurs distinctes des zones du sac à dos (Sombre forêt) */
+  --pack-pin-ink: #0c1f15;
+  --pack-z1: #f0b443;
+  --pack-z1-soft: rgba(240, 180, 67, 0.15);
+  --pack-z1-border: rgba(240, 180, 67, 0.48);
+  --pack-z2: #fb7185;
+  --pack-z2-soft: rgba(251, 113, 133, 0.15);
+  --pack-z2-border: rgba(251, 113, 133, 0.48);
+  --pack-z3: #56c4ff;
+  --pack-z3-soft: rgba(86, 196, 255, 0.15);
+  --pack-z3-border: rgba(86, 196, 255, 0.48);
+  --pack-z4: #4ade80;
+  --pack-z4-soft: rgba(74, 222, 128, 0.15);
+  --pack-z4-border: rgba(74, 222, 128, 0.48);
+  --pack-zh: #c084fc;
+  --pack-zh-soft: rgba(192, 132, 252, 0.15);
+  --pack-zh-border: rgba(192, 132, 252, 0.48);
 }
 
 /* THÈME 3 : NUIT (Vision nocturne rouge sur noir pur OLED) */
@@ -237,6 +273,24 @@
   --float-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
   --pulse-rgb: 239, 68, 68;
   --sheen-color: rgba(248, 113, 113, 0.20);
+
+  /* Couleurs distinctes des zones du sac à dos (Nuit rouge OLED) */
+  --pack-pin-ink: #000000;
+  --pack-z1: #fca5a5;
+  --pack-z1-soft: rgba(252, 165, 165, 0.12);
+  --pack-z1-border: rgba(252, 165, 165, 0.45);
+  --pack-z2: #ef4444;
+  --pack-z2-soft: rgba(239, 68, 68, 0.15);
+  --pack-z2-border: rgba(239, 68, 68, 0.55);
+  --pack-z3: #f87171;
+  --pack-z3-soft: rgba(248, 113, 113, 0.13);
+  --pack-z3-border: rgba(248, 113, 113, 0.48);
+  --pack-z4: #dc2626;
+  --pack-z4-soft: rgba(220, 38, 38, 0.14);
+  --pack-z4-border: rgba(220, 38, 38, 0.50);
+  --pack-zh: #b91c1c;
+  --pack-zh-soft: rgba(185, 28, 28, 0.16);
+  --pack-zh-border: rgba(185, 28, 28, 0.55);
 }
 
 [data-theme='nuit'] .night-tint,
@@ -3151,4 +3205,100 @@ html.ios-standalone .checklist-scroll {
   font-family: var(--font-mono);
   font-size: 0.69rem;
   opacity: 0.85;
+}
+
+/* =========================================================================
+   GUIDE SAC À DOS — ZONES COLORÉES ASSORTIES AUX LISTES
+   ========================================================================= */
+
+.pack-color-pin {
+  width: 24px;
+  height: 24px;
+  font-size: 0.76rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pack-zone-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.pack-zone-badge.is-sm {
+  width: 22px;
+  height: 22px;
+  font-size: 0.72rem;
+}
+
+.pack-active-callout {
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 9px 11px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.pack-jump-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pack-legend-btn {
+  border-width: 1.5px;
+}
+
+.pack-zone-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left-width: 4px;
+  scroll-margin-top: 10px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pack-zone-weight {
+  font-size: 0.73rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.pack-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.pack-item-row.is-done {
+  background: var(--bg-surface-grad);
 }

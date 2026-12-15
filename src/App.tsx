@@ -30,7 +30,7 @@ import { MapToolsView } from './components/MapToolsView';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 import { hydrateCatalog, readCachedCatalog } from './utils/catalogService';
 
-export const APP_VERSION = '2.7.1';
+export const APP_VERSION = '2.7.2';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
