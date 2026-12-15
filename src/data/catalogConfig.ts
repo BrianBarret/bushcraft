@@ -10,7 +10,7 @@ import { CatalogConfigMentions } from '../types';
  */
 export const GOOGLE_SHEET_ID: string =
   (import.meta.env.VITE_CATALOG_SHEET_ID as string | undefined)?.trim() ||
-  '1oc58N0ifshYtEaZMkaMhq_lmQ6duuZbq-fn8YvmyXNw';
+  '1ET6wtU8RdNDvQHAITbWeatyVHAU8on72osrkhxheP2g';
 
 export const CATALOG_SHEET_TABS = {
   products: 'Catalogue_Produits',
