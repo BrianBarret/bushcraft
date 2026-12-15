@@ -77,6 +77,12 @@
   --sketch-filter: grayscale(1) contrast(1.18) sepia(0.28);
   --sketch-blend: multiply;
 
+  /* Panneaux flottants carte plein écran (0 backdrop-filter) */
+  --float-bg: rgba(246, 238, 220, 0.97);
+  --float-shadow: 0 6px 20px rgba(43, 30, 16, 0.24);
+  --pulse-rgb: 180, 90, 16;
+  --sheen-color: rgba(255, 250, 232, 0.62);
+
   --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -153,6 +159,11 @@
   --sketch-plate-bg: #112a1d;
   --sketch-filter: grayscale(1) contrast(1.25) invert(1) sepia(0.30) hue-rotate(12deg) brightness(0.96);
   --sketch-blend: screen;
+
+  --float-bg: rgba(20, 48, 34, 0.97);
+  --float-shadow: 0 8px 24px rgba(0, 0, 0, 0.52);
+  --pulse-rgb: 216, 194, 116;
+  --sheen-color: rgba(236, 220, 150, 0.24);
 }
 
 /* THÈME 3 : NUIT (Vision nocturne rouge sur noir pur OLED) */
@@ -221,6 +232,11 @@
   --sketch-plate-bg: #070101;
   --sketch-filter: grayscale(1) contrast(1.30) invert(1) sepia(1) saturate(5.5) hue-rotate(-52deg) brightness(0.78);
   --sketch-blend: screen;
+
+  --float-bg: rgba(18, 3, 3, 0.97);
+  --float-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+  --pulse-rgb: 239, 68, 68;
+  --sheen-color: rgba(248, 113, 113, 0.20);
 }
 
 [data-theme='nuit'] .night-tint,
@@ -1482,6 +1498,126 @@ html.ios-standalone .checklist-scroll {
   gap: 8px;
 }
 
+/* Barre Poids sac & Répartition aérée (1 seule ligne garantie même en 356 px) */
+.pack-bar-wrap {
+  flex-shrink: 0;
+  padding: 8px 11px;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.pack-bar-card {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 13px;
+  background: var(--bg-surface-grad);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--card-highlight), 0 2px 6px rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.pack-bar-card:active {
+  transform: scale(0.99);
+}
+
+.pack-bar-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.pack-line {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.79rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pack-gauge-track {
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.pack-gauge-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.pack-cta-pill {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--accent-amber-soft);
+  border: 1px solid var(--accent-amber);
+  color: var(--accent-amber);
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* En-têtes de section discrets dans la checklist (Essentiels 5C / Reste) */
+.list-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 0;
+}
+
+.list-section-title {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent-amber);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.list-section-title.is-muted {
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.fivec-help-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--accent-amber);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fivec-explainer {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--accent-amber);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: var(--text-secondary);
+}
+
 .check-row {
   flex-shrink: 0;
   min-height: 76px;
@@ -1496,6 +1632,22 @@ html.ios-standalone .checklist-scroll {
   gap: 11px;
 }
 
+/* Variante 2 étages pour PrepChecklistView : badges pleine largeur sous le bloc titre/Choisir */
+.check-row.check-row-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  min-height: 0;
+  padding: 10px 11px;
+}
+
+.check-top-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
 .check-row.rain-item {
   border-color: var(--accent-sky-border);
   background: var(--accent-sky-soft);
@@ -1506,30 +1658,183 @@ html.ios-standalone .checklist-scroll {
 }
 
 .check-row.five-c {
+  position: relative;
+  overflow: hidden;
   border-color: var(--accent-amber);
   border-left: 4px solid var(--accent-amber);
   background: linear-gradient(95deg, var(--accent-amber-soft) 0%, var(--bg-surface) 78%);
 }
 
+/* Vague de brillance synchronisée gauche → droite sur les 5C non cochés */
+.check-row.five-c:not(.done)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 18%,
+    var(--sheen-color) 48%,
+    transparent 78%
+  );
+  transform: translateX(-120%);
+  animation: fiveCSheenWave 3.2s ease-in-out infinite;
+  z-index: 1;
+}
+
+.check-row.five-c > * {
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes fiveCSheenWave {
+  0% {
+    transform: translateX(-120%);
+  }
+  48% {
+    transform: translateX(130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
 .five-c-badge {
   display: inline-flex;
   align-items: center;
-  font-size: 0.63rem;
+  gap: 4px;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.03em;
-  padding: 2px 7px;
+  letter-spacing: 0.02em;
+  padding: 2px 9px;
   border-radius: 999px;
   background: var(--accent-amber);
   color: var(--accent-ink);
   white-space: nowrap;
+  max-width: 100%;
+}
+
+/* Pulsation douce par halo uniquement (0 grossissement, 0 chevauchement) */
+@keyframes gentleGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(var(--pulse-rgb), 0);
+  }
+}
+
+.five-c-badge.is-pulsing {
+  animation: gentleGlowPulse 1.85s ease-in-out infinite;
+}
+
+.check-row.done .five-c-badge.is-pulsing {
+  animation: none;
 }
 
 .check-meta-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   margin-top: 5px;
+}
+
+.check-row.check-row-stacked .check-meta-row {
+  margin-top: 0;
+  padding-left: 36px;
+}
+
+/* Modale de reprise de préparation du sac (0 backdrop-filter) */
+.prep-resume-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.prep-resume-btn-primary {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--accent-amber);
+  background: var(--accent-amber);
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-size: 0.88rem;
+  padding: 0 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.prep-resume-btn-secondary {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.84rem;
+  padding: 0 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.prep-resume-btn-link {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Pilules d'état des 5C dans la modale pense-bête terrain */
+.fivec-modal-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.fivec-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1.5px solid var(--border-subtle);
+  transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease;
+}
+
+.fivec-status-pill:active {
+  transform: scale(0.95);
+}
+
+.fivec-status-pill.is-ok {
+  background: var(--accent-emerald-soft);
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+}
+
+.fivec-status-pill.is-missing {
+  background: var(--accent-amber-soft);
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
 }
 
 .check-chip {
@@ -2003,20 +2308,427 @@ html.ios-standalone .checklist-scroll {
   }
 }
 
-.map-wrapper {
-  position: relative;
+/* =========================================================================
+   CARTE PLEIN ÉCRAN TOUT-EN-UN (0 SCROLL + ANTI-MASQUAGE HAUT/BAS)
+   ========================================================================= */
+.map-stage {
+  flex: 1 1 0%;
+  min-height: 0;
   width: 100%;
-  height: 390px;
-  border-radius: var(--radius-md);
+  position: relative;
   overflow: hidden;
-  border: 1px solid var(--border-subtle);
   background: #0d1610;
 }
 
-@media (min-width: 768px) {
-  .map-wrapper {
-    height: 460px;
+.map-stage .maplibregl-ctrl-bottom-left {
+  bottom: 70px;
+  left: 4px;
+  z-index: 11;
+  pointer-events: none;
+}
+
+.map-stage .maplibregl-ctrl-scale {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: #1e293b;
+  color: #0f172a;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 3px;
+}
+
+[data-theme='nuit'] .map-stage .maplibregl-ctrl-scale {
+  background: rgba(18, 3, 3, 0.88);
+  border-color: #ef4444;
+  color: #fca5a5;
+}
+
+/* Pilule Éphéméride 1 ligne + tiroir dépliable */
+.ephem-bar-wrap {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 24;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.ephem-pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--float-bg);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--float-shadow);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.ephem-drawer {
+  pointer-events: auto;
+  background: var(--float-bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 10px 12px;
+  box-shadow: var(--float-shadow);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: mapSlideDown 0.16s ease-out;
+}
+
+@keyframes mapSlideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mapSlideUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Rail rapide droit : GPS, Boussole, SOS */
+.quick-rail {
+  position: absolute;
+  right: 8px;
+  top: 50px;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  pointer-events: auto;
+  transition: opacity 0.15s ease;
+}
+
+.quick-rail.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.quick-fab {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--float-bg);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--float-shadow);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 0.12s ease;
+}
+
+.quick-fab:active {
+  transform: scale(0.94);
+}
+
+.quick-fab.is-sos {
+  background: var(--accent-rose);
+  border-color: var(--accent-rose);
+  color: #ffffff;
+  font-size: 12px;
+}
+
+/* Panneau contextuel anti-masquage (Auto Haut / Bas) */
+.smart-panel {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  z-index: 26;
+  background: var(--float-bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 10px 11px;
+  box-shadow: var(--float-shadow);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.smart-panel.pos-bottom {
+  bottom: 74px;
+  animation: mapSlideUp 0.16s ease-out;
+}
+
+.smart-panel.pos-top {
+  top: 48px;
+  animation: mapSlideDown 0.16s ease-out;
+}
+
+@media (min-width: 680px) {
+  .smart-panel {
+    max-width: 460px;
+    left: 50%;
+    right: auto;
+    width: calc(100% - 24px);
+    transform: translateX(-50%);
   }
+  .smart-panel.pos-bottom {
+    animation: none;
+  }
+  .smart-panel.pos-top {
+    animation: none;
+  }
+}
+
+.tap-invite-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--accent-amber-soft);
+  border: 1.5px dashed var(--accent-amber);
+  color: var(--text-primary);
+}
+
+.tap-invite-banner.is-coords {
+  background: var(--accent-sky-soft);
+  border-color: var(--accent-sky);
+}
+
+/* Dock bas 4 outils */
+.bottom-dock {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 25;
+  background: var(--float-bg);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 4px;
+  box-shadow: var(--float-shadow);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  pointer-events: auto;
+}
+
+@media (min-width: 680px) {
+  .bottom-dock {
+    max-width: 460px;
+    left: 50%;
+    right: auto;
+    width: calc(100% - 24px);
+    transform: translateX(-50%);
+  }
+}
+
+.dock-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 12px;
+  padding: 6px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  position: relative;
+  min-width: 0;
+}
+
+.dock-btn.active {
+  background: var(--accent-amber);
+  color: var(--accent-ink);
+  border-color: var(--accent-amber);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.dock-btn-count {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-subtle);
+}
+
+.dock-btn.active .dock-btn-count {
+  background: var(--accent-ink);
+  color: var(--accent-amber);
+  border-color: transparent;
+}
+
+/* Cadre visuel de téléchargement hors ligne */
+.offline-viewfinder {
+  position: absolute;
+  left: 16px;
+  right: 58px;
+  top: 56px;
+  bottom: 184px;
+  z-index: 12;
+  border: 2px dashed var(--accent-emerald);
+  border-radius: 14px;
+  background: rgba(77, 107, 42, 0.10);
+  pointer-events: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.offline-vf-badge {
+  background: var(--float-bg);
+  border: 1px solid var(--accent-emerald);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  box-shadow: var(--float-shadow);
+}
+
+/* Petits boutons et champs compacts dans les panneaux carte */
+.map-chip-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 6px 10px;
+  min-height: 32px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.map-chip-btn.is-primary {
+  background: var(--accent-amber);
+  border-color: var(--accent-amber);
+  color: var(--accent-ink);
+}
+
+.map-chip-btn.is-danger {
+  background: var(--bg-surface);
+  color: var(--accent-rose);
+  padding: 5px 8px;
+}
+
+.map-chip-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.map-type-chip {
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-type-chip.active {
+  border-color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+}
+
+.map-panel-input {
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  padding: 0 10px;
+  font-size: 13px;
+  width: 100%;
+  min-width: 0;
+  outline: none;
+}
+
+.map-toast {
+  position: absolute;
+  left: 50%;
+  top: 50px;
+  transform: translateX(-50%);
+  z-index: 35;
+  background: var(--accent-emerald);
+  color: var(--accent-ink);
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: var(--float-shadow);
+  white-space: nowrap;
+  max-width: calc(100% - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  animation: mapSlideDown 0.16s ease-out;
+}
+
+/* Marqueur point touché pulsant sur la carte */
+.tap-pin-pulse {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid var(--accent-amber);
+  background: rgba(180, 90, 16, 0.22);
+  box-shadow: 0 0 0 6px rgba(180, 90, 16, 0.16);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.tap-pin-pulse.is-coords {
+  border-color: var(--accent-sky);
+  background: rgba(21, 88, 166, 0.22);
+  box-shadow: 0 0 0 6px rgba(21, 88, 166, 0.18);
+}
+
+.tap-pin-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+}
+
+.tap-pin-pulse.is-coords .tap-pin-dot {
+  background: var(--accent-sky);
 }
 
 .sos-overlay {
@@ -2031,20 +2743,6 @@ html.ios-standalone .checklist-scroll {
   padding: 24px;
   text-align: center;
   transition: background 0.08s linear;
-}
-
-/* Barre d'actions Carte + Modale Boussole carrée (règle #7 pwa-mobile-terrain : 0 backdrop-filter) */
-.map-action-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.map-action-grid .btn {
-  padding: 0 8px;
-  font-size: 0.79rem;
-  min-width: 0;
-  white-space: nowrap;
 }
 
 .compass-modal-backdrop {

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BookOpen, Check, Download, Palette, Sunset, X } from 'lucide-react';
 import {
   BivouacEnv,
+  ChecklistCategoryId,
   ChoiceGuideData,
   EvacCategoryId,
   EvacDuration,
@@ -14,6 +15,7 @@ import {
   ThemeId,
   Waypoint
 } from './types';
+import { CHECKLIST_CATEGORIES, PREP_ITEMS } from './data/preparation';
 import { HomeView } from './components/HomeView';
 import { ChoiceGuideView, PrepChecklistView } from './components/PrepChecklistView';
 import { PackGuideView } from './components/PackGuideView';
@@ -26,7 +28,7 @@ import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 
-export const APP_VERSION = '2.6.2';
+export const APP_VERSION = '2.6.6';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
@@ -77,6 +79,14 @@ const PAGE_TITLES: Record<PageId, string> = {
   knots: 'Les 12 Nœuds',
   map: 'GPS & Carte Topo'
 };
+
+const PREP_PAGE_TO_CAT: Partial<Record<PageId, ChecklistCategoryId>> = {
+  'checklist-materiel': 'materiel',
+  'checklist-vetements': 'vetements',
+  'checklist-alimentation': 'alimentation'
+};
+
+const FIELD_PAGES: PageId[] = ['tarp', 'fire', 'water', 'knots', 'map'];
 
 const EVAC_PAGE_TO_CAT: Partial<Record<PageId, EvacCategoryId>> = {
   'checklist-evac-eau': 'evac-eau',
@@ -138,11 +148,12 @@ export const App: React.FC = () => {
   });
 
   const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>(() =>
-    loadJSON<Record<string, boolean>>(STORAGE_KEYS.prepChecked, {
-      'mat-sac': true,
-      'mat-couteau': true
-    })
+    loadJSON<Record<string, boolean>>(STORAGE_KEYS.prepChecked, {})
   );
+  const [prepResumePromptHandled, setPrepResumePromptHandled] = useState<boolean>(false);
+  const [prepResumeModalCat, setPrepResumeModalCat] = useState<ChecklistCategoryId | null>(null);
+  const [fiveCReminderShown, setFiveCReminderShown] = useState<boolean>(false);
+  const [fiveCReminderOpen, setFiveCReminderOpen] = useState<boolean>(false);
 
   const [activeGuideItem, setActiveGuideItem] = useState<ChoiceGuideData | null>(null);
   const [highlightTermId, setHighlightTermId] = useState<string | null>(null);
@@ -178,6 +189,7 @@ export const App: React.FC = () => {
 
   const [pendingScenario, setPendingScenario] = useState<ScenarioId | null>(null);
   const [pendingKnotId, setPendingKnotId] = useState<string | null>(null);
+  const [ephemToggleSignal, setEphemToggleSignal] = useState<number>(0);
 
   // Sync thème + meta theme-color
   useEffect(() => {
@@ -260,6 +272,22 @@ export const App: React.FC = () => {
   );
 
   const navigateTo = (page: PageId) => {
+    const prepCat = PREP_PAGE_TO_CAT[page];
+    if (prepCat && !prepResumePromptHandled) {
+      const hasAnyPrepChecked = PREP_ITEMS.some((it) => Boolean(checkedIds[it.id]));
+      if (hasAnyPrepChecked) {
+        setPrepResumeModalCat(prepCat);
+        setPrepResumePromptHandled(true);
+      }
+    }
+    if (FIELD_PAGES.includes(page) && !fiveCReminderShown) {
+      const hasAnyPrepChecked = PREP_ITEMS.some((it) => Boolean(checkedIds[it.id]));
+      const hasMissingFiveC = PREP_ITEMS.some((it) => Boolean(it.fiveC) && !checkedIds[it.id]);
+      if (hasAnyPrepChecked && hasMissingFiveC) {
+        setFiveCReminderOpen(true);
+        setFiveCReminderShown(true);
+      }
+    }
     setPageStack((prev) => {
       if (prev[prev.length - 1] === page) return prev;
       if (page === 'home') return ['home'];
@@ -282,6 +310,9 @@ export const App: React.FC = () => {
   };
 
   const togglePrepItem = (id: string) => {
+    if (!prepResumePromptHandled && PREP_ITEMS.some((it) => it.id === id)) {
+      setPrepResumePromptHandled(true);
+    }
     setCheckedIds((prev) => {
       const next = { ...prev, [id]: !prev[id] };
       localStorage.setItem(STORAGE_KEYS.prepChecked, JSON.stringify(next));
@@ -517,15 +548,14 @@ export const App: React.FC = () => {
       )}
 
       {currentPage === 'map' && (
-        <div className="page-scroll">
-          <MapToolsView
-            position={position}
-            onUpdatePosition={setPosition}
-            waypoints={waypoints}
-            onAddWaypoint={addWaypoint}
-            onDeleteWaypoint={deleteWaypoint}
-          />
-        </div>
+        <MapToolsView
+          position={position}
+          onUpdatePosition={setPosition}
+          waypoints={waypoints}
+          onAddWaypoint={addWaypoint}
+          onDeleteWaypoint={deleteWaypoint}
+          ephemToggleSignal={ephemToggleSignal}
+        />
       )}
 
       {/* PIED DE PAGE AFFINÉ : LEXIQUE + HORS LIGNE ✓ + HEURE DE COUCHER */}
@@ -551,7 +581,13 @@ export const App: React.FC = () => {
         <button
           type="button"
           className="sunset-pill"
-          onClick={() => navigateTo('map')}
+          onClick={() => {
+            if (currentPage === 'map') {
+              setEphemToggleSignal((n) => n + 1);
+            } else {
+              navigateTo('map');
+            }
+          }}
           title="Ouvrir l’éphéméride solaire et la carte GPS"
         >
           <Sunset size={14} />
@@ -622,6 +658,165 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Modale 1×/session : Reprendre la préparation du sac ou Nouveau sac (uniquement Préparation) */}
+      {prepResumeModalCat && (() => {
+        const catMeta = CHECKLIST_CATEGORIES.find((c) => c.id === prepResumeModalCat);
+        const catTitle = catMeta ? catMeta.title : 'cette liste';
+        const prepTotalChecked = PREP_ITEMS.filter((it) => Boolean(checkedIds[it.id])).length;
+        const catItemIds = PREP_ITEMS.filter((it) => it.category === prepResumeModalCat).map((it) => it.id);
+        const catCheckedCount = catItemIds.filter((id) => Boolean(checkedIds[id])).length;
+
+        return (
+          <div
+            className="theme-modal-backdrop"
+            onClick={() => setPrepResumeModalCat(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Reprendre la préparation du sac"
+          >
+            <div className="theme-modal-card" onClick={(e) => e.stopPropagation()}>
+              <div className="theme-modal-title">🎒 Préparation du sac en cours</div>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '0.84rem',
+                  lineHeight: 1.45,
+                  color: 'var(--text-secondary)',
+                  textAlign: 'center'
+                }}
+              >
+                Tu as déjà <strong style={{ color: 'var(--text-primary)' }}>{prepTotalChecked}</strong>{' '}
+                objet{prepTotalChecked > 1 ? 's' : ''} coché{prepTotalChecked > 1 ? 's' : ''}
+                {catCheckedCount > 0 ? ` (dont ${catCheckedCount} dans ${catTitle})` : ''}.
+              </p>
+
+              <div className="prep-resume-actions">
+                <button
+                  type="button"
+                  className="prep-resume-btn-primary"
+                  onClick={() => setPrepResumeModalCat(null)}
+                >
+                  <Check size={16} strokeWidth={3} />
+                  Reprendre mon sac
+                </button>
+
+                <button
+                  type="button"
+                  className="prep-resume-btn-secondary"
+                  onClick={() => {
+                    resetPrepCategory(PREP_ITEMS.map((it) => it.id));
+                    setPrepResumeModalCat(null);
+                  }}
+                >
+                  🎒 Nouveau sac (vider les 3 listes)
+                </button>
+
+                {catCheckedCount > 0 && (
+                  <button
+                    type="button"
+                    className="prep-resume-btn-link"
+                    onClick={() => {
+                      resetPrepCategory(catItemIds);
+                      setPrepResumeModalCat(null);
+                    }}
+                  >
+                    ↺ Vider uniquement « {catTitle} »
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Modale 1×/session : Pense-bête 5C à l'ouverture d'un module terrain (si préparation entamée et 5C incomplet) */}
+      {fiveCReminderOpen && (() => {
+        const fiveCItems = PREP_ITEMS.filter((it) => Boolean(it.fiveC));
+        const missingItems = fiveCItems.filter((it) => !checkedIds[it.id]);
+        const targetChecklistPage: PageId = missingItems.some((it) => it.category === 'materiel')
+          ? 'checklist-materiel'
+          : 'checklist-alimentation';
+
+        return (
+          <div
+            className="theme-modal-backdrop"
+            onClick={() => setFiveCReminderOpen(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Vérification des 5C avant la sortie"
+          >
+            <div className="theme-modal-card" onClick={(e) => e.stopPropagation()}>
+              <div className="theme-modal-title">★ Pense-bête terrain : tes 5C</div>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: '0.83rem',
+                  lineHeight: 1.45,
+                  color: 'var(--text-secondary)',
+                  textAlign: 'center'
+                }}
+              >
+                {missingItems.length > 0
+                  ? 'Avant de partir sur le terrain, vérifie que tes 5 indispensables sont bien prêts (touche pour cocher) :'
+                  : 'Parfait ! Tes 5 indispensables (5C) sont tous cochés et prêts pour la sortie.'}
+              </p>
+
+              <div className="fivec-modal-grid">
+                {fiveCItems.map((it) => {
+                  const ok = Boolean(checkedIds[it.id]);
+                  return (
+                    <button
+                      key={it.id}
+                      type="button"
+                      className={`fivec-status-pill ${ok ? 'is-ok' : 'is-missing'}`}
+                      onClick={() => togglePrepItem(it.id)}
+                      aria-pressed={ok}
+                    >
+                      <span>{ok ? '✓' : '⚠'}</span>
+                      <span>{it.fiveC}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="prep-resume-actions">
+                {missingItems.length > 0 ? (
+                  <>
+                    <button
+                      type="button"
+                      className="prep-resume-btn-primary"
+                      onClick={() => {
+                        setFiveCReminderOpen(false);
+                        setPrepResumePromptHandled(true);
+                        navigateTo(targetChecklistPage);
+                      }}
+                    >
+                      🎒 Vérifier ma checklist
+                    </button>
+                    <button
+                      type="button"
+                      className="prep-resume-btn-secondary"
+                      onClick={() => setFiveCReminderOpen(false)}
+                    >
+                      Continuer ici
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="prep-resume-btn-primary"
+                    onClick={() => setFiveCReminderOpen(false)}
+                  >
+                    <Check size={16} strokeWidth={3} />
+                    Parfait, continuer
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Modale d'aide installation iOS / Android (sans backdrop-filter) */}
       {showInstallHelp && (
