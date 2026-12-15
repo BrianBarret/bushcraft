@@ -167,12 +167,12 @@ const TARP_CONFIGS: TarpConfig[] = [
     treesNeeded: 'Aucun arbre (arceaux)',
     stakesNeeded: '4 à 8 piquets / pierres',
     ridgelineHeight: 'Hauteur d’arceaux (~1 m)',
-    imageFile: 'svg:tente',
+    imageFile: 'illustrations/tarp-tente.jpg',
     caption: 'ARCEAUX CROISÉS • PROFIL BAS FACE AU VENT + HAUBANS',
     openCompatible: true,
     knotsUsed: [
-      { num: 1, id: 'tautline-hitch', name: 'Nœud Tendeur', openLabel: 'du Nœud Tendeur', role: 'Haubans anti-rafales', px: 14, py: 78, tx: 27, ty: 78 },
-      { num: 2, id: 'bowline', name: 'Nœud de Chaise', openLabel: 'du Nœud de Chaise', role: 'Boucle fixe sur boucle tente', px: 86, py: 72, tx: 73, ty: 74 }
+      { num: 1, id: 'tautline-hitch', name: 'Nœud Tendeur', openLabel: 'du Nœud Tendeur', role: 'Haubans anti-rafales', px: 8, py: 47, tx: 13.5, ty: 60.5 },
+      { num: 2, id: 'bowline', name: 'Nœud de Chaise', openLabel: 'du Nœud de Chaise', role: 'Boucle fixe sur boucle tente', px: 83, py: 28, tx: 71.5, ty: 39 }
     ],
     steps: [
       'Dégage le sol (cailloux, épines, branches) et pose d’abord un tapis de protection (footprint / bâche fine) replié sous la chambre.',
@@ -183,47 +183,6 @@ const TARP_CONFIGS: TarpConfig[] = [
     proTip: 'Sur terrain rocheux ou sableux, utilise des nœuds réglables pour faire le tour de grosses pierres ou de sacs remplis de sable à la place des piquets.'
   }
 ];
-
-/** Croquis technique monochrome encre pour la tente autoportante (aligné style gravure) */
-const TentTechnicalSketch: React.FC = () => (
-  <svg
-    className="sketch-svg"
-    viewBox="0 0 380 214"
-    style={{ width: '100%', height: 'auto', display: 'block', background: '#ffffff' }}
-  >
-    {/* Sol rocheux / sableux léger */}
-    <path d="M22 172 Q190 165 358 172" fill="none" stroke="#222" strokeWidth="1.2" />
-    <path d="M40 176 L72 176 M140 178 L188 178 M290 175 L325 175" stroke="#666" strokeWidth="0.9" />
-    {/* Cailloux */}
-    <path d="M62 170 L68 163 L80 164 L84 170 Z" fill="#f3f3f3" stroke="#222" strokeWidth="1.2" />
-    <path d="M302 171 L310 162 L326 164 L330 171 Z" fill="#f3f3f3" stroke="#222" strokeWidth="1.2" />
-
-    {/* Vecteurs vent côté profil bas */}
-    <g stroke="#555" strokeWidth="1.1" fill="none" strokeLinecap="round">
-      <path d="M18 92 Q42 89 62 94" />
-      <path d="M24 108 Q48 106 66 110" />
-    </g>
-
-    {/* Tente dôme / tunnel profilée */}
-    {/* Pan arrière */}
-    <path d="M108 168 Q138 66 206 64 Q256 66 276 168 Z" fill="#ececec" stroke="#1a1a1a" strokeWidth="1.5" />
-    {/* Porte ouverte / abside */}
-    <path d="M108 168 Q128 84 190 66 Q220 96 226 168 Z" fill="#ffffff" stroke="#1a1a1a" strokeWidth="1.6" />
-    {/* Entrée sombre intérieure */}
-    <path d="M150 168 Q162 112 186 102 Q204 118 208 168 Z" fill="#d8d8d8" stroke="#1a1a1a" strokeWidth="1.3" />
-    {/* Arceaux croisés */}
-    <path d="M108 168 Q170 46 276 168" fill="none" stroke="#111" strokeWidth="2.2" />
-    <path d="M154 168 Q195 52 248 168" fill="none" stroke="#111" strokeWidth="1.7" strokeDasharray="4 2" />
-    {/* Ouïe de ventilation haute */}
-    <path d="M186 68 L208 72 L204 82 L184 78 Z" fill="#cfcfcf" stroke="#111" strokeWidth="1.1" />
-
-    {/* Haubans latéraux vers piquets / pierres */}
-    <line x1="126" y1="118" x2="74" y2="165" stroke="#111" strokeWidth="1.4" />
-    <line x1="252" y1="116" x2="314" y2="164" stroke="#111" strokeWidth="1.4" />
-    {/* Piquet gauche incliné */}
-    <line x1="70" y1="158" x2="77" y2="176" stroke="#111" strokeWidth="2.8" strokeLinecap="round" />
-  </svg>
-);
 
 const CAMP_CHECKLIST_FORET = [
   { title: '1. Lever les yeux (Widowmakers)', desc: 'Aucune branche morte suspendue, ni arbre pourri ou penché au-dessus du tarp.' },
@@ -332,11 +291,7 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
         {/* Gravure technique + repères numérotés interactifs en marge */}
         <div className="sketch-plate">
           <div className="sketch-stage">
-            {imgPath === 'svg:tente' ? (
-              <TentTechnicalSketch />
-            ) : (
-              <img src={`${baseUrl}${imgPath}`} alt={active.name} />
-            )}
+            <img src={`${baseUrl}${imgPath}`} alt={active.name} />
             <svg className="callout-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               {pins.map((k) => (
                 <g key={k.num}>
