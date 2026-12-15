@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync-catalog": "node scripts/sync-catalog.mjs",
+    "check-links": "node scripts/check-links.mjs"
   },
   "keywords": ["bushcraft", "pwa", "offline", "maplibre", "knots"],
   "author": "",
