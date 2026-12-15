@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-15T21:12:06.092Z",
+  "generatedAt": "2026-12-15T22:45:49.122Z",
   "source": "snapshot",
   "config": {
     "transparencyNotice": "Ordres de prix indicatifs. Sélection indépendante orientée terrain, fiabilité et rapport poids/durabilité.",
@@ -122,7 +122,21 @@
       "verifiedAt": "2026-12-15"
     },
     {
-      "id": "p-6-ali-filtre-essentiel",
+      "id": "p-6-mat-couteau-reference",
+      "itemIds": [
+        "mat-couteau"
+      ],
+      "subGroup": "Scie pliante",
+      "tier": "reference",
+      "brand": "Silky",
+      "name": "Gomboy 210 (denture moyenne)",
+      "why": "Coupe japonaise ultra-rapide et nette sur bois sec comme vert, lame remplaçable de précision.",
+      "priceHint": "~55–68 €",
+      "weightG": 235,
+      "links": []
+    },
+    {
+      "id": "p-7-ali-filtre-essentiel",
       "itemIds": [
         "ali-filtre",
         "ev-eau-filtre"
@@ -143,7 +157,7 @@
       "verifiedAt": "2026-12-15"
     },
     {
-      "id": "p-7-ali-filtre-equilibre",
+      "id": "p-8-ali-filtre-equilibre",
       "itemIds": [
         "ali-filtre",
         "ev-eau-filtre"
@@ -164,7 +178,7 @@
       "verifiedAt": "2026-12-15"
     },
     {
-      "id": "p-8-ali-filtre-reference",
+      "id": "p-9-ali-filtre-reference",
       "itemIds": [
         "ali-filtre",
         "ev-eau-filtre"
@@ -183,6 +197,1994 @@
         }
       ],
       "verifiedAt": "2026-12-15"
+    },
+    {
+      "id": "p-10-mat-feu-essentiel",
+      "itemIds": [
+        "mat-feu",
+        "ev-feu"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Pierre à feu (Firesteel) + briquet Bic",
+      "why": "Simple, économique et fiable : la base double allumage pour démarrer un feu par tout temps.",
+      "priceHint": "~8–12 €",
+      "weightG": 55,
+      "links": []
+    },
+    {
+      "id": "p-11-mat-feu-equilibre",
+      "itemIds": [
+        "mat-feu",
+        "ev-feu"
+      ],
+      "tier": "equilibre",
+      "brand": "Light My Fire",
+      "name": "Swedish FireSteel Bio Army (12 000 coups)",
+      "why": "Tige épaisse 9,5 mm, étincelles à 3 000 °C même sous la pluie, grattoir + sifflet intégré.",
+      "priceHint": "~18–24 €",
+      "weightG": 58,
+      "links": []
+    },
+    {
+      "id": "p-12-mat-feu-reference",
+      "itemIds": [
+        "mat-feu",
+        "ev-feu"
+      ],
+      "tier": "reference",
+      "brand": "Exotac",
+      "name": "fireROD XL (boîtier alu étanche)",
+      "why": "Corps aluminium usiné indestructible, compartiment amadou étanche intégré et tige remplaçable.",
+      "priceHint": "~40–50 €",
+      "weightG": 60,
+      "links": []
+    },
+    {
+      "id": "p-13-mat-abri-essentiel",
+      "itemIds": [
+        "mat-abri",
+        "ev-tarp-sol"
+      ],
+      "subGroup": "Tarp 3×3 m",
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Tarp Trek MT900 (2,85 × 2,9 m)",
+      "why": "Léger, compact et très abordable : parfait pour découvrir le bivouac sous tarp sans se ruiner.",
+      "priceHint": "~40–45 €",
+      "weightG": 495,
+      "links": []
+    },
+    {
+      "id": "p-14-mat-abri-equilibre",
+      "itemIds": [
+        "mat-abri",
+        "ev-tarp-sol"
+      ],
+      "subGroup": "Tarp 3×3 m",
+      "tier": "equilibre",
+      "brand": "DD Hammocks",
+      "name": "DD Tarp 3×3 m (19 points d'attache)",
+      "why": "Le grand classique bushcraft : 19 boucles renforcées pour tous les montages (A-frame, diamant, pyramide).",
+      "priceHint": "~55–65 €",
+      "weightG": 790,
+      "links": []
+    },
+    {
+      "id": "p-15-mat-abri-reference",
+      "itemIds": [
+        "mat-abri",
+        "ev-tarp-sol"
+      ],
+      "subGroup": "Tarp 3×3 m",
+      "tier": "reference",
+      "brand": "Aqua Quest",
+      "name": "Guide Sil 3×3 m (imperméabilité 5 000 mm)",
+      "why": "Nylon ripstop siliconé léger, ultra-étanche et 19 points renforcés taillés pour durer des années.",
+      "priceHint": "~110–130 €",
+      "weightG": 770,
+      "links": []
+    },
+    {
+      "id": "p-16-mat-abri-essentiel",
+      "itemIds": [
+        "mat-abri"
+      ],
+      "subGroup": "Tente légère",
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Tente Trek MT100 (1 ou 2 places)",
+      "why": "Autoportante simple à monter, robuste et imbattable pour débuter protégé du vent et des insectes.",
+      "priceHint": "~100–130 €",
+      "weightG": 1950,
+      "links": []
+    },
+    {
+      "id": "p-17-mat-abri-equilibre",
+      "itemIds": [
+        "mat-abri"
+      ],
+      "subGroup": "Tente légère",
+      "tier": "equilibre",
+      "brand": "Forclaz",
+      "name": "Tente Trek MT900 (1 ou 2 places)",
+      "why": "Excellent compromis poids/espace/prix avec arceaux alu DAC et vraie abside pour le sac.",
+      "priceHint": "~170–210 €",
+      "weightG": 1430,
+      "links": []
+    },
+    {
+      "id": "p-18-mat-abri-reference",
+      "itemIds": [
+        "mat-abri"
+      ],
+      "subGroup": "Tente légère",
+      "tier": "reference",
+      "brand": "MSR",
+      "name": "Hubba NX / Hubba Hubba NX",
+      "why": "La référence 3 saisons légère et habitable, fiable dans le vent et réparable sur le long terme.",
+      "priceHint": "~420–520 €",
+      "weightG": 1290,
+      "links": []
+    },
+    {
+      "id": "p-19-mat-paracorde-essentiel",
+      "itemIds": [
+        "mat-paracorde"
+      ],
+      "tier": "essentiel",
+      "brand": "Mil-Tec",
+      "name": "Paracorde 550 Type III (15 m, orange/fluo)",
+      "why": "7 brins intérieurs, couleur vive repérable de nuit au sol pour ne pas trébucher dans les haubans.",
+      "priceHint": "~8–12 €",
+      "weightG": 115,
+      "links": []
+    },
+    {
+      "id": "p-20-mat-paracorde-equilibre",
+      "itemIds": [
+        "mat-paracorde"
+      ],
+      "tier": "equilibre",
+      "brand": "Atwood Rope",
+      "name": "Paracord 550 Type III (30 m, 7 brins)",
+      "why": "Fabriquée aux USA, tressage régulier anti-effilochage, résistance réelle 250 kg.",
+      "priceHint": "~14–18 €",
+      "weightG": 135,
+      "links": []
+    },
+    {
+      "id": "p-21-mat-paracorde-reference",
+      "itemIds": [
+        "mat-paracorde"
+      ],
+      "tier": "reference",
+      "brand": "Bushmen",
+      "name": "Kit Ridgeline + haubans réfléchissants",
+      "why": "Système complet prêt à monter avec mousquetons/tendeurs rapides et fils réfléchissants de nuit.",
+      "priceHint": "~25–35 €",
+      "weightG": 140,
+      "links": []
+    },
+    {
+      "id": "p-22-mat-duvet-essentiel",
+      "itemIds": [
+        "mat-duvet"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "MT500 5 °C ou 10 °C (synthétique)",
+      "why": "Tolère bien l'humidité sous tarp et reste très abordable pour les premières nuits dehors.",
+      "priceHint": "~55–75 €",
+      "weightG": 1050,
+      "links": []
+    },
+    {
+      "id": "p-23-mat-duvet-equilibre",
+      "itemIds": [
+        "mat-duvet"
+      ],
+      "tier": "equilibre",
+      "brand": "Forclaz",
+      "name": "MT900 0 °C (duvet 800 cuin RDS)",
+      "why": "Rapport chaleur/poids/prix redoutable en 3 saisons : moins de 1 kg pour un vrai 0 °C confort.",
+      "priceHint": "~160–190 €",
+      "weightG": 945,
+      "links": []
+    },
+    {
+      "id": "p-24-mat-duvet-reference",
+      "itemIds": [
+        "mat-duvet"
+      ],
+      "tier": "reference",
+      "brand": "Cumulus",
+      "name": "Lite Line 400 (ou Sea to Summit Spark 0 °C)",
+      "why": "Duvet d'oie 850 cuin ultraléger et ultra-compressible (~700 g) conçu pour durer 10+ ans.",
+      "priceHint": "~320–400 €",
+      "weightG": 705,
+      "links": []
+    },
+    {
+      "id": "p-25-mat-matelas-essentiel",
+      "itemIds": [
+        "mat-matelas"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "MT500 Mousse pliable accordéon (R 2,1)",
+      "why": "Increvable, zéro risque de crevaison, se déplie en 2 secondes et sert de siège autour du camp.",
+      "priceHint": "~20–25 €",
+      "weightG": 370,
+      "links": []
+    },
+    {
+      "id": "p-26-mat-matelas-equilibre",
+      "itemIds": [
+        "mat-matelas"
+      ],
+      "tier": "equilibre",
+      "brand": "Forclaz",
+      "name": "MT500 Air Isolé (R 3,3)",
+      "why": "Compact comme une gourde, vrai confort latéral et isolation suffisante du printemps à l'automne.",
+      "priceHint": "~65–80 €",
+      "weightG": 510,
+      "links": []
+    },
+    {
+      "id": "p-27-mat-matelas-reference",
+      "itemIds": [
+        "mat-matelas"
+      ],
+      "tier": "reference",
+      "brand": "Therm-a-Rest",
+      "name": "NeoAir XLite NXT (R 4,5)",
+      "why": "La référence mondiale 3–4 saisons : 370 g seulement pour une isolation sol exceptionnelle (R 4,5).",
+      "priceHint": "~210–240 €",
+      "weightG": 370,
+      "links": []
+    },
+    {
+      "id": "p-28-mat-drybag-essentiel",
+      "itemIds": [
+        "mat-drybag"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Sac étanche ultraléger 15 L",
+      "why": "Protège efficacement le duvet et la tenue de nuit de la rosée et des averses pour petit prix.",
+      "priceHint": "~9–12 €",
+      "weightG": 65,
+      "links": []
+    },
+    {
+      "id": "p-29-mat-drybag-equilibre",
+      "itemIds": [
+        "mat-drybag"
+      ],
+      "tier": "equilibre",
+      "brand": "Sea to Summit",
+      "name": "Lightweight Dry Bag 13 L",
+      "why": "Nylon recyclé 70D très résistant à l'abrasion, fond ovale stable et boucle de rechange terrain.",
+      "priceHint": "~18–24 €",
+      "weightG": 80,
+      "links": []
+    },
+    {
+      "id": "p-30-mat-drybag-reference",
+      "itemIds": [
+        "mat-drybag"
+      ],
+      "tier": "reference",
+      "brand": "Ortlieb",
+      "name": "Dry-Bag PS10 12 L (avec valve)",
+      "why": "Étanchéité irréprochable soudée haute fréquence et valve d'évacuation d'air pour compresser le duvet.",
+      "priceHint": "~28–36 €",
+      "weightG": 70,
+      "links": []
+    },
+    {
+      "id": "p-31-mat-sac-essentiel",
+      "itemIds": [
+        "mat-sac",
+        "ev-sac-dos"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "MT100 Easyfit 50 L",
+      "why": "Réglage dorsal facile, bonne ceinture ventrale portante et solidité éprouvée sous 85 €.",
+      "priceHint": "~75–85 €",
+      "weightG": 1600,
+      "links": []
+    },
+    {
+      "id": "p-32-mat-sac-equilibre",
+      "itemIds": [
+        "mat-sac",
+        "ev-sac-dos"
+      ],
+      "tier": "equilibre",
+      "brand": "Forclaz",
+      "name": "MT500 Air 50+10 L (dos filet ventilé)",
+      "why": "Plus léger, dos tendu ultra-ventilé et accès frontal pratique pour attraper le fond de sac.",
+      "priceHint": "~120–145 €",
+      "weightG": 1350,
+      "links": []
+    },
+    {
+      "id": "p-33-mat-sac-reference",
+      "itemIds": [
+        "mat-sac",
+        "ev-sac-dos"
+      ],
+      "tier": "reference",
+      "brand": "Osprey",
+      "name": "Exos 48 (léger) ou Kestrel 48 (robuste)",
+      "why": "Portage haut de gamme, garantie à vie Osprey et excellent équilibre stabilité/poids.",
+      "priceHint": "~200–240 €",
+      "weightG": 1250,
+      "links": []
+    },
+    {
+      "id": "p-34-mat-frontale-essentiel",
+      "itemIds": [
+        "mat-frontale",
+        "ev-lampe"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "HL500 USB V3 (300 lm + LED rouge)",
+      "why": "Rechargeable USB-C, vrai mode lumière rouge et verrouillage anti-allumage dans le sac.",
+      "priceHint": "~25–30 €",
+      "weightG": 90,
+      "links": []
+    },
+    {
+      "id": "p-35-mat-frontale-equilibre",
+      "itemIds": [
+        "mat-frontale",
+        "ev-lampe"
+      ],
+      "tier": "equilibre",
+      "brand": "Petzl",
+      "name": "Actik Core (600 lm + LED rouge)",
+      "why": "Batterie rechargeable Core + compatible 3 piles AAA de secours, faisceau très homogène.",
+      "priceHint": "~65–75 €",
+      "weightG": 88,
+      "links": []
+    },
+    {
+      "id": "p-36-mat-frontale-reference",
+      "itemIds": [
+        "mat-frontale",
+        "ev-lampe"
+      ],
+      "tier": "reference",
+      "brand": "Petzl",
+      "name": "Swift RL (1 100 lm + Reactive Lighting)",
+      "why": "Adapte automatiquement sa puissance à ce que tu regardes (économie batterie) + LED rouge.",
+      "priceHint": "~105–120 €",
+      "weightG": 100,
+      "links": []
+    },
+    {
+      "id": "p-37-mat-powerbank-essentiel",
+      "itemIds": [
+        "mat-powerbank"
+      ],
+      "tier": "essentiel",
+      "brand": "Xiaomi",
+      "name": "Power Bank 10 000 mAh (22.5W USB-C)",
+      "why": "Fiable, compacte et économique : assure ~2 recharges complètes de smartphone sur le week-end.",
+      "priceHint": "~18–24 €",
+      "weightG": 220,
+      "links": []
+    },
+    {
+      "id": "p-38-mat-powerbank-equilibre",
+      "itemIds": [
+        "mat-powerbank"
+      ],
+      "tier": "equilibre",
+      "brand": "Anker",
+      "name": "PowerCore / Zolo 10 000 mAh USB-C",
+      "why": "Cellules durables, charge rapide stable et excellente tenue dans le temps.",
+      "priceHint": "~28–38 €",
+      "weightG": 200,
+      "links": []
+    },
+    {
+      "id": "p-39-mat-powerbank-reference",
+      "itemIds": [
+        "mat-powerbank"
+      ],
+      "tier": "reference",
+      "brand": "Nitecore",
+      "name": "NB10000 Gen 3 (coque carbone IPX5)",
+      "why": "La reine du bivouac léger : seulement 150 g, résistante aux éclaboussures et double USB-C.",
+      "priceHint": "~60–72 €",
+      "weightG": 150,
+      "links": []
+    },
+    {
+      "id": "p-40-mat-boussole-essentiel",
+      "itemIds": [
+        "mat-boussole",
+        "ev-carte-papier"
+      ],
+      "tier": "essentiel",
+      "brand": "Suunto",
+      "name": "A-10 NH (plaquette transparente)",
+      "why": "Simple, précise et fabriquée en Finlande : tout ce qu'il faut pour s'orienter sur carte IGN.",
+      "priceHint": "~20–26 €",
+      "weightG": 30,
+      "links": []
+    },
+    {
+      "id": "p-41-mat-boussole-equilibre",
+      "itemIds": [
+        "mat-boussole",
+        "ev-carte-papier"
+      ],
+      "tier": "equilibre",
+      "brand": "Silva",
+      "name": "Expedition 4 (règles 1:25k / 1:50k + loupe)",
+      "why": "Échelles IGN directes, repères lumineux de nuit et stabilité d'aiguille exemplaire.",
+      "priceHint": "~40–52 €",
+      "weightG": 36,
+      "links": []
+    },
+    {
+      "id": "p-42-mat-boussole-reference",
+      "itemIds": [
+        "mat-boussole",
+        "ev-carte-papier"
+      ],
+      "tier": "reference",
+      "brand": "Suunto",
+      "name": "MC-2 G (miroir de visée + aiguille globale)",
+      "why": "Visée ultra-précise au miroir, réglage déclinaison et fonctionnement sur tout le globe.",
+      "priceHint": "~75–90 €",
+      "weightG": 75,
+      "links": []
+    },
+    {
+      "id": "p-43-mat-couv-survie-essentiel",
+      "itemIds": [
+        "mat-couv-survie",
+        "ev-couv-survie"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Couverture de survie réutilisable",
+      "why": "Plus épaisse qu'un film jetable à 1 €, se plie facilement dans le rabat du sac pour 60 g.",
+      "priceHint": "~5–8 €",
+      "weightG": 60,
+      "links": []
+    },
+    {
+      "id": "p-44-mat-couv-survie-equilibre",
+      "itemIds": [
+        "mat-couv-survie",
+        "ev-couv-survie"
+      ],
+      "tier": "equilibre",
+      "brand": "SOL",
+      "name": "Heavy Duty Emergency Blanket",
+      "why": "Indéchirable même percée, silencieuse au vent et réutilisable comme tapis de sol ou abri d'urgence.",
+      "priceHint": "~14–18 €",
+      "weightG": 90,
+      "links": []
+    },
+    {
+      "id": "p-45-mat-couv-survie-reference",
+      "itemIds": [
+        "mat-couv-survie",
+        "ev-couv-survie"
+      ],
+      "tier": "reference",
+      "brand": "SOL",
+      "name": "Emergency Bivvy (sac thermique fermé)",
+      "why": "Format sac fermé coupe-vent qui ne s'envole pas la nuit et conserve 90 % de chaleur corporelle.",
+      "priceHint": "~24–32 €",
+      "weightG": 108,
+      "links": []
+    },
+    {
+      "id": "p-46-mat-batons-essentiel",
+      "itemIds": [
+        "mat-batons"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "MT500 (verrouillage clapet, jusqu'à 130 cm)",
+      "why": "Clapet externe fiable sous la pluie et hauteur 130 cm suffisante pour servir de mâts de tarp.",
+      "priceHint": "~30–40 €",
+      "weightG": 480,
+      "links": []
+    },
+    {
+      "id": "p-47-mat-batons-equilibre",
+      "itemIds": [
+        "mat-batons"
+      ],
+      "tier": "equilibre",
+      "brand": "Black Diamond",
+      "name": "Trail Back / Leki Makalu Lite (alu 7075)",
+      "why": "Aluminium robuste qui plie sans casser net, verrouillage FlickLock sûr et poignées confortables.",
+      "priceHint": "~85–115 €",
+      "weightG": 480,
+      "links": []
+    },
+    {
+      "id": "p-48-mat-batons-reference",
+      "itemIds": [
+        "mat-batons"
+      ],
+      "tier": "reference",
+      "brand": "Black Diamond",
+      "name": "Alpine Carbon Cork (ou Leki Makalu FX Carbon)",
+      "why": "Carbone léger + poignée liège anti-transpiration, ultra-fiables en montagne comme en montage tarp.",
+      "priceHint": "~165–195 €",
+      "weightG": 470,
+      "links": []
+    },
+    {
+      "id": "p-49-mat-bivy-essentiel",
+      "itemIds": [
+        "mat-bivy"
+      ],
+      "tier": "essentiel",
+      "brand": "SOL",
+      "name": "Escape Lite Bivvy (respirant)",
+      "why": "Ajoute quelques degrés au duvet pour seulement 155 g tout en limitant la condensation.",
+      "priceHint": "~45–55 €",
+      "weightG": 155,
+      "links": []
+    },
+    {
+      "id": "p-50-mat-bivy-equilibre",
+      "itemIds": [
+        "mat-bivy"
+      ],
+      "tier": "equilibre",
+      "brand": "Snugpak",
+      "name": "Special Forces Bivvi Bag (ou SOL Escape)",
+      "why": "Tissu solide coupe-vent et déperlant, facile à enfiler sur un duvet 3 saisons sous tarp.",
+      "priceHint": "~75–95 €",
+      "weightG": 340,
+      "links": []
+    },
+    {
+      "id": "p-51-mat-bivy-reference",
+      "itemIds": [
+        "mat-bivy"
+      ],
+      "tier": "reference",
+      "brand": "Outdoor Research",
+      "name": "Helium Bivy (Pertex Shield)",
+      "why": "Vrai sur-sac imper-respirant avec arceau tête moustiquaire pour dormir partout sans tente.",
+      "priceHint": "~210–250 €",
+      "weightG": 448,
+      "links": []
+    },
+    {
+      "id": "p-52-mat-secours-essentiel",
+      "itemIds": [
+        "mat-secours",
+        "ev-trousse-sac"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Trousse premiers secours 100 + tire-tique",
+      "why": "Base légère prête à glisser dans la poche haute (à compléter avec Compeed et paracétamol).",
+      "priceHint": "~12–16 €",
+      "weightG": 120,
+      "links": []
+    },
+    {
+      "id": "p-53-mat-secours-equilibre",
+      "itemIds": [
+        "mat-secours",
+        "ev-trousse-sac"
+      ],
+      "tier": "equilibre",
+      "brand": "Lifesystems",
+      "name": "Light & Dry Micro / Nano First Aid Kit",
+      "why": "Pochette vraiment étanche ultra-compacte et contenu cohérent orienté randonnée/bivouac.",
+      "priceHint": "~25–35 €",
+      "weightG": 125,
+      "links": []
+    },
+    {
+      "id": "p-54-mat-secours-reference",
+      "itemIds": [
+        "mat-secours",
+        "ev-trousse-sac"
+      ],
+      "tier": "reference",
+      "brand": "Deuter",
+      "name": "First Aid Kit Active (ou Lifesystems Mountain)",
+      "why": "Trousse complète et très bien organisée pour les sorties engagées ou en duo/famille.",
+      "priceHint": "~40–55 €",
+      "weightG": 220,
+      "links": []
+    },
+    {
+      "id": "p-55-mat-raincover-essentiel",
+      "itemIds": [
+        "mat-raincover"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Housse de pluie renforcée 40–60 L (fluo)",
+      "why": "Robuste face aux branches, couleur haute visibilité et sangle ventrale anti-arrachement.",
+      "priceHint": "~12–15 €",
+      "weightG": 125,
+      "links": []
+    },
+    {
+      "id": "p-56-mat-raincover-equilibre",
+      "itemIds": [
+        "mat-raincover"
+      ],
+      "tier": "equilibre",
+      "brand": "Osprey",
+      "name": "Ultralight Raincover (M ou L)",
+      "why": "Très compacte, coutures parfaitement étanchées et maintien sûr par vent fort.",
+      "priceHint": "~30–38 €",
+      "weightG": 95,
+      "links": []
+    },
+    {
+      "id": "p-57-mat-raincover-reference",
+      "itemIds": [
+        "mat-raincover"
+      ],
+      "tier": "reference",
+      "brand": "Sea to Summit",
+      "name": "Ultra-Sil Pack Cover (Cordura 30D)",
+      "why": "Tissu Cordura siliconé sans coutures exposées, poids plume et durée de vie exceptionnelle.",
+      "priceHint": "~38–46 €",
+      "weightG": 113,
+      "links": []
+    },
+    {
+      "id": "p-58-mat-rain-tinder-essentiel",
+      "itemIds": [
+        "mat-rain-tinder"
+      ],
+      "tier": "essentiel",
+      "brand": "UCO",
+      "name": "Allumettes tempête étanches (boîte 25)",
+      "why": "Brûlent même trempées ou sous rafales pour sécuriser l'allumage quand le bois est humide.",
+      "priceHint": "~8–12 €",
+      "weightG": 50,
+      "links": []
+    },
+    {
+      "id": "p-59-mat-rain-tinder-equilibre",
+      "itemIds": [
+        "mat-rain-tinder"
+      ],
+      "tier": "equilibre",
+      "brand": "Light My Fire",
+      "name": "Tinder-on-a-Rope (bois gras fatwood)",
+      "why": "Bois de pin naturel ultra-résineux : quelques copeaux grattés au couteau prennent même mouillés.",
+      "priceHint": "~10–15 €",
+      "weightG": 70,
+      "links": []
+    },
+    {
+      "id": "p-60-mat-rain-tinder-reference",
+      "itemIds": [
+        "mat-rain-tinder"
+      ],
+      "tier": "reference",
+      "brand": "UCO",
+      "name": "Titan Stormproof Match Kit (boîtier étanche)",
+      "why": "Boîtier flottant hermétique + allumettes géantes qui brûlent 25 secondes même immergées.",
+      "priceHint": "~18–24 €",
+      "weightG": 75,
+      "links": []
+    },
+    {
+      "id": "p-61-mat-hygiene-essentiel",
+      "itemIds": [
+        "mat-hygiene"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Serviette microfibre S + savon biodégradable Pocket",
+      "why": "Minimaliste (< 75 g), sèche en 20 minutes et respecte les règles Leave No Trace.",
+      "priceHint": "~10–14 €",
+      "weightG": 75,
+      "links": []
+    },
+    {
+      "id": "p-62-mat-hygiene-equilibre",
+      "itemIds": [
+        "mat-hygiene"
+      ],
+      "tier": "equilibre",
+      "brand": "Sea to Summit",
+      "name": "Wilderness Wash 50 ml + Airlite Towel S",
+      "why": "Savon concentré multi-usage (corps/vaisselle) + serviette ultra-compacte qui tient dans le poing.",
+      "priceHint": "~20–26 €",
+      "weightG": 70,
+      "links": []
+    },
+    {
+      "id": "p-63-mat-hygiene-reference",
+      "itemIds": [
+        "mat-hygiene"
+      ],
+      "tier": "reference",
+      "brand": "Sea to Summit",
+      "name": "Kit hygiène UL + répulsif Insect Ecran tiques",
+      "why": "Protection complète (hygiène biodégradable + anti-tiques/moustiques efficace zones boisées).",
+      "priceHint": "~32–42 €",
+      "weightG": 105,
+      "links": []
+    },
+    {
+      "id": "p-64-vet-pluie-essentiel",
+      "itemIds": [
+        "vet-pluie"
+      ],
+      "subGroup": "Veste imperméable",
+      "tier": "essentiel",
+      "brand": "Quechua",
+      "name": "Veste imperméable MH500 (20 000 mm)",
+      "why": "Vraie membrane 3 couches avec zips d'aération sous les bras à prix imbattable.",
+      "priceHint": "~80–100 €",
+      "weightG": 430,
+      "links": []
+    },
+    {
+      "id": "p-65-vet-pluie-equilibre",
+      "itemIds": [
+        "vet-pluie"
+      ],
+      "subGroup": "Veste imperméable",
+      "tier": "equilibre",
+      "brand": "Patagonia",
+      "name": "Torrentshell 3L (membrane H2No)",
+      "why": "La référence rapport qualité/durabilité : coupe-vent, imperméable 3 couches et garantie Patagonia.",
+      "priceHint": "~170–200 €",
+      "weightG": 400,
+      "links": []
+    },
+    {
+      "id": "p-66-vet-pluie-reference",
+      "itemIds": [
+        "vet-pluie"
+      ],
+      "subGroup": "Veste imperméable",
+      "tier": "reference",
+      "brand": "Arc'teryx",
+      "name": "Beta Jacket (ou Millet Kamet Light GTX)",
+      "why": "Membrane Gore-Tex 3 couches très respirante et coupe technique faite pour encaisser les années.",
+      "priceHint": "~340–420 €",
+      "weightG": 340,
+      "links": []
+    },
+    {
+      "id": "p-67-vet-pluie-essentiel",
+      "itemIds": [
+        "vet-pluie",
+        "ev-poncho"
+      ],
+      "subGroup": "Poncho solide",
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Poncho Trek MT500 (couvre le sac)",
+      "why": "Solide, zippé devant et taillé pour couvrir toi + un sac à dos jusqu'à 60 L.",
+      "priceHint": "~25–30 €",
+      "weightG": 360,
+      "links": []
+    },
+    {
+      "id": "p-68-vet-pluie-equilibre",
+      "itemIds": [
+        "vet-pluie",
+        "ev-poncho"
+      ],
+      "subGroup": "Poncho solide",
+      "tier": "equilibre",
+      "brand": "Helikon-Tex",
+      "name": "US Model Poncho Ripstop (à œillets)",
+      "why": "Polyester ripstop épais muni d'œillets : protège de la pluie et se tend en abri tarp d'urgence.",
+      "priceHint": "~38–48 €",
+      "weightG": 450,
+      "links": []
+    },
+    {
+      "id": "p-69-vet-pluie-reference",
+      "itemIds": [
+        "vet-pluie",
+        "ev-poncho"
+      ],
+      "subGroup": "Poncho solide",
+      "tier": "reference",
+      "brand": "Sea to Summit",
+      "name": "Ultra-Sil Nano Tarp Poncho (15D)",
+      "why": "Seulement 230 g dans le sac, imperméable et utilisable en tarp d'appoint ultra-compact.",
+      "priceHint": "~95–115 €",
+      "weightG": 230,
+      "links": []
+    },
+    {
+      "id": "p-70-vet-mid-essentiel",
+      "itemIds": [
+        "vet-mid"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Polaire MH500 + Doudoune MT100 (ouate/duvet)",
+      "why": "Duo chaud, léger et abordable : polaire pour marcher, doudoune compacte pour le soir au camp.",
+      "priceHint": "~55–75 €",
+      "weightG": 330,
+      "links": []
+    },
+    {
+      "id": "p-71-vet-mid-equilibre",
+      "itemIds": [
+        "vet-mid"
+      ],
+      "tier": "equilibre",
+      "brand": "Rab",
+      "name": "Cirrus Flex 2.0 (doudoune synthétique)",
+      "why": "Garde sa chaleur même humide, panneaux stretch respirants et excellente finition terrain.",
+      "priceHint": "~140–175 €",
+      "weightG": 380,
+      "links": []
+    },
+    {
+      "id": "p-72-vet-mid-reference",
+      "itemIds": [
+        "vet-mid"
+      ],
+      "tier": "reference",
+      "brand": "Patagonia",
+      "name": "Nano Puff Hoody (ou Arc'teryx Atom Hoody)",
+      "why": "Isolation PrimaLoft Gold / Coreloft légendaire : coupe-vent, compressible et ultra-polyvalente.",
+      "priceHint": "~230–290 €",
+      "weightG": 360,
+      "links": []
+    },
+    {
+      "id": "p-73-vet-chaussures-essentiel",
+      "itemIds": [
+        "vet-chaussures"
+      ],
+      "tier": "essentiel",
+      "brand": "Quechua",
+      "name": "MH500 Mid + chaussettes Forclaz MT500 mérinos",
+      "why": "Accroche solide, bon maintien cheville et prix très doux pour débuter sans ampoules.",
+      "priceHint": "~80–100 €",
+      "links": []
+    },
+    {
+      "id": "p-74-vet-chaussures-equilibre",
+      "itemIds": [
+        "vet-chaussures"
+      ],
+      "tier": "equilibre",
+      "brand": "Salomon",
+      "name": "X Ultra 4 Mid GTX (ou Merrell Moab 3 Mid GTX)",
+      "why": "Légère, déroulé naturel du pied, pare-pierres efficace et membrane Gore-Tex éprouvée.",
+      "priceHint": "~145–175 €",
+      "links": []
+    },
+    {
+      "id": "p-75-vet-chaussures-reference",
+      "itemIds": [
+        "vet-chaussures"
+      ],
+      "tier": "reference",
+      "brand": "Lowa",
+      "name": "Renegade GTX Mid (ou Meindl Bhutan MFS)",
+      "why": "Cuir nubuck durable, confort immédiat sur longues marches et ressemelable sur plusieurs années.",
+      "priceHint": "~220–280 €",
+      "links": []
+    },
+    {
+      "id": "p-76-vet-base-essentiel",
+      "itemIds": [
+        "vet-base"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "T-shirt MT500 Laine Mérinos (190 g/m²)",
+      "why": "89 % laine mérinos, zéro odeur sur 2–3 jours et tarif imbattable pour éviter le coton.",
+      "priceHint": "~25–30 €",
+      "weightG": 155,
+      "links": []
+    },
+    {
+      "id": "p-77-vet-base-equilibre",
+      "itemIds": [
+        "vet-base"
+      ],
+      "tier": "equilibre",
+      "brand": "Icebreaker",
+      "name": "150 Tech Lite (ou Devold Breeze Merino)",
+      "why": "Fibre mérinos très douce (ne gratte pas), résiste mieux aux étincelles et régule été comme automne.",
+      "priceHint": "~65–80 €",
+      "weightG": 150,
+      "links": []
+    },
+    {
+      "id": "p-78-vet-base-reference",
+      "itemIds": [
+        "vet-base"
+      ],
+      "tier": "reference",
+      "brand": "Aclima",
+      "name": "WoolNet / WarmWool Crew Neck",
+      "why": "Référence nordique en mérinos pur : chaleur/respirabilité exceptionnelle en bivouac actif.",
+      "priceHint": "~90–115 €",
+      "weightG": 170,
+      "links": []
+    },
+    {
+      "id": "p-79-vet-pantalon-essentiel",
+      "itemIds": [
+        "vet-pantalon"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Pantalon Trek MT500 (renforcé)",
+      "why": "Tissu solide aux genoux/fesses, séchage rapide et poches pratiques à petit prix.",
+      "priceHint": "~40–50 €",
+      "weightG": 390,
+      "links": []
+    },
+    {
+      "id": "p-80-vet-pantalon-equilibre",
+      "itemIds": [
+        "vet-pantalon"
+      ],
+      "tier": "equilibre",
+      "brand": "Helikon-Tex",
+      "name": "OTP / UTP (ou Pinewood Caribou)",
+      "why": "Coupe terrain bushcraft robuste face aux ronces et étincelles, poches cargos bien pensées.",
+      "priceHint": "~95–125 €",
+      "weightG": 490,
+      "links": []
+    },
+    {
+      "id": "p-81-vet-pantalon-reference",
+      "itemIds": [
+        "vet-pantalon"
+      ],
+      "tier": "reference",
+      "brand": "Fjällräven",
+      "name": "Vidda Pro (tissu G-1000 cirable)",
+      "why": "Le pantalon bushcraft increvable : coupe-vent, résistant aux braises et renforts genoux doublés.",
+      "priceHint": "~190–215 €",
+      "weightG": 590,
+      "links": []
+    },
+    {
+      "id": "p-82-vet-tete-essentiel",
+      "itemIds": [
+        "vet-tete"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Bonnet + Tour de cou MT500 Mérinos",
+      "why": "Chaud même humide, léger et très abordable pour gagner plusieurs degrés la nuit dans le duvet.",
+      "priceHint": "~18–25 €",
+      "weightG": 95,
+      "links": []
+    },
+    {
+      "id": "p-83-vet-tete-equilibre",
+      "itemIds": [
+        "vet-tete"
+      ],
+      "tier": "equilibre",
+      "brand": "Buff",
+      "name": "Midweight Merino Wool + gants travail cuir fin",
+      "why": "Tour de cou 100 % mérinos polyvalent + gants fins pour manipuler bois et feu sans blessure.",
+      "priceHint": "~38–52 €",
+      "weightG": 125,
+      "links": []
+    },
+    {
+      "id": "p-84-vet-tete-reference",
+      "itemIds": [
+        "vet-tete"
+      ],
+      "tier": "reference",
+      "brand": "Icebreaker",
+      "name": "Pocket Hat + Buff Merino + gants cuir Mechanix",
+      "why": "Ensemble tête/mains ultra-durable, thermique et parfaitement adapté au travail du bois au camp.",
+      "priceHint": "~75–95 €",
+      "weightG": 150,
+      "links": []
+    },
+    {
+      "id": "p-85-vet-nuit-essentiel",
+      "itemIds": [
+        "vet-nuit",
+        "ev-tenue-rechange"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Haut + Collant MT500 Laine Mérinos",
+      "why": "Tenue sèche 100 % dédiée au sommeil en sac étanche : transforme le confort d'une nuit fraîche.",
+      "priceHint": "~55–70 €",
+      "weightG": 340,
+      "links": []
+    },
+    {
+      "id": "p-86-vet-nuit-equilibre",
+      "itemIds": [
+        "vet-nuit",
+        "ev-tenue-rechange"
+      ],
+      "tier": "equilibre",
+      "brand": "Icebreaker",
+      "name": "200 Oasis (haut + legging mérinos)",
+      "why": "Grammage 200 g/m² idéal 3 saisons, coutures plates zéro frottement et excellente durabilité.",
+      "priceHint": "~140–170 €",
+      "weightG": 360,
+      "links": []
+    },
+    {
+      "id": "p-87-vet-nuit-reference",
+      "itemIds": [
+        "vet-nuit",
+        "ev-tenue-rechange"
+      ],
+      "tier": "reference",
+      "brand": "Devold",
+      "name": "Expedition Merino 235 (double couche)",
+      "why": "Sous-vêtement grand froid ultra-chaud et respirant, référence des expéditions nordiques.",
+      "priceHint": "~180–220 €",
+      "weightG": 400,
+      "links": []
+    },
+    {
+      "id": "p-88-vet-surpantalon-essentiel",
+      "itemIds": [
+        "vet-surpantalon"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Sur-pantalon imperméable MT500",
+      "why": "Coupe la pluie et les fougères trempées sans alourdir le sac, facile à enfiler par-dessus.",
+      "priceHint": "~35–45 €",
+      "weightG": 210,
+      "links": []
+    },
+    {
+      "id": "p-89-vet-surpantalon-equilibre",
+      "itemIds": [
+        "vet-surpantalon"
+      ],
+      "tier": "equilibre",
+      "brand": "Rab",
+      "name": "Downpour Eco Pant (zips latéraux)",
+      "why": "Zips latéraux pratiques pour l'enfiler sans retirer les chaussures de rando, membrane respirante.",
+      "priceHint": "~95–115 €",
+      "weightG": 225,
+      "links": []
+    },
+    {
+      "id": "p-90-vet-surpantalon-reference",
+      "itemIds": [
+        "vet-surpantalon"
+      ],
+      "tier": "reference",
+      "brand": "Patagonia",
+      "name": "Torrentshell 3L Pant (ou Arc'teryx Beta Pant)",
+      "why": "Membrane 3 couches robuste et étanche longue durée pour les averses soutenues en terrain humide.",
+      "priceHint": "~145–260 €",
+      "weightG": 260,
+      "links": []
+    },
+    {
+      "id": "p-91-ali-eau-essentiel",
+      "itemIds": [
+        "ali-eau",
+        "ev-eau-portee"
+      ],
+      "tier": "essentiel",
+      "brand": "Quechua",
+      "name": "Gourde MH100 Inox simple paroi 1 L",
+      "why": "Inox simple paroi robuste (peut chauffer sur braises sans bouchon) à prix mini.",
+      "priceHint": "~12–15 €",
+      "weightG": 200,
+      "links": []
+    },
+    {
+      "id": "p-92-ali-eau-equilibre",
+      "itemIds": [
+        "ali-eau",
+        "ev-eau-portee"
+      ],
+      "tier": "equilibre",
+      "brand": "Klean Kanteen",
+      "name": "Classic 800 ml / 1,18 L (inox simple paroi)",
+      "why": "Inox alimentaire 18/8 sans revêtement intérieur, bouchon inox disponible et compatibilité feu direct.",
+      "priceHint": "~28–36 €",
+      "weightG": 215,
+      "links": []
+    },
+    {
+      "id": "p-93-ali-eau-reference",
+      "itemIds": [
+        "ali-eau",
+        "ev-eau-portee"
+      ],
+      "tier": "reference",
+      "brand": "Pathfinder",
+      "name": "Gourde bushcraft inox 1,1 L goulot large",
+      "why": "Conçue pour le feu de camp, goulot large facile à remplir en rivière et s'emboîte dans un quart.",
+      "priceHint": "~38–48 €",
+      "weightG": 260,
+      "links": []
+    },
+    {
+      "id": "p-94-ali-popote-essentiel",
+      "itemIds": [
+        "ali-popote",
+        "ev-quart-inox"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Popote inox MT500 1 personne (0,85 L)",
+      "why": "Inox solide compatible feu de bois/gaz, couvercle passoire et manche rabattable.",
+      "priceHint": "~18–22 €",
+      "weightG": 240,
+      "links": []
+    },
+    {
+      "id": "p-95-ali-popote-equilibre",
+      "itemIds": [
+        "ali-popote",
+        "ev-quart-inox"
+      ],
+      "tier": "equilibre",
+      "brand": "Tatonka",
+      "name": "Handle Mug 600 ml / 850 ml inox",
+      "why": "Quart inox épais quasi indestructible avec graduations intérieures, s'emboîte sur une gourde 1 L.",
+      "priceHint": "~24–32 €",
+      "weightG": 210,
+      "links": []
+    },
+    {
+      "id": "p-96-ali-popote-reference",
+      "itemIds": [
+        "ali-popote",
+        "ev-quart-inox"
+      ],
+      "tier": "reference",
+      "brand": "Toaks",
+      "name": "Titanium 750 ml Pot (avec couvercle)",
+      "why": "Seulement 103 g en titane pur, loge une cartouche gaz 100 g + mini réchaud à l'intérieur.",
+      "priceHint": "~42–52 €",
+      "weightG": 103,
+      "links": []
+    },
+    {
+      "id": "p-97-ali-rechaud-essentiel",
+      "itemIds": [
+        "ali-rechaud"
+      ],
+      "subGroup": "Réchaud gaz",
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Réchaud gaz MT100 (ou BRS-3000T)",
+      "why": "Ultra-compact, léger et économique : fait bouillir 500 ml d'eau en 3 minutes quand le feu est interdit.",
+      "priceHint": "~20–28 €",
+      "weightG": 75,
+      "links": []
+    },
+    {
+      "id": "p-98-ali-rechaud-equilibre",
+      "itemIds": [
+        "ali-rechaud"
+      ],
+      "subGroup": "Réchaud gaz",
+      "tier": "equilibre",
+      "brand": "MSR",
+      "name": "PocketRocket 2",
+      "why": "Fiabilité légendaire, flamme stable protégée du vent et pliage minuscule dans la popote.",
+      "priceHint": "~48–58 €",
+      "weightG": 73,
+      "links": []
+    },
+    {
+      "id": "p-99-ali-rechaud-reference",
+      "itemIds": [
+        "ali-rechaud"
+      ],
+      "subGroup": "Réchaud gaz",
+      "tier": "reference",
+      "brand": "Soto",
+      "name": "WindMaster (ou MSR PocketRocket Deluxe)",
+      "why": "Régulateur de pression performant par temps froid + brûleur concave qui résiste aux rafales.",
+      "priceHint": "~75–90 €",
+      "weightG": 87,
+      "links": []
+    },
+    {
+      "id": "p-100-ali-rechaud-essentiel",
+      "itemIds": [
+        "ali-rechaud"
+      ],
+      "subGroup": "Réchaud bois pliant",
+      "tier": "essentiel",
+      "brand": "Lixada",
+      "name": "Réchaud à bois pliant inox",
+      "why": "Zéro cartouche à transporter, se plie à plat et fonctionne aux brindilles là où le feu est autorisé.",
+      "priceHint": "~15–22 €",
+      "weightG": 180,
+      "links": []
+    },
+    {
+      "id": "p-101-ali-rechaud-equilibre",
+      "itemIds": [
+        "ali-rechaud"
+      ],
+      "subGroup": "Réchaud bois pliant",
+      "tier": "equilibre",
+      "brand": "Bushcraft Essentials",
+      "name": "Bushbox LF (inox, fabriqué en Allemagne)",
+      "why": "Charnières solides à pliage instantané, très bon tirage et compatible brûleur alcool Trangia.",
+      "priceHint": "~55–68 €",
+      "weightG": 270,
+      "links": []
+    },
+    {
+      "id": "p-102-ali-rechaud-reference",
+      "itemIds": [
+        "ali-rechaud"
+      ],
+      "subGroup": "Réchaud bois pliant",
+      "tier": "reference",
+      "brand": "Bushcraft Essentials",
+      "name": "Bushbox XL Titane",
+      "why": "Grand foyer stable pour cuisiner au bois ou poser une vraie popote tout en restant léger en titane.",
+      "priceHint": "~125–145 €",
+      "weightG": 490,
+      "links": []
+    },
+    {
+      "id": "p-103-ali-couverts-essentiel",
+      "itemIds": [
+        "ali-couverts"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Cuillère longue randonnée (polyamide)",
+      "why": "Manche long pour atteindre le fond des sachets sans se salir les doigts, légère et solide.",
+      "priceHint": "~3–5 €",
+      "weightG": 14,
+      "links": []
+    },
+    {
+      "id": "p-104-ali-couverts-equilibre",
+      "itemIds": [
+        "ali-couverts"
+      ],
+      "tier": "equilibre",
+      "brand": "Sea to Summit",
+      "name": "Alpha Light Long Spoon (alu anodisé)",
+      "why": "12 g seulement, alliage rigide et mousqueton miniature fourni.",
+      "priceHint": "~12–15 €",
+      "weightG": 12,
+      "links": []
+    },
+    {
+      "id": "p-105-ali-couverts-reference",
+      "itemIds": [
+        "ali-couverts"
+      ],
+      "tier": "reference",
+      "brand": "Toaks",
+      "name": "Titanium Long Handle Spoon (bol poli, 21,5 cm)",
+      "why": "Titane indestructible (19 g), bol poli agréable en bouche et manche long parfait pour popotes/lyophilisés.",
+      "priceHint": "~16–20 €",
+      "weightG": 19,
+      "links": []
+    },
+    {
+      "id": "p-106-ali-repas-essentiel",
+      "itemIds": [
+        "ali-repas",
+        "ev-48h-repas"
+      ],
+      "tier": "essentiel",
+      "brand": "Trek'n Eat",
+      "name": "Plats lyophilisés (ou Voyager)",
+      "why": "Portions généreuses, préparation à l'eau bouillante directe dans le sachet et tarif contenu.",
+      "priceHint": "~7–9 €",
+      "weightG": 150,
+      "links": []
+    },
+    {
+      "id": "p-107-ali-repas-equilibre",
+      "itemIds": [
+        "ali-repas",
+        "ev-48h-repas"
+      ],
+      "tier": "equilibre",
+      "brand": "Lyofood",
+      "name": "Plats lyophilisés 100 % naturels",
+      "why": "Sans conservateurs ni additifs, recettes savoureuses cuisinées avant lyophilisation.",
+      "priceHint": "~10–12 €",
+      "weightG": 130,
+      "links": []
+    },
+    {
+      "id": "p-108-ali-repas-reference",
+      "itemIds": [
+        "ali-repas",
+        "ev-48h-repas"
+      ],
+      "tier": "reference",
+      "brand": "Real Turmat",
+      "name": "Rations lyophilisées norvégiennes",
+      "why": "Emballage sous vide ultra-compact, haute densité calorique et goût plébiscité en expédition.",
+      "priceHint": "~12–15 €",
+      "weightG": 140,
+      "links": []
+    },
+    {
+      "id": "p-109-ev-rations-froides-essentiel",
+      "itemIds": [
+        "ev-rations-froides"
+      ],
+      "tier": "essentiel",
+      "brand": "Aptonia",
+      "name": "Barres céréales / énergétiques + oléagineux",
+      "why": "Faciles à trouver en supermarché/Decathlon, prêtes à manger froid et appréciées des enfants.",
+      "priceHint": "~6–10 €",
+      "weightG": 300,
+      "links": []
+    },
+    {
+      "id": "p-110-ev-rations-froides-equilibre",
+      "itemIds": [
+        "ev-rations-froides"
+      ],
+      "tier": "equilibre",
+      "brand": "MSI",
+      "name": "NRG-5 Ration compacte (2 300 kcal, 20 ans)",
+      "why": "500 g = une journée complète de calories, prête à manger sans eau ni cuisson, conservation 20 ans.",
+      "priceHint": "~10–14 €",
+      "weightG": 500,
+      "links": []
+    },
+    {
+      "id": "p-111-ev-rations-froides-reference",
+      "itemIds": [
+        "ev-rations-froides"
+      ],
+      "tier": "reference",
+      "brand": "Seven Oceans",
+      "name": "Ration d'urgence maritime (2 500 kcal)",
+      "why": "Norme SOLAS maritime ultra-étanche, résiste aux chocs thermiques et se rationne facilement en famille.",
+      "priceHint": "~14–18 €",
+      "weightG": 500,
+      "links": []
+    },
+    {
+      "id": "p-112-ev-electrolytes-essentiel",
+      "itemIds": [
+        "ev-electrolytes"
+      ],
+      "tier": "essentiel",
+      "brand": "Adiaril",
+      "name": "Sachets de réhydratation orale (SRO)",
+      "why": "Formule médicale de pharmacie : indispensable en cas de déshydratation ou troubles digestifs.",
+      "priceHint": "~7–10 €",
+      "weightG": 60,
+      "links": []
+    },
+    {
+      "id": "p-113-ev-electrolytes-equilibre",
+      "itemIds": [
+        "ev-electrolytes"
+      ],
+      "tier": "equilibre",
+      "brand": "Aptonia",
+      "name": "Pastilles Électrolytes (tube de 20)",
+      "why": "Se dissolvent en 30 secondes dans une gourde, compactes et sans sucre excessif.",
+      "priceHint": "~8–12 €",
+      "weightG": 90,
+      "links": []
+    },
+    {
+      "id": "p-114-ev-electrolytes-reference",
+      "itemIds": [
+        "ev-electrolytes"
+      ],
+      "tier": "reference",
+      "brand": "Ta Energy",
+      "name": "Hydra'Score / Overstims Hydrixir Électrolytes",
+      "why": "Dosage précis sodium/potassium/magnésium + vitamines pour maintenir l'effort sous stress.",
+      "priceHint": "~15–22 €",
+      "weightG": 120,
+      "links": []
+    },
+    {
+      "id": "p-115-ev-famille-gourde-essentiel",
+      "itemIds": [
+        "ev-famille-gourde"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Gourde souple pliable 1 L",
+      "why": "Ne prend aucune place une fois vide et permet d'attribuer une gourde à chaque membre du foyer.",
+      "priceHint": "~10–13 €",
+      "weightG": 50,
+      "links": []
+    },
+    {
+      "id": "p-116-ev-famille-gourde-equilibre",
+      "itemIds": [
+        "ev-famille-gourde"
+      ],
+      "tier": "equilibre",
+      "brand": "Platypus",
+      "name": "SoftBottle 1 L (sans BPA)",
+      "why": "36 g seulement, tient debout remplie et se visse directement sur un filtre Sawyer Squeeze.",
+      "priceHint": "~16–20 €",
+      "weightG": 36,
+      "links": []
+    },
+    {
+      "id": "p-117-ev-famille-gourde-reference",
+      "itemIds": [
+        "ev-famille-gourde"
+      ],
+      "tier": "reference",
+      "brand": "HydraPak",
+      "name": "Stow 1 L (valve anti-fuite + anse)",
+      "why": "TPU ultra-résistant, bouchon anti-goutte pratique pour les enfants et garantie à vie HydraPak.",
+      "priceHint": "~22–26 €",
+      "weightG": 55,
+      "links": []
+    },
+    {
+      "id": "p-118-ev-multitool-essentiel",
+      "itemIds": [
+        "ev-multitool"
+      ],
+      "tier": "essentiel",
+      "brand": "Victorinox",
+      "name": "Huntsman (ou Climber)",
+      "why": "Couteau suisse complet (lame, scie, ciseaux, ouvre-boîte, tournevis) léger et accepté partout.",
+      "priceHint": "~35–48 €",
+      "weightG": 97,
+      "links": []
+    },
+    {
+      "id": "p-119-ev-multitool-equilibre",
+      "itemIds": [
+        "ev-multitool"
+      ],
+      "tier": "equilibre",
+      "brand": "Leatherman",
+      "name": "Wingman (pince à ressort + ciseaux)",
+      "why": "Vraie pince multifonction accessible d'une main, lame verrouillable et garantie 25 ans.",
+      "priceHint": "~75–95 €",
+      "weightG": 198,
+      "links": []
+    },
+    {
+      "id": "p-120-ev-multitool-reference",
+      "itemIds": [
+        "ev-multitool"
+      ],
+      "tier": "reference",
+      "brand": "Leatherman",
+      "name": "Wave+ (18 outils verrouillables)",
+      "why": "La référence absolue en pince multifonction : coupe-fils remplaçables, scie, lime et lames externes.",
+      "priceHint": "~140–160 €",
+      "weightG": 241,
+      "links": []
+    },
+    {
+      "id": "p-121-ev-famille-gilet-essentiel",
+      "itemIds": [
+        "ev-famille-gilet"
+      ],
+      "tier": "essentiel",
+      "brand": "Decathlon",
+      "name": "Gilet haute visibilité CE + sifflet",
+      "why": "Simple, normé et visible à 150 m de nuit le long d'une route.",
+      "priceHint": "~5–9 €",
+      "weightG": 120,
+      "links": []
+    },
+    {
+      "id": "p-122-ev-famille-gilet-equilibre",
+      "itemIds": [
+        "ev-famille-gilet"
+      ],
+      "tier": "equilibre",
+      "brand": "Fox 40",
+      "name": "Sifflet Classic (115 dB sans bille) + brassards LED",
+      "why": "Sifflet qui ne gèle jamais et porte à plusieurs centaines de mètres + repérage lumineux mutuel.",
+      "priceHint": "~16–24 €",
+      "weightG": 75,
+      "links": []
+    },
+    {
+      "id": "p-123-ev-famille-gilet-reference",
+      "itemIds": [
+        "ev-famille-gilet"
+      ],
+      "tier": "reference",
+      "brand": "Cyalume",
+      "name": "Pack bâtons lumineux 12 h + gilets réfléchissants + Fox 40",
+      "why": "Lumière chimique sans pile fiable 12 h sur chaque sac à dos pour suivre toute la famille de nuit.",
+      "priceHint": "~35–45 €",
+      "weightG": 220,
+      "links": []
+    },
+    {
+      "id": "p-124-ev-papiers-essentiel",
+      "itemIds": [
+        "ev-papiers"
+      ],
+      "tier": "essentiel",
+      "brand": "Forclaz",
+      "name": "Pochette étanche IPX8 (papiers + smartphone)",
+      "why": "Fermeture triple zip + velcro fiable pour mettre pièces d'identité et téléphone à l'abri de la pluie.",
+      "priceHint": "~10–14 €",
+      "weightG": 45,
+      "links": []
+    },
+    {
+      "id": "p-125-ev-papiers-equilibre",
+      "itemIds": [
+        "ev-papiers"
+      ],
+      "tier": "equilibre",
+      "brand": "Sea to Summit",
+      "name": "TPU Guide Waterproof Case (A5/A4)",
+      "why": "Fenêtre transparente souple anti-UV et anti-froid, coutures soudées très résistantes.",
+      "priceHint": "~24–32 €",
+      "weightG": 65,
+      "links": []
+    },
+    {
+      "id": "p-126-ev-papiers-reference",
+      "itemIds": [
+        "ev-papiers"
+      ],
+      "tier": "reference",
+      "brand": "Ortlieb",
+      "name": "Document Bag / Safe-It IP64",
+      "why": "Étanchéité référence poussière + projections, format adapté aux dossiers papier complets.",
+      "priceHint": "~32–42 €",
+      "weightG": 55,
+      "links": []
+    },
+    {
+      "id": "p-127-ev-powerbank-essentiel",
+      "itemIds": [
+        "ev-powerbank"
+      ],
+      "tier": "essentiel",
+      "brand": "Xiaomi",
+      "name": "Redmi Power Bank 20 000 mAh (18W)",
+      "why": "4 à 5 recharges de téléphone pour tenir 48 h en famille à petit budget.",
+      "priceHint": "~24–32 €",
+      "weightG": 440,
+      "links": []
+    },
+    {
+      "id": "p-128-ev-powerbank-equilibre",
+      "itemIds": [
+        "ev-powerbank"
+      ],
+      "tier": "equilibre",
+      "brand": "Anker",
+      "name": "335 / Zolo Power Bank 20 000 mAh (30W)",
+      "why": "Charge rapide USB-C, très faible autodécharge en stockage longue durée et fiabilité reconnue.",
+      "priceHint": "~42–55 €",
+      "weightG": 380,
+      "links": []
+    },
+    {
+      "id": "p-129-ev-powerbank-reference",
+      "itemIds": [
+        "ev-powerbank"
+      ],
+      "tier": "reference",
+      "brand": "Nitecore",
+      "name": "NB20000 Gen 3 (coque carbone, 291 g)",
+      "why": "Gain de poids spectaculaire (~150 g de moins qu'une 20 000 mAh classique) pour un sac d'évacuation.",
+      "priceHint": "~95–115 €",
+      "weightG": 291,
+      "links": []
+    },
+    {
+      "id": "p-130-ev-radio-essentiel",
+      "itemIds": [
+        "ev-radio",
+        "me-radio-info"
+      ],
+      "tier": "essentiel",
+      "brand": "FosPower",
+      "name": "Radio dynamo FM/AM + lampe + USB-C",
+      "why": "Entrée de gamme autonome (manivelle, piles AAA ou batterie) pour capter les consignes locales.",
+      "priceHint": "~25–35 €",
+      "weightG": 310,
+      "links": []
+    },
+    {
+      "id": "p-131-ev-radio-equilibre",
+      "itemIds": [
+        "ev-radio",
+        "me-radio-info"
+      ],
+      "tier": "equilibre",
+      "brand": "Midland",
+      "name": "ER300 (dynamo, solaire, lampe + powerbank)",
+      "why": "Modèle européen éprouvé, bonne sensibilité FM, batterie remplaçable + compartiment piles AA.",
+      "priceHint": "~65–80 €",
+      "weightG": 470,
+      "links": []
+    },
+    {
+      "id": "p-132-ev-radio-reference",
+      "itemIds": [
+        "ev-radio",
+        "me-radio-info"
+      ],
+      "tier": "reference",
+      "brand": "Sangean",
+      "name": "MMR-99 DAB+ (FM/DAB+ France, IP55)",
+      "why": "Réception numérique DAB+ et FM de haute qualité, étanche aux projections, dynamo robuste + USB-C.",
+      "priceHint": "~115–135 €",
+      "weightG": 900,
+      "links": []
+    },
+    {
+      "id": "p-133-ev-hygiene-sac-essentiel",
+      "itemIds": [
+        "ev-hygiene-sac"
+      ],
+      "tier": "essentiel",
+      "brand": "Pharmacie",
+      "name": "Kit hygiène voyage + boîte masques FFP2 CE",
+      "why": "Gel hydro, lingettes biodégradables, brosse voyage et masques FFP2 scellés à prix minimal.",
+      "priceHint": "~12–18 €",
+      "weightG": 180,
+      "links": []
+    },
+    {
+      "id": "p-134-ev-hygiene-sac-equilibre",
+      "itemIds": [
+        "ev-hygiene-sac"
+      ],
+      "tier": "equilibre",
+      "brand": "3M",
+      "name": "Masques Aura 9320+ FFP2 (×10) + trousse voyage",
+      "why": "Les masques FFP2 les plus confortables et étanches du marché (fumées/poussières) en sachets individuels.",
+      "priceHint": "~25–35 €",
+      "weightG": 190,
+      "links": []
+    },
+    {
+      "id": "p-135-ev-hygiene-sac-reference",
+      "itemIds": [
+        "ev-hygiene-sac"
+      ],
+      "tier": "reference",
+      "brand": "Sea to Summit",
+      "name": "Trousse complète (3M Aura FFP2 + savon bio + Airlite)",
+      "why": "Compacte, suspendable en hébergement collectif et 100 % prête à l'emploi dans une pochette étanche.",
+      "priceHint": "~42–55 €",
+      "weightG": 220,
+      "links": []
+    },
+    {
+      "id": "p-136-ms-filtre-maison-essentiel",
+      "itemIds": [
+        "ms-filtre-maison"
+      ],
+      "tier": "essentiel",
+      "brand": "Sawyer",
+      "name": "Squeeze (montage gravité) + bidon alimentaire 20 L",
+      "why": "Solution économique et polyvalente : sert en bivouac comme à la maison avec un jerrican à robinet.",
+      "priceHint": "~65–80 €",
+      "links": []
+    },
+    {
+      "id": "p-137-ms-filtre-maison-equilibre",
+      "itemIds": [
+        "ms-filtre-maison"
+      ],
+      "tier": "equilibre",
+      "brand": "Katadyn",
+      "name": "Gravity Camp / BeFree Gravity 6 L",
+      "why": "Filtre par gravité sans pomper jusqu'à 2 L/min : idéal pour alimenter toute une famille.",
+      "priceHint": "~95–125 €",
+      "weightG": 290,
+      "links": []
+    },
+    {
+      "id": "p-138-ms-filtre-maison-reference",
+      "itemIds": [
+        "ms-filtre-maison"
+      ],
+      "tier": "reference",
+      "brand": "British Berkefeld",
+      "name": "Système inox gravitaire 8,5 L (cartouches céramique/charbon)",
+      "why": "Cuve inox posée sur le plan de travail, filtre bactéries, métaux lourds et goût sur des milliers de litres.",
+      "priceHint": "~260–340 €",
+      "links": []
+    },
+    {
+      "id": "p-139-me-rechaud-essentiel",
+      "itemIds": [
+        "me-rechaud"
+      ],
+      "tier": "essentiel",
+      "brand": "Campingaz",
+      "name": "Camp'Bistro 3 (valisette + sécurité surpression)",
+      "why": "Stable comme une plaque de cuisine, cartouches CP250 faciles à trouver partout en France.",
+      "priceHint": "~28–38 €",
+      "weightG": 1500,
+      "links": []
+    },
+    {
+      "id": "p-140-me-rechaud-equilibre",
+      "itemIds": [
+        "me-rechaud"
+      ],
+      "tier": "equilibre",
+      "brand": "Campingaz",
+      "name": "Base Camp 2 feux (ou réchaud CV470 Plus)",
+      "why": "Permet de cuisiner de vrais repas familiaux (2 casseroles) avec grande autonomie en gaz.",
+      "priceHint": "~55–75 €",
+      "links": []
+    },
+    {
+      "id": "p-141-me-rechaud-reference",
+      "itemIds": [
+        "me-rechaud"
+      ],
+      "tier": "reference",
+      "brand": "Primus",
+      "name": "Tupike (ou Kinjia) double feu régulé",
+      "why": "Construction inox/laiton durable, régulateur performant par temps froid et entretien facile.",
+      "priceHint": "~170–240 €",
+      "links": []
+    },
+    {
+      "id": "p-142-me-lumiere-essentiel",
+      "itemIds": [
+        "me-lumiere"
+      ],
+      "tier": "essentiel",
+      "brand": "Quechua",
+      "name": "Lanterne LED rechargeable BL200 (200 lm)",
+      "why": "Éclaire toute la table du salon sans risque d'incendie, recharge USB + mode éco longue durée.",
+      "priceHint": "~18–25 €",
+      "weightG": 250,
+      "links": []
+    },
+    {
+      "id": "p-143-me-lumiere-equilibre",
+      "itemIds": [
+        "me-lumiere"
+      ],
+      "tier": "equilibre",
+      "brand": "Black Diamond",
+      "name": "Moji+ / Fenix CL26R Pro (lanterne USB)",
+      "why": "Très grande autonomie (jusqu'à 100 h en mode bas), lumière chaude douce + aimant/crochet.",
+      "priceHint": "~45–75 €",
+      "weightG": 200,
+      "links": []
+    },
+    {
+      "id": "p-144-me-lumiere-reference",
+      "itemIds": [
+        "me-lumiere"
+      ],
+      "tier": "reference",
+      "brand": "Goal Zero",
+      "name": "Lighthouse 600 (lanterne + dynamo + powerbank)",
+      "why": "600 lumens réglables à 180° ou 360°, manivelle dynamo intégrée et sortie USB de secours.",
+      "priceHint": "~85–105 €",
+      "weightG": 498,
+      "links": []
+    },
+    {
+      "id": "p-145-me-energie-usb-essentiel",
+      "itemIds": [
+        "me-energie-usb"
+      ],
+      "tier": "essentiel",
+      "brand": "BigBlue",
+      "name": "Panneau solaire pliable 28 W + powerbank 20 000 mAh",
+      "why": "Solution compacte et abordable à poser sur un balcon/rebord sud pour tenir 15 jours de téléphones.",
+      "priceHint": "~85–115 €",
+      "weightG": 680,
+      "links": []
+    },
+    {
+      "id": "p-146-me-energie-usb-equilibre",
+      "itemIds": [
+        "me-energie-usb"
+      ],
+      "tier": "equilibre",
+      "brand": "Anker",
+      "name": "SOLIX C300 / EcoFlow River 2 (station LFP ~280 Wh)",
+      "why": "Batterie LiFePO4 durable (3 000+ cycles), prises USB-C + 230 V pour box, lampes et téléphones.",
+      "priceHint": "~220–290 €",
+      "weightG": 3500,
+      "links": []
+    },
+    {
+      "id": "p-147-me-energie-usb-reference",
+      "itemIds": [
+        "me-energie-usb"
+      ],
+      "tier": "reference",
+      "brand": "EcoFlow",
+      "name": "River 2 Pro (768 Wh LFP + entrée solaire 220 W)",
+      "why": "Grosse autonomie silencieuse pour tenir plusieurs jours (petit électroménager, médical, PC, phones).",
+      "priceHint": "~550–680 €",
+      "weightG": 7800,
+      "links": []
+    },
+    {
+      "id": "p-148-me-chaleur-hiver-essentiel",
+      "itemIds": [
+        "me-chaleur-hiver"
+      ],
+      "tier": "essentiel",
+      "brand": "Fashy",
+      "name": "Bouillotte thermoplastique + chaufferettes Quechua",
+      "why": "Bouillotte allemande ultra-sûre (sans fuite) qui garde le duvet chaud 6 h avec juste 1 L d'eau chaude.",
+      "priceHint": "~18–25 €",
+      "links": []
+    },
+    {
+      "id": "p-149-me-chaleur-hiver-equilibre",
+      "itemIds": [
+        "me-chaleur-hiver"
+      ],
+      "tier": "equilibre",
+      "brand": "Fashy",
+      "name": "Lot 2 bouillottes + pack 20 paires chaufferettes",
+      "why": "De quoi équiper toute la famille sur 7 à 15 jours de coupure de chauffage hivernale.",
+      "priceHint": "~35–48 €",
+      "links": []
+    },
+    {
+      "id": "p-150-me-chaleur-hiver-reference",
+      "itemIds": [
+        "me-chaleur-hiver"
+      ],
+      "tier": "reference",
+      "brand": "Ocoopa",
+      "name": "Chaufferettes USB rechargeables + couverture laine",
+      "why": "Chaleur instantanée réutilisable (rechargeable sur station/powerbank) + isolation thermique durable.",
+      "priceHint": "~65–95 €",
+      "links": []
+    },
+    {
+      "id": "p-151-me-securite-maison-essentiel",
+      "itemIds": [
+        "me-securite-maison"
+      ],
+      "tier": "essentiel",
+      "brand": "Kidde",
+      "name": "Détecteur CO à piles 5CO (norme EN 50291)",
+      "why": "Indispensable dès qu'on utilise un réchaud ou des bougies pendant une coupure de courant.",
+      "priceHint": "~22–30 €",
+      "links": []
+    },
+    {
+      "id": "p-152-me-securite-maison-equilibre",
+      "itemIds": [
+        "me-securite-maison"
+      ],
+      "tier": "equilibre",
+      "brand": "Kidde",
+      "name": "Détecteur CO digital 7DCO + extincteur 2 kg ABC NF",
+      "why": "Affiche le taux de CO en direct + extincteur compact certifié NF pour sécuriser la cuisine.",
+      "priceHint": "~65–85 €",
+      "links": []
+    },
+    {
+      "id": "p-153-me-securite-maison-reference",
+      "itemIds": [
+        "me-securite-maison"
+      ],
+      "tier": "reference",
+      "brand": "Ei Electronics",
+      "name": "Détecteur CO Ei208 (pile lithium 10 ans) + extincteur 6 kg NF",
+      "why": "Matériel pro sans entretien pendant 10 ans + couverture incendie complète du logement.",
+      "priceHint": "~120–155 €",
+      "links": []
+    },
+    {
+      "id": "p-154-msan-papier-cash-essentiel",
+      "itemIds": [
+        "msan-papier-cash"
+      ],
+      "tier": "essentiel",
+      "brand": "Roloway",
+      "name": "Pochette ignifuge & étanche A4 (fibre de verre)",
+      "why": "Regroupe livret de famille, actes et espèces dans un format prêt à emporter en 5 secondes.",
+      "priceHint": "~18–25 €",
+      "links": []
+    },
+    {
+      "id": "p-155-msan-papier-cash-equilibre",
+      "itemIds": [
+        "msan-papier-cash"
+      ],
+      "tier": "equilibre",
+      "brand": "ENGPOW",
+      "name": "Classeur accordéon ignifuge/étanche à serrure",
+      "why": "Trie proprement chaque dossier (santé, assurances, propriété) avec poignée de transport.",
+      "priceHint": "~35–50 €",
+      "links": []
+    },
+    {
+      "id": "p-156-msan-papier-cash-reference",
+      "itemIds": [
+        "msan-papier-cash"
+      ],
+      "tier": "reference",
+      "brand": "Master Lock",
+      "name": "Coffre ignifuge & étanche LCFW30100 (certifié UL)",
+      "why": "Protection certifiée 1 h au feu et immersion 24 h pour les originaux irremplaçables du foyer.",
+      "priceHint": "~130–170 €",
+      "links": []
+    },
+    {
+      "id": "p-157-msan-outils-maison-essentiel",
+      "itemIds": [
+        "msan-outils-maison"
+      ],
+      "tier": "essentiel",
+      "brand": "Leroy Merlin",
+      "name": "Bâche armée 3×4 m + ruban Gorilla Tape + gants cuir",
+      "why": "L'essentiel pour bâcher une fuite/fenêtre cassée et manipuler des débris en sécurité.",
+      "priceHint": "~28–40 €",
+      "links": []
+    },
+    {
+      "id": "p-158-msan-outils-maison-equilibre",
+      "itemIds": [
+        "msan-outils-maison"
+      ],
+      "tier": "equilibre",
+      "brand": "Knipex",
+      "name": "Kit réparation (bâche 240 g/m² + Gorilla Tape + pince Cobra)",
+      "why": "Bâche lourde durable + pince multiprise de référence pour couper/serrer vannes et raccords.",
+      "priceHint": "~65–85 €",
+      "links": []
+    },
+    {
+      "id": "p-159-msan-outils-maison-reference",
+      "itemIds": [
+        "msan-outils-maison"
+      ],
+      "tier": "reference",
+      "brand": "Wera / Knipex",
+      "name": "Coffret dépannage (Knipex Cobra + Wera Kraftform + bâche pro)",
+      "why": "Outillage allemand increvable pour sécuriser durablement le logement après intempérie ou avarie.",
+      "priceHint": "~120–160 €",
+      "links": []
     }
   ]
 }
