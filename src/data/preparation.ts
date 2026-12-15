@@ -157,25 +157,108 @@ export const PREP_ITEMS: PrepItemDef[] = [
     guideMistake: 'Partir avec une seule bobine de 30 m non coupée : c’est un enfer à démêler à la tombée de la nuit.'
   },
   {
-    id: 'mat-raincover',
+    id: 'mat-duvet',
     category: 'materiel',
-    onlyRain: true,
-    weightEteG: 220,
-    packZone: 'haut',
-    nameEte: 'Sur-sac étanche + sac interne',
-    noteEte: 'Option pluie — garde duvet & habits 100 % secs',
-    guideTitle: 'Protéger son sac sous la pluie',
-    guideSummary: 'Un sur-sac extérieur seul ne suffit jamais : l’eau finit toujours par rentrer le long du dos.',
+    weightEteG: 700,
+    weight3sG: 1150,
+    packZone: 'fond',
+    nameEte: 'Sac de couchage / Duvet (10–15 °C)',
+    name3s: 'Sac de couchage / Duvet (0–5 °C)',
+    noteEte: 'Température CONFORT • en sac étanche au fond',
+    note3s: 'Température CONFORT 0–5 °C • duvet ou synthétique',
+    guideTitle: 'Bien choisir son sac de couchage (duvet)',
+    guideSummary: 'Le sac de couchage ne crée pas de chaleur : il emprisonne celle de ton corps. Fies-toi toujours à la température CONFORT (norme EN/ISO), jamais à la température extrême.',
     guideSections: [
       {
-        heading: 'La double protection indispensable',
+        heading: '1. Lire la bonne température (EN 13537 / ISO 23537)',
         points: [
-          'Glisse un grand sac poubelle épais (ou un dry-bag étanche) À L’INTÉRIEUR du sac à dos pour isoler duvet et vêtements secs.',
-          'Ajoute le sur-sac extérieur (raincover) pour éviter que le tissu du sac ne s’alourdisse en absorbant l’eau.'
+          'Température Confort : température à laquelle tu dors au chaud détendu (référence fiable pour tous, surtout si tu es frileux).',
+          'Été : Confort 10 à 15 °C (~600–800 g). 3 saisons : Confort 0 à 5 °C (~950–1 300 g).',
+          'Ne te fie jamais à la température « Extrême » affichée en gros : c’est un seuil de survie en hypothermie, pas de sommeil.'
+        ]
+      },
+      {
+        heading: '2. Duvet naturel vs Synthétique',
+        points: [
+          'Duvet naturel (oie/canard, pouvoir gonflant ≥ 700 cuin) : ultra-léger, très compact et durable 10+ ans, mais perd son isolation s’il est trempé (dry-bag obligatoire).',
+          'Synthétique : moins cher, tolère bien l’humidité et sèche vite, mais plus lourd et plus volumineux dans le sac.'
         ]
       }
     ],
-    guideMistake: 'Ne jamais dormir avec un duvet humide : un sac étanche dédié au duvet est la meilleure assurance confort.'
+    guideMistake: 'Stocker son sac de couchage comprimé dans sa housse à la maison : cela écrase définitivement le garnissage (stocke-le déplié ou dans un grand sac filet).'
+  },
+  {
+    id: 'mat-matelas',
+    category: 'materiel',
+    weightEteG: 380,
+    weight3sG: 500,
+    packZone: 'milieu',
+    nameEte: 'Matelas / Tapis isolant (R ≥ 1,5)',
+    name3s: 'Matelas / Tapis isolant (R ≥ 3,5)',
+    noteEte: 'Coupe le froid du sol • mousse ou gonflable',
+    note3s: 'Isolation sol critique (R-value ≥ 3,5)',
+    guideTitle: 'Bien choisir son matelas / tapis de sol',
+    guideSummary: 'En bivouac, on perd jusqu’à 3× plus de chaleur par contact avec le sol que par l’air ambiant. Même le meilleur duvet du monde écrase son garnissage sous ton dos : c’est le matelas qui t’isole.',
+    guideSections: [
+      {
+        heading: '1. Comprendre la R-value (norme ASTM)',
+        points: [
+          'R 1,5 à 2,5 : suffisant pour les nuits d’été (> 10 °C).',
+          'R 3,5 à 4,5 : indispensable en 3 saisons (printemps/automne, nuits fraîches autour de 0–8 °C).',
+          'Astuce cumul : un tapis mousse fin (R ~1,5) glissé sous un matelas gonflable additionne les R-values et protège des épines.'
+        ]
+      },
+      {
+        heading: '2. Mousse pliante vs Gonflable',
+        points: [
+          'Mousse pliante accordéon (~350–420 g) : increvable, zéro risque de crevaison, se déplie en 2 secondes et sert de siège au camp, mais plus encombrante.',
+          'Gonflable isolé (~400–550 g) : grand confort (surtout si tu dors sur le côté) et format gourde dans le sac, mais craint les épines et les escarbilles du feu.'
+        ]
+      }
+    ],
+    guideMistake: 'Prendre un matelas gonflable premier prix non isolé (R ~1) en automne : l’air intérieur se refroidit et te glace le dos toute la nuit.'
+  },
+  {
+    id: 'mat-drybag',
+    category: 'materiel',
+    weightEteG: 70,
+    packZone: 'fond',
+    nameEte: 'Sacs étanches (Dry-bags)',
+    noteEte: 'Isole duvet & vêtements de la rosée/condensation',
+    guideTitle: 'Protéger ses affaires vitales au sec (Dry-bags)',
+    guideSummary: 'Même par beau temps annoncé, la rosée nocturne, l’herbe mouillée ou une averse surprise suffisent à humidifier un duvet : un sac étanche dédié est ton assurance nuit chaude.',
+    guideSections: [
+      {
+        heading: 'La bonne organisation étanche',
+        points: [
+          '1 sac étanche de 10 à 15 L (fermeture par 3 plis roulés + clip) exclusivement réservé au duvet et à la tenue sèche de nuit.',
+          '1 petit sac zip/étanche (2–5 L) pour le kit feu, la batterie externe, le téléphone et les papiers.',
+          'Des couleurs différentes (ex. orange feu, bleu couchage) te permettent de tout retrouver en 3 secondes à la frontale.'
+        ]
+      }
+    ],
+    guideMistake: 'Se reposer uniquement sur le tissu du sac à dos (aucun sac classique n’est 100 % étanche aux coutures).'
+  },
+  {
+    id: 'mat-raincover',
+    category: 'materiel',
+    onlyRain: true,
+    weightEteG: 140,
+    packZone: 'haut',
+    nameEte: 'Sur-sac pluie extérieur (raincover)',
+    noteEte: 'Option pluie — empêche le sac de se gorger d’eau',
+    guideTitle: 'Protéger l’extérieur du sac sous la pluie',
+    guideSummary: 'En complément des sacs étanches internes (dry-bags), le sur-sac extérieur évite que le tissu et les mousses du sac à dos n’absorbent 1 kg d’eau sous une pluie continue.',
+    guideSections: [
+      {
+        heading: 'Bien choisir son raincover',
+        points: [
+          'Choisis la bonne taille (ex. 30–50 L) avec un élastique serré + une sangle de maintien qui passe derrière les bretelles pour ne pas s’envoler au vent.',
+          'Une couleur vive (orange/jaune) améliore aussi ta visibilité par brouillard ou en période de chasse.'
+        ]
+      }
+    ],
+    guideMistake: 'Compter sur le sur-sac extérieur seul sans dry-bag interne : l’eau finit toujours par ruisseler le long du dos.'
   },
   {
     id: 'mat-rain-tinder',
@@ -257,21 +340,109 @@ export const PREP_ITEMS: PrepItemDef[] = [
     guideMistake: 'Oublier de vérifier la charge ou de prendre 3 piles de rechange avant de partir.'
   },
   {
+    id: 'mat-powerbank',
+    category: 'materiel',
+    weightEteG: 190,
+    packZone: 'haut',
+    nameEte: 'Batterie externe + câble court',
+    noteEte: '10 000 mAh • garde carte GPS & secours actifs',
+    guideTitle: 'Garder son téléphone et sa frontale chargés',
+    guideSummary: 'Ton téléphone embarque tes cartes topo hors ligne, cette application et l’appel d’urgence : une batterie 10 000 mAh légère (~190 g) garantit 2 à 3 jours d’autonomie sereine.',
+    guideSections: [
+      {
+        heading: 'Critères & réflexes autonomie',
+        points: [
+          '10 000 mAh est le meilleur ratio poids/capacité pour 1 à 2 nuits (~2 recharges complètes de smartphone, ~180–210 g).',
+          'Range un câble court (20–30 cm) directement attaché à la batterie avec un élastique pour ne jamais l’oublier.',
+          'Passe le téléphone en mode Avion dès qu’il n’y a plus de réseau (la recherche d’antenne vide la batterie en quelques heures) et garde la batterie dans ton duvet par nuit froide.'
+        ]
+      }
+    ],
+    guideMistake: 'Laisser la batterie au fond du sac à 0 °C toute la nuit : le froid divise temporairement sa capacité par deux.'
+  },
+  {
+    id: 'mat-boussole',
+    category: 'materiel',
+    weightEteG: 60,
+    packZone: 'haut',
+    nameEte: 'Boussole + carte papier (secours)',
+    noteEte: 'Orientation 100 % autonome si téléphone HS',
+    guideTitle: 'Assurer son orientation sans électronique',
+    guideSummary: 'Un téléphone qui tombe dans un ruisseau ou dont la batterie lâche ne te laisse plus aucun repère : une boussole plaquette et un extrait de carte papier pèsent 60 g et ne tombent jamais en panne.',
+    guideSections: [
+      {
+        heading: 'Le duo simple et fiable',
+        points: [
+          'Boussole plaquette transparente avec règle et cadran rotatif (ex. Silva Ranger / Field ou Suunto A-10) : légère, précise et facile à poser sur une carte.',
+          'Carte IGN 1:25 000 du secteur (ou impression papier de ta zone dans une pochette zip étanche).'
+        ]
+      }
+    ],
+    guideMistake: 'Lire sa boussole juste à côté d’un smartphone, d’un couteau en acier ou d’une montre : le métal dévie l’aiguille de plusieurs dizaines de degrés.'
+  },
+  {
+    id: 'mat-couv-survie',
+    category: 'materiel',
+    weightEteG: 55,
+    packZone: 'haut',
+    nameEte: 'Couverture de survie (épaisse)',
+    noteEte: '55 g • urgence hypothermie, coupe-vent ou tapis sol',
+    guideTitle: 'Bien choisir sa couverture de survie',
+    guideSummary: 'Pour 55 g dans le rabat du sac, c’est l’objet de sécurité au meilleur rapport poids/protection en cas de blessure, d’orage ou de coup de froid imprévu — même en été.',
+    guideSections: [
+      {
+        heading: 'Jetable vs Renforcée',
+        points: [
+          'Évite les films ultra-fins à 1 € qui se déchirent au premier accroc : préfère un modèle renforcé / réutilisable (type SOL Survival Blanket ou couverture épaisse).',
+          'Face argentée vers le corps pour réfléchir la chaleur corporelle ; isole toujours le dos du sol froid (sac vide, feuilles, matelas).'
+        ]
+      }
+    ],
+    guideMistake: 'Laisser sa couverture de survie tout au fond du sac : en cas de blessure ou de frissons, elle doit être accessible en 5 secondes.'
+  },
+  {
+    id: 'mat-batons',
+    category: 'materiel',
+    weightEteG: 460,
+    packZone: 'porte',
+    nameEte: 'Bâtons de marche (mâts tarp si milieu ouvert)',
+    noteEte: 'Obligatoire si tarp sans arbres • soulage genoux',
+    guideTitle: 'Bien choisir ses bâtons de marche / mâts de tarp',
+    guideSummary: 'En milieu ouvert, désertique ou au-dessus de la limite des arbres, tes bâtons deviennent indispensables : ils remplacent les arbres pour tendre ton tarp tout en économisant tes genoux en marche.',
+    guideSections: [
+      {
+        heading: '1. Double usage : marche + montage du tarp',
+        points: [
+          'En l’absence d’arbres (plateau, montagne, désert), 2 bâtons réglables entre 110 et 130 cm permettent de monter un tarp en A-frame ou en Plow Point stable face au vent.',
+          'En randonnée chargée, ils réduisent jusqu’à 20 % l’impact sur les genoux en descente et stabilisent les passages glissants ou ruisseaux.'
+        ]
+      },
+      {
+        heading: '2. Critères de fiabilité terrain',
+        points: [
+          'Privilégie un verrouillage externe à clapets (flick-lock) : réglable avec des gants et fiable sous la pluie/boue (contrairement aux systèmes internes à visser qui glissent).',
+          'Aluminium 7075 : très robuste (plie sans casser net) et abordable ; Carbone : plus léger mais plus sensible aux chocs latéraux dans les pierriers.'
+        ]
+      }
+    ],
+    guideMistake: 'Partir avec un tarp en zone sans arbres en oubliant de vérifier que ses bâtons montent assez haut (vise au moins 125–130 cm de réglage max).'
+  },
+  {
     id: 'mat-bivy',
     category: 'materiel',
     onlySeason: '3s',
     weightEteG: 260,
     packZone: 'fond',
-    nameEte: 'Sur-sac Bivy / Couverture survie',
+    nameEte: 'Sur-sac Bivy respirant',
     noteEte: 'Renfort thermique nuit fraîche (3 saisons)',
-    guideTitle: 'Bien choisir son bivy / sur-sac',
-    guideSummary: 'Par nuit fraîche ou venteuse sous un tarp, un bivy respirant coupe les courants d’air et protège de la rosée.',
+    guideTitle: 'Bien choisir son bivy / sur-sac respirant',
+    guideSummary: 'Par nuit fraîche ou venteuse sous un tarp, un bivy respirant coupe les courants d’air et protège le duvet de la rosée ou des éclaboussures.',
     guideSections: [
       {
         heading: 'Pourquoi c’est utile en 3 saisons',
         points: [
-          'Ajoute +3 à +5 °C de confort thermique à ton duvet.',
-          'Garde au minimum une couverture de survie réutilisable (épaisse) en fond de sac comme coupe-vent ou tapis de secours.'
+          'Ajoute +3 à +5 °C de confort thermique à ton duvet et bloque le vent rasant sous un tarp.',
+          'Privilégie un tissu respirant sur le dessus (évacue la vapeur corporelle) et imperméable dessous.'
         ]
       }
     ],
@@ -569,7 +740,7 @@ export const PREP_ITEMS: PrepItemDef[] = [
     weight3sG: 320,
     packZone: 'dos',
     nameEte: 'Réchaud compact (si feu interdit)',
-    noteEte: 'Gaz ou bois pliant + cuillère longue',
+    noteEte: 'Gaz ou bois pliant (si feu ouvert interdit)',
     guideTitle: 'Bien choisir son réchaud',
     guideSummary: 'En période sèche ou dans les zones protégées, le feu ouvert est interdit : un mini réchaud te garantit un repas chaud.',
     guideSections: [
@@ -582,6 +753,27 @@ export const PREP_ITEMS: PrepItemDef[] = [
       }
     ],
     guideMistake: 'Ne pas vérifier la réglementation locale sur les feux avant de partir (risque incendie en été).'
+  },
+  {
+    id: 'ali-couverts',
+    category: 'alimentation',
+    weightEteG: 35,
+    packZone: 'dos',
+    nameEte: 'Couverts légers + mini éponge',
+    noteEte: 'Cuillère longue (spork) + microfibre séchage rapide',
+    guideTitle: 'Bien choisir ses couverts de bivouac',
+    guideSummary: 'Une seule cuillère à manche long suffit pour 99 % des repas au bivouac : inutile d’emporter un set couteau/fourchette lourd quand tu as déjà ton couteau de camp.',
+    guideSections: [
+      {
+        heading: 'Les détails qui changent le confort',
+        points: [
+          'Manche long (~21 cm) : indispensable pour aller au fond d’un sachet lyophilisé ou d’une popote sans te mettre de sauce plein les doigts.',
+          'Titane (~15–20 g) : indestructible et va dans la popote bouillante ; Plastique alimentaire (Tritan/nylon) : très abordable et ne raye pas les popotes antiadhésives.',
+          'Ajoute une demi-éponge grattante ou un petit carré microfibre + quelques gouttes de savon biodégradable (vaisselle toujours à > 50 m des cours d’eau).'
+        ]
+      }
+    ],
+    guideMistake: 'Prendre une petite cuillère pliable trop courte ou fragile qui se plie en remuant une purée épaisse.'
   },
   {
     id: 'ali-repas',
