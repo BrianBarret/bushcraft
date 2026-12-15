@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { AlertTriangle, BookOpen, Check, CloudRain, RotateCcw, Scale } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, ArrowDown, BookOpen, Check, CloudRain, RotateCcw, Scale } from 'lucide-react';
 import {
   CHECKLIST_CATEGORIES,
   computePackSummary,
@@ -9,7 +9,10 @@ import {
   getPrepItemWeightG,
   PACK_ZONES_META
 } from '../data/preparation';
-import { ChecklistCategoryId, ChoiceGuideData, PrepItemDef, PrepSeason } from '../types';
+import { DEFAULT_CATALOG_CONFIG } from '../data/catalogConfig';
+import { CatalogData, ChecklistCategoryId, ChoiceGuideData, PrepItemDef, PrepSeason } from '../types';
+import { getProductsForItem } from '../utils/catalogService';
+import { ChoiceProductsSection } from './ChoiceProductsSection';
 import { LexText } from './LexText';
 
 interface ChecklistProps {
@@ -267,6 +270,8 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
 
 interface GuideProps {
   item: ChoiceGuideData;
+  catalog: CatalogData | null;
+  isOnline: boolean;
   onOpenTerm: (termId: string) => void;
   onOpenLexique: () => void;
 }
@@ -274,13 +279,32 @@ interface GuideProps {
 /**
  * Vraie page dédiée plein écran « Bien choisir » (jamais un petit popup !)
  */
-export const ChoiceGuideView: React.FC<GuideProps> = ({ item, onOpenTerm, onOpenLexique }) => {
+export const ChoiceGuideView: React.FC<GuideProps> = ({
+  item,
+  catalog,
+  isOnline,
+  onOpenTerm,
+  onOpenLexique
+}) => {
+  const selectionRef = useRef<HTMLDivElement | null>(null);
+  const products = getProductsForItem(catalog, item.id);
+  const catalogConfig = catalog?.config ?? DEFAULT_CATALOG_CONFIG;
+
+  const scrollToSelection = () => {
+    selectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className="page-scroll">
       <div className="page-header">
-        <span className="badge badge-amber" style={{ marginBottom: 6 }}>
-          Guide d’aide au choix
-        </span>
+        <div className="choice-header-row">
+          <span className="badge badge-amber">Guide d’aide au choix</span>
+          {products.length > 0 && (
+            <button type="button" className="choice-jump-pill" onClick={scrollToSelection}>
+              Sélection ({products.length}) <ArrowDown size={12} />
+            </button>
+          )}
+        </div>
         <h1 className="page-title">{item.guideTitle}</h1>
         <p className="page-desc">
           <LexText text={item.guideSummary} onOpenTerm={onOpenTerm} />
@@ -318,6 +342,13 @@ export const ChoiceGuideView: React.FC<GuideProps> = ({ item, onOpenTerm, onOpen
           <LexText text={item.guideMistake} onOpenTerm={onOpenTerm} />
         </div>
       </div>
+
+      <ChoiceProductsSection
+        products={products}
+        config={catalogConfig}
+        isOnline={isOnline}
+        sectionRef={selectionRef}
+      />
 
       <div
         className="card"
