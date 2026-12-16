@@ -2486,12 +2486,12 @@ html.ios-standalone .checklist-scroll {
 /* Rail rapide droit : GPS, Boussole, SOS */
 .quick-rail {
   position: absolute;
-  right: 8px;
-  top: 50px;
+  right: 10px;
+  top: 52px;
   z-index: 18;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   pointer-events: auto;
   transition: opacity 0.15s ease;
 }
@@ -2502,11 +2502,11 @@ html.ios-standalone .checklist-scroll {
 }
 
 .quick-fab {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
   background: var(--float-bg);
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
   box-shadow: var(--float-shadow);
   color: var(--text-primary);
   display: flex;
@@ -2514,7 +2514,7 @@ html.ios-standalone .checklist-scroll {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1;
   transition: transform 0.12s ease;
@@ -2528,7 +2528,8 @@ html.ios-standalone .checklist-scroll {
   background: var(--accent-rose);
   border-color: var(--accent-rose);
   color: #ffffff;
-  font-size: 12px;
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
 }
 
 /* Panneau contextuel anti-masquage (Auto Haut / Bas) */
@@ -2673,7 +2674,7 @@ html.ios-standalone .checklist-scroll {
 .offline-viewfinder {
   position: absolute;
   left: 16px;
-  right: 58px;
+  right: 68px;
   top: 56px;
   bottom: 184px;
   z-index: 12;
@@ -3467,6 +3468,118 @@ html.ios-standalone .checklist-scroll {
   display: grid;
   place-items: center;
   flex-shrink: 0;
+}
+
+/* =========================================================================
+   MENU SÉLECTEUR DE MONTAGE TARP (Grille équilibrée + pastilles de niveau)
+   ========================================================================= */
+
+.tarp-menu-grid {
+  display: grid;
+  gap: 7px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.tarp-menu-grid.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* 5 montages : ligne 1 = 2 montages Facile (50%/50%), ligne 2 = 3 montages (33%/33%/33%) */
+.tarp-menu-grid.is-five {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.tarp-menu-grid.is-five > :nth-child(1),
+.tarp-menu-grid.is-five > :nth-child(2) {
+  grid-column: span 3;
+}
+
+.tarp-menu-grid.is-five > :nth-child(3),
+.tarp-menu-grid.is-five > :nth-child(4),
+.tarp-menu-grid.is-five > :nth-child(5) {
+  grid-column: span 2;
+}
+
+.tarp-choice-btn {
+  min-width: 0;
+  min-height: 54px;
+  padding: 7px 6px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.tarp-choice-btn:active {
+  transform: scale(0.97);
+}
+
+.tarp-choice-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.tarp-choice-btn.active {
+  background: var(--accent-amber);
+  border-color: var(--accent-amber);
+  color: var(--accent-ink);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.tarp-choice-name {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.tarp-level-pill {
+  font-size: 0.64rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 3px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+
+.tarp-level-pill.is-facile {
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+
+.tarp-level-pill.is-intermediaire {
+  background: var(--accent-sky-soft);
+  color: var(--accent-sky);
+}
+
+.tarp-level-pill.is-technique {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+}
+
+.tarp-choice-btn.active .tarp-level-pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--accent-ink);
+}
+
+[data-theme='sombre'] .tarp-choice-btn.active .tarp-level-pill,
+[data-theme='nuit'] .tarp-choice-btn.active .tarp-level-pill {
+  background: rgba(0, 0, 0, 0.24);
+  color: var(--accent-ink);
 }
 
 /* =========================================================================

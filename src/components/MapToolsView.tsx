@@ -976,7 +976,7 @@ export const MapToolsView: React.FC<Props> = ({
     let bounds: ZoneBounds;
     if (el && el.clientWidth > 120 && el.clientHeight > 280) {
       const nw = map.unproject([16, 56]);
-      const se = map.unproject([el.clientWidth - 58, el.clientHeight - 184]);
+      const se = map.unproject([el.clientWidth - 68, el.clientHeight - 184]);
       bounds = {
         west: Math.min(nw.lng, se.lng),
         east: Math.max(nw.lng, se.lng),
@@ -1731,12 +1731,12 @@ export const MapToolsView: React.FC<Props> = ({
       {/* 2. RAIL RAPIDE DROIT : GPS, BOUSSOLE, SOS */}
       <div className={`quick-rail ${ephemOpen || isTopSmartPanelOpen ? 'is-hidden' : ''}`}>
         <button type="button" className="quick-fab" onClick={requestGPS} title="Ma position GPS">
-          <Crosshair size={18} color="var(--accent-sky)" />
+          <Crosshair size={22} color="var(--accent-sky)" />
         </button>
         <button type="button" className="quick-fab" onClick={openCompass} title="Ouvrir la boussole">
-          <Compass size={16} color="var(--accent-amber)" />
+          <Compass size={20} color="var(--accent-amber)" />
           {calibratedHeading !== null && (
-            <span className="mono" style={{ fontSize: 11, marginTop: 1 }}>
+            <span className="mono" style={{ fontSize: 12, marginTop: 2 }}>
               {calibratedHeading}°
             </span>
           )}

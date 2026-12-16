@@ -14,10 +14,20 @@ interface TarpKnotPin {
   ty: number;
 }
 
+type TarpLevel = 'facile' | 'intermediaire' | 'technique';
+
+const TARP_LEVEL_META: Record<TarpLevel, { label: string; rank: number; badgeClass: string }> = {
+  facile: { label: 'Facile', rank: 1, badgeClass: 'badge-emerald' },
+  intermediaire: { label: 'Intermédiaire', rank: 2, badgeClass: 'badge-sky' },
+  technique: { label: 'Technique', rank: 3, badgeClass: 'badge-amber' }
+};
+
 interface TarpConfig {
   id: 'a-frame' | 'lean-to' | 'diamond' | 'plow-point' | 'tente';
   tabLabel: string;
   name: string;
+  levelForet: TarpLevel;
+  levelOuvert?: TarpLevel;
   tagline: string;
   taglineOuvert?: string;
   weather: string;
@@ -45,6 +55,7 @@ const TARP_CONFIGS: TarpConfig[] = [
     id: 'a-frame',
     tabLabel: 'A-Frame',
     name: 'A-Frame (Toit classique)',
+    levelForet: 'intermediaire',
     tagline: 'Le montage le plus polyvalent entre 2 arbres',
     weather: 'Pluie forte & vent modéré',
     treesNeeded: '2 arbres (espacés de 3,5 à 5 m)',
@@ -71,6 +82,7 @@ const TARP_CONFIGS: TarpConfig[] = [
     id: 'lean-to',
     tabLabel: 'Appentis',
     name: 'Appentis (Lean-to)',
+    levelForet: 'intermediaire',
     tagline: 'Ouvert sur le feu de camp, rapide à monter',
     weather: 'Temps sec à pluie légère + feu devant',
     treesNeeded: '2 arbres',
@@ -97,6 +109,7 @@ const TARP_CONFIGS: TarpConfig[] = [
     id: 'diamond',
     tabLabel: 'Diamant',
     name: 'Pointe de Diamant (Diagonale)',
+    levelForet: 'technique',
     tagline: 'Ultra-rapide, idéal au-dessus d’un hamac',
     weather: 'Pluie fine & bivouac léger',
     treesNeeded: '2 arbres',
@@ -121,6 +134,8 @@ const TARP_CONFIGS: TarpConfig[] = [
     id: 'plow-point',
     tabLabel: 'Pyramide',
     name: 'Pyramide / Pointe de Charrue',
+    levelForet: 'facile',
+    levelOuvert: 'intermediaire',
     tagline: 'Protection 3 côtés pour vent fort, 1 seul arbre',
     taglineOuvert: 'Sans arbre : bâton de marche & ancrage pierres, coupe-vent',
     weather: 'Vent fort, pluie battante, froid',
@@ -162,6 +177,8 @@ const TARP_CONFIGS: TarpConfig[] = [
     id: 'tente',
     tabLabel: 'Tente',
     name: 'Tente autoportante',
+    levelForet: 'facile',
+    levelOuvert: 'facile',
     tagline: 'Idéale sans arbres, contre les insectes et les rafales',
     weather: 'Tout terrain • Vent fort & insectes',
     treesNeeded: 'Aucun arbre (arceaux)',
@@ -207,22 +224,37 @@ interface Props {
 
 export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
   const isOuvert = bivEnv === 'ouvert';
-  const availableConfigs = isOuvert
-    ? TARP_CONFIGS.filter((c) => c.openCompatible)
-    : TARP_CONFIGS;
+  const getLevel = (cfg: TarpConfig): TarpLevel =>
+    isOuvert && cfg.levelOuvert ? cfg.levelOuvert : cfg.levelForet;
 
-  const [selectedId, setSelectedId] = useState<TarpConfig['id']>(
-    isOuvert ? 'plow-point' : 'a-frame'
-  );
+  // Trie du plus facile au plus technique selon la situation (Forêt vs Milieu ouvert)
+  const availableConfigs = (isOuvert
+    ? TARP_CONFIGS.filter((c) => c.openCompatible)
+    : TARP_CONFIGS
+  )
+    .slice()
+    .sort((a, b) => {
+      const rankDiff = TARP_LEVEL_META[getLevel(a)].rank - TARP_LEVEL_META[getLevel(b)].rank;
+      if (rankDiff !== 0) return rankDiff;
+      if (a.id === 'tente') return -1;
+      if (b.id === 'tente') return 1;
+      return 0;
+    });
+
+  const defaultId = availableConfigs[0]?.id ?? 'tente';
+  const [selectedId, setSelectedId] = useState<TarpConfig['id']>(defaultId);
   const [activePinNum, setActivePinNum] = useState<number | null>(null);
 
   useEffect(() => {
-    setSelectedId(isOuvert ? 'plow-point' : 'a-frame');
+    setSelectedId(availableConfigs[0]?.id ?? 'tente');
     setActivePinNum(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOuvert]);
 
   const active =
     availableConfigs.find((c) => c.id === selectedId) ?? availableConfigs[0];
+  const activeLevel = getLevel(active);
+  const activeLevelMeta = TARP_LEVEL_META[activeLevel];
   const baseUrl = import.meta.env.BASE_URL || '/';
 
   const imgPath = isOuvert && active.imageFileOuvert ? active.imageFileOuvert : active.imageFile;
@@ -260,20 +292,33 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
         </div>
       )}
 
-      {/* Sélecteur d'abri filtré selon le milieu */}
-      <div className="segmented" style={{ marginBottom: 0 }}>
-        {availableConfigs.map((cfg) => (
-          <button
-            key={cfg.id}
-            className={`seg-btn ${cfg.id === active.id ? 'active' : ''}`}
-            onClick={() => {
-              setSelectedId(cfg.id);
-              setActivePinNum(null);
-            }}
-          >
-            {cfg.tabLabel}
-          </button>
-        ))}
+      {/* Sélecteur d'abri rangé par niveau (du plus facile au plus technique) */}
+      <div
+        className={`tarp-menu-grid ${availableConfigs.length === 5 ? 'is-five' : 'is-two'}`}
+        role="tablist"
+        aria-label="Choisir un montage d’abri"
+      >
+        {availableConfigs.map((cfg) => {
+          const lvl = getLevel(cfg);
+          const meta = TARP_LEVEL_META[lvl];
+          const isSelected = cfg.id === active.id;
+          return (
+            <button
+              key={cfg.id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              className={`tarp-choice-btn ${isSelected ? 'active' : ''}`}
+              onClick={() => {
+                setSelectedId(cfg.id);
+                setActivePinNum(null);
+              }}
+            >
+              <span className="tarp-choice-name">{cfg.tabLabel}</span>
+              <span className={`tarp-level-pill is-${lvl}`}>{meta.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Active Config Card */}
@@ -283,9 +328,14 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
             <h2 style={{ margin: 0, fontSize: '1.16rem' }}>{active.name}</h2>
             <p style={{ margin: '2px 0 0', color: 'var(--text-secondary)', fontSize: '0.86rem' }}>{tagline}</p>
           </div>
-          <span className="badge badge-sky">
-            <CloudRain size={13} /> {active.weather}
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <span className={`badge ${activeLevelMeta.badgeClass}`}>
+              Niveau : {activeLevelMeta.label}
+            </span>
+            <span className="badge badge-sky">
+              <CloudRain size={13} /> {active.weather}
+            </span>
+          </div>
         </div>
 
         {/* Gravure technique + repères numérotés interactifs en marge */}
