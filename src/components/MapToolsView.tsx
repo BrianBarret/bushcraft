@@ -6,16 +6,21 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import {
   Check,
   ChevronDown,
+  Clock,
   Compass,
   Copy,
   Crosshair,
   Download,
+  Flag,
   Layers,
   MapPin,
   Moon,
   Mountain,
   Navigation,
+  RefreshCw,
   RotateCcw,
+  Send,
+  Share2,
   Sun,
   Sunset,
   Trash2,
@@ -29,6 +34,21 @@ import {
   formatTime,
   haversineDistanceMeters
 } from '../utils/solar';
+import {
+  buildShareSmsCode,
+  buildShareUrl,
+  buildSharedWaypoint,
+  formatShareIdInput,
+  getOrCreateDeviceShareId,
+  loadRecentPeers,
+  normalizeShareId,
+  parseShareInput,
+  pollSharedWaypoints,
+  regenerateDeviceShareId,
+  rememberPeerId,
+  sendWaypointToPeerId,
+  subscribeSharedWaypoints
+} from '../utils/waypointShare';
 
 // MapLibre GL JS v6 charge son worker en externe : on fournit l'URL bundlée par Vite
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
@@ -201,6 +221,66 @@ function formatDurationHM(minutes: number): string {
   return `${h}h${String(m).padStart(2, '0')}`;
 }
 
+const DEFAULT_WALK_SPEED_MS = 3.5 / 3.6; // ~3,5 km/h allure moyenne terrain / sentier
+const ARRIVAL_RADIUS_METERS = 15;
+
+function formatEstimatedDuration(
+  distanceMeters: number,
+  speedMs: number | null
+): { value: string; sublabel: string } {
+  if (distanceMeters <= ARRIVAL_RADIUS_METERS) {
+    return { value: 'Arrivé', sublabel: 'Rayon < 15 m' };
+  }
+  const hasRealSpeed = speedMs !== null && Number.isFinite(speedMs) && speedMs >= 0.45;
+  const effectiveSpeedMs = hasRealSpeed
+    ? Math.max(0.45, Math.min(2.5, speedMs))
+    : DEFAULT_WALK_SPEED_MS;
+  const totalMinutes = Math.round(distanceMeters / effectiveSpeedMs / 60);
+  const kmh = (effectiveSpeedMs * 3.6).toFixed(1).replace('.', ',');
+
+  let value: string;
+  if (totalMinutes < 1) {
+    value = '< 1 min';
+  } else if (totalMinutes < 60) {
+    value = `~${totalMinutes} min`;
+  } else {
+    const h = Math.floor(totalMinutes / 60);
+    const m = totalMinutes % 60;
+    value = m === 0 ? `~${h}h` : `~${h}h${String(m).padStart(2, '0')}`;
+  }
+
+  return {
+    value,
+    sublabel: hasRealSpeed ? `allure · ${kmh} km/h` : `à pied · ~${kmh} km/h`
+  };
+}
+
+function getGuidanceCue(
+  relDeg: number,
+  isArrived: boolean
+): { label: string; tone: 'arrived' | 'aligned' | 'turn' } {
+  if (isArrived) {
+    return { label: 'Vous êtes arrivé au repère', tone: 'arrived' };
+  }
+  const abs = Math.abs(Math.round(relDeg));
+  if (abs <= 15) {
+    return { label: 'Tout droit', tone: 'aligned' };
+  }
+  if (abs >= 155) {
+    return { label: 'Demi-tour', tone: 'turn' };
+  }
+  if (relDeg > 0) {
+    return {
+      label: abs <= 45 ? `Légèrement à droite (+${abs}°)` : `Tourner à droite (+${abs}°)`,
+      tone: 'turn'
+    };
+  }
+  return {
+    label: abs <= 45 ? `Légèrement à gauche (−${abs}°)` : `Tourner à gauche (−${abs}°)`,
+    tone: 'turn'
+  };
+}
+
 function loadOfflineZones(): OfflineZone[] {
   try {
     const raw = localStorage.getItem(OFFLINE_ZONES_STORAGE_KEY);
@@ -217,6 +297,9 @@ interface Props {
   onAddWaypoint: (wp: Waypoint) => void;
   onDeleteWaypoint: (id: string) => void;
   ephemToggleSignal?: number;
+  isOnline?: boolean;
+  incomingSharedWpId?: string | null;
+  onClearIncomingSharedWp?: () => void;
 }
 
 export const MapToolsView: React.FC<Props> = ({
@@ -225,7 +308,10 @@ export const MapToolsView: React.FC<Props> = ({
   waypoints,
   onAddWaypoint,
   onDeleteWaypoint,
-  ephemToggleSignal
+  ephemToggleSignal,
+  isOnline = true,
+  incomingSharedWpId,
+  onClearIncomingSharedWp
 }) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -278,6 +364,32 @@ export const MapToolsView: React.FC<Props> = ({
   const [compassOffsetDeg, setCompassOffsetDeg] = useState<number>(() => loadCompassOffset());
   const [compassTargetWpId, setCompassTargetWpId] = useState<string>('');
   const [manualDemoDeg, setManualDemoDeg] = useState<number>(0);
+
+  // Guidage directionnel vers un repère (modale flèche + suivi GPS continu)
+  const [guidedWpId, setGuidedWpId] = useState<string | null>(null);
+  const [guideCloseConfirmOpen, setGuideCloseConfirmOpen] = useState(false);
+  const [gpsWatchStatus, setGpsWatchStatus] = useState<'idle' | 'searching' | 'tracking' | 'error'>('idle');
+  const [gpsCourse, setGpsCourse] = useState<number | null>(null);
+  const [gpsSpeedMs, setGpsSpeedMs] = useState<number | null>(null);
+
+  // Partage de repères entre appareils (ID permanent + relais 12h + secours SMS/lien)
+  const [deviceShareId, setDeviceShareId] = useState<string>(() => getOrCreateDeviceShareId());
+  const [copiedDeviceId, setCopiedDeviceId] = useState(false);
+  const [shareRelayStatus, setShareRelayStatus] = useState<'connecting' | 'connected' | 'offline'>('offline');
+  const [checkingShares, setCheckingShares] = useState(false);
+  const [receivedBannerWp, setReceivedBannerWp] = useState<Waypoint | null>(null);
+  const [shareModalWp, setShareModalWp] = useState<Waypoint | null>(null);
+  const [targetPeerId, setTargetPeerId] = useState('');
+  const [recentPeers, setRecentPeers] = useState<string[]>(() => loadRecentPeers());
+  const [shareSendState, setShareSendState] = useState<{
+    status: 'idle' | 'sending' | 'sent' | 'error';
+    message?: string;
+  }>({ status: 'idle' });
+  const [copiedShareLink, setCopiedShareLink] = useState(false);
+  const [confirmRegenId, setConfirmRegenId] = useState(false);
+  const [smsImportOpen, setSmsImportOpen] = useState(false);
+  const [smsImportText, setSmsImportText] = useState('');
+  const [smsImportError, setSmsImportError] = useState<string | null>(null);
 
   // Refs pour éviter les closures périmées dans les callbacks MapLibre
   const activeToolRef = useRef<ToolId | null>(activeTool);
@@ -387,6 +499,377 @@ export const MapToolsView: React.FC<Props> = ({
     () => (selectedWpId ? waypoints.find((wp) => wp.id === selectedWpId) ?? null : null),
     [waypoints, selectedWpId]
   );
+
+  const guidedWp = useMemo(
+    () => (guidedWpId ? waypoints.find((wp) => wp.id === guidedWpId) ?? null : null),
+    [waypoints, guidedWpId]
+  );
+
+  const startGuidance = useCallback(
+    (wp: Waypoint) => {
+      setGuidedWpId(wp.id);
+      setGuideCloseConfirmOpen(false);
+      setSelectedWpId(null);
+      setWpListOpen(false);
+      setActiveTool(null);
+      setEphemOpen(false);
+      setCompassOpen(false);
+      void requestCompassPermission();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const requestCloseGuidance = useCallback(() => {
+    setGuideCloseConfirmOpen(true);
+  }, []);
+
+  const confirmCloseGuidance = useCallback(() => {
+    setGuideCloseConfirmOpen(false);
+    setGuidedWpId(null);
+    setGpsWatchStatus('idle');
+    setGpsCourse(null);
+    setGpsSpeedMs(null);
+  }, []);
+
+  // Si le repère guidé n'existe plus, refermer proprement le guidage
+  useEffect(() => {
+    if (guidedWpId && !guidedWp) {
+      setGuidedWpId(null);
+      setGuideCloseConfirmOpen(false);
+    }
+  }, [guidedWpId, guidedWp]);
+
+  // Suivi GPS continu (watchPosition) uniquement pendant le guidage actif
+  useEffect(() => {
+    if (!guidedWpId) {
+      setGpsWatchStatus('idle');
+      setGpsCourse(null);
+      setGpsSpeedMs(null);
+      return;
+    }
+    if (!navigator.geolocation) {
+      setGpsWatchStatus('error');
+      return;
+    }
+
+    setGpsWatchStatus('searching');
+    let stationaryCount = 0;
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        setGpsWatchStatus('tracking');
+        const next = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: Math.round(pos.coords.accuracy)
+        };
+        onUpdatePosition(next);
+
+        const speed = pos.coords.speed;
+        const crs = pos.coords.heading;
+        if (typeof speed === 'number' && Number.isFinite(speed) && speed >= 0.45 && speed <= 3.5 && next.accuracy <= 45) {
+          stationaryCount = 0;
+          setGpsSpeedMs((prev) => (prev === null ? speed : prev * 0.65 + speed * 0.35));
+        } else {
+          stationaryCount += 1;
+          if (stationaryCount >= 3) {
+            setGpsSpeedMs(null);
+          }
+        }
+
+        if (
+          typeof crs === 'number' &&
+          Number.isFinite(crs) &&
+          crs >= 0 &&
+          typeof speed === 'number' &&
+          Number.isFinite(speed) &&
+          speed >= 0.6
+        ) {
+          setGpsCourse(normalizeDeg(crs));
+        }
+      },
+      () => {
+        setGpsWatchStatus('error');
+      },
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 12000 }
+    );
+
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+    };
+  }, [guidedWpId, onUpdatePosition]);
+
+  // Empêcher la mise en veille de l'écran pendant le guidage (si supporté par le navigateur)
+  useEffect(() => {
+    if (!guidedWpId) return;
+    let sentinel: { release: () => Promise<void> } | null = null;
+    let cancelled = false;
+
+    const acquireWakeLock = async () => {
+      const nav = navigator as Navigator & {
+        wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
+      };
+      if (!nav.wakeLock) return;
+      try {
+        const lock = await nav.wakeLock.request('screen');
+        if (cancelled) {
+          await lock.release();
+        } else {
+          sentinel = lock;
+        }
+      } catch {
+        // WakeLock peut être refusé en batterie faible ou hors HTTPS
+      }
+    };
+
+    void acquireWakeLock();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void acquireWakeLock();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (sentinel) {
+        void sentinel.release().catch(() => undefined);
+      }
+    };
+  }, [guidedWpId]);
+
+  // Touche Échap sur la modale de guidage : déclenche la confirmation (ou l'annule)
+  useEffect(() => {
+    if (!guidedWp) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setGuideCloseConfirmOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [guidedWp]);
+
+  // Calculs de guidage en temps réel (azimut, distance, angle relatif continu, ETA)
+  const guideActiveHeading = calibratedHeading ?? gpsCourse ?? manualDemoDeg;
+  const guideSensorMode: 'magnetic' | 'relative' | 'gps' | 'demo' =
+    calibratedHeading !== null
+      ? compassSource === 'magnetic'
+        ? 'magnetic'
+        : 'relative'
+      : gpsCourse !== null
+        ? 'gps'
+        : 'demo';
+
+  const guidedDistanceMeters = useMemo(
+    () => (guidedWp ? haversineDistanceMeters(position.lat, position.lng, guidedWp.lat, guidedWp.lng) : 0),
+    [guidedWp, position.lat, position.lng]
+  );
+
+  const guidedBearingDeg = useMemo(
+    () => (guidedWp ? Math.round(bearingDegrees(position.lat, position.lng, guidedWp.lat, guidedWp.lng)) : 0),
+    [guidedWp, position.lat, position.lng]
+  );
+
+  const guidedRelDeg = useMemo(
+    () => ((guidedBearingDeg - guideActiveHeading + 540) % 360) - 180,
+    [guidedBearingDeg, guideActiveHeading]
+  );
+
+  const visualGuideArrowRef = useRef<number>(guidedRelDeg);
+  const [visualGuideArrow, setVisualGuideArrow] = useState<number>(guidedRelDeg);
+
+  useEffect(() => {
+    const prevNorm = ((visualGuideArrowRef.current % 360) + 360) % 360;
+    const targetNorm = ((guidedRelDeg % 360) + 360) % 360;
+    const shortestDelta = ((targetNorm - prevNorm + 540) % 360) - 180;
+    const next = visualGuideArrowRef.current + shortestDelta;
+    visualGuideArrowRef.current = next;
+    setVisualGuideArrow(next);
+  }, [guidedRelDeg]);
+
+  const guidedIsArrived = Boolean(guidedWp) && guidedDistanceMeters <= ARRIVAL_RADIUS_METERS;
+  const guidedEta = useMemo(
+    () => formatEstimatedDuration(guidedDistanceMeters, gpsSpeedMs),
+    [guidedDistanceMeters, gpsSpeedMs]
+  );
+  const guidedCue = useMemo(
+    () => getGuidanceCue(guidedRelDeg, guidedIsArrived),
+    [guidedRelDeg, guidedIsArrived]
+  );
+
+  // Abonnement temps réel (SSE + cache 12h) aux repères partagés vers mon ID
+  useEffect(() => {
+    if (!isOnline) {
+      setShareRelayStatus('offline');
+      return;
+    }
+    const unsubscribe = subscribeSharedWaypoints(
+      deviceShareId,
+      (payload) => {
+        const sharedWp = buildSharedWaypoint(payload);
+        onAddWaypoint(sharedWp);
+        setReceivedBannerWp(sharedWp);
+        showToast(`Repère reçu : ${sharedWp.name}`);
+      },
+      setShareRelayStatus
+    );
+    return unsubscribe;
+  }, [deviceShareId, isOnline, onAddWaypoint, showToast]);
+
+  // Ouverture directe suite à un lien partagé (?wp=...)
+  useEffect(() => {
+    if (!incomingSharedWpId) return;
+    const found = waypoints.find((w) => w.id === incomingSharedWpId);
+    if (!found) return;
+    setReceivedBannerWp(found);
+    mapRef.current?.flyTo({ center: [found.lng, found.lat], zoom: 15 });
+    onClearIncomingSharedWp?.();
+  }, [incomingSharedWpId, waypoints, onClearIncomingSharedWp]);
+
+  const copyMyDeviceId = () => {
+    navigator.clipboard?.writeText(deviceShareId);
+    setCopiedDeviceId(true);
+    showToast(`Mon ID copié : ${deviceShareId}`);
+    window.setTimeout(() => setCopiedDeviceId(false), 1600);
+  };
+
+  const handleCheckIncomingShares = async () => {
+    if (!isOnline || !navigator.onLine) {
+      showToast('Hors ligne : reconnecte-toi ou colle un code SMS');
+      return;
+    }
+    setCheckingShares(true);
+    try {
+      const incoming = await pollSharedWaypoints(deviceShareId);
+      if (incoming.length === 0) {
+        showToast('Aucun nouveau partage reçu');
+      } else {
+        let lastWp: Waypoint | null = null;
+        incoming.forEach((payload) => {
+          const wp = buildSharedWaypoint(payload);
+          onAddWaypoint(wp);
+          lastWp = wp;
+        });
+        if (lastWp) {
+          setReceivedBannerWp(lastWp);
+        }
+        showToast(
+          incoming.length === 1
+            ? `1 repère reçu : ${(lastWp as Waypoint | null)?.name ?? ''}`
+            : `${incoming.length} repères partagés reçus !`
+        );
+      }
+    } finally {
+      setCheckingShares(false);
+    }
+  };
+
+  const openShareModal = (wp: Waypoint) => {
+    setShareModalWp(wp);
+    setShareSendState({ status: 'idle' });
+    setCopiedShareLink(false);
+    setConfirmRegenId(false);
+    setSelectedWpId(null);
+    setEphemOpen(false);
+  };
+
+  const handleSendShareToId = async () => {
+    if (!shareModalWp) return;
+    const norm = normalizeShareId(targetPeerId);
+    if (!norm) {
+      setShareSendState({
+        status: 'error',
+        message: 'ID invalide — saisis 6 caractères (ex. K7M-492).'
+      });
+      return;
+    }
+    if (norm === deviceShareId) {
+      setShareSendState({
+        status: 'error',
+        message: 'C’est ton propre ID ! Saisis l’ID de la personne à rejoindre.'
+      });
+      return;
+    }
+
+    setShareSendState({ status: 'sending' });
+    const res = await sendWaypointToPeerId(shareModalWp, norm, deviceShareId);
+    if (res.ok) {
+      setRecentPeers(rememberPeerId(res.targetId));
+      setShareSendState({
+        status: 'sent',
+        message: `Envoyé à ${res.targetId} (conservé 12 h en cas de zone blanche).`
+      });
+      showToast(`Repère envoyé à ${res.targetId}`);
+    } else {
+      setShareSendState({ status: 'error', message: res.error });
+    }
+  };
+
+  const handleNativeSmsShare = async () => {
+    if (!shareModalWp) return;
+    const url = buildShareUrl(shareModalWp, deviceShareId);
+    const code = buildShareSmsCode(shareModalWp);
+    const cleanName = shareModalWp.name.replace(/^partage\s*[-–—]\s*/i, '').trim() || 'Repère';
+    const text = `📍 Rejoins-moi sur « ${cleanName} » (Bivouac & Braise)\n${url}\nCode hors ligne : ${code}`;
+
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `Repère : ${cleanName}`,
+          text
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+      }
+    }
+
+    navigator.clipboard?.writeText(text);
+    setCopiedShareLink(true);
+    showToast('Message & code SMS copiés');
+    window.setTimeout(() => setCopiedShareLink(false), 1800);
+  };
+
+  const handleCopyShareLink = () => {
+    if (!shareModalWp) return;
+    const url = buildShareUrl(shareModalWp, deviceShareId);
+    const code = buildShareSmsCode(shareModalWp);
+    navigator.clipboard?.writeText(`${url}\n${code}`);
+    setCopiedShareLink(true);
+    showToast('Lien + code hors ligne copiés');
+    window.setTimeout(() => setCopiedShareLink(false), 1800);
+  };
+
+  const handleImportSmsCode = () => {
+    const parsed = parseShareInput(smsImportText);
+    if (!parsed) {
+      setSmsImportError('Code ou lien non reconnu (ex. BB:camp:48.40470,2.70160:Camp).');
+      return;
+    }
+    const wp = buildSharedWaypoint(parsed);
+    onAddWaypoint(wp);
+    setSmsImportText('');
+    setSmsImportError(null);
+    setSmsImportOpen(false);
+    setReceivedBannerWp(wp);
+    mapRef.current?.flyTo({ center: [wp.lng, wp.lat], zoom: 15 });
+    showToast(`Repère importé : ${wp.name}`);
+  };
+
+  const handleRegenerateMyId = () => {
+    if (!confirmRegenId) {
+      setConfirmRegenId(true);
+      return;
+    }
+    const next = regenerateDeviceShareId();
+    setDeviceShareId(next);
+    setConfirmRegenId(false);
+    showToast(`Nouvel ID généré : ${next}`);
+  };
 
   const cycleTargetWaypoint = () => {
     if (waypoints.length === 0) return;
@@ -544,7 +1027,9 @@ export const MapToolsView: React.FC<Props> = ({
       if (!map.isStyleLoaded()) return;
 
       let target: { lat: number; lng: number } | null = null;
-      if (selectedMapWp) {
+      if (guidedWp) {
+        target = { lat: guidedWp.lat, lng: guidedWp.lng };
+      } else if (selectedMapWp) {
         target = { lat: selectedMapWp.lat, lng: selectedMapWp.lng };
       } else if (tappedPoint && !tappedPoint.isSelfGps && activeTool === 'coords') {
         target = { lat: tappedPoint.lat, lng: tappedPoint.lng };
@@ -586,7 +1071,7 @@ export const MapToolsView: React.FC<Props> = ({
         });
       }
     },
-    [position.lat, position.lng, tappedPoint, selectedMapWp, activeTool]
+    [position.lat, position.lng, tappedPoint, selectedMapWp, guidedWp, activeTool]
   );
 
   // Initialisation & changement de style MapLibre GL JS (en conservant centre/zoom)
@@ -1026,7 +1511,8 @@ export const MapToolsView: React.FC<Props> = ({
 
   // Détermine si un panneau contextuel est ancré en haut (pour dégager le rail rapide GPS/Boussole/SOS)
   const isTopSmartPanelOpen = Boolean(
-    (selectedMapWp && selectedWpPlacement === 'top') ||
+    (receivedBannerWp && !guidedWp) ||
+      (selectedMapWp && selectedWpPlacement === 'top') ||
       (tappedPoint &&
         tappedPoint.placement === 'top' &&
         (activeTool === 'coords' || (activeTool === 'waypoint' && !wpListOpen)))
@@ -1210,8 +1696,64 @@ export const MapToolsView: React.FC<Props> = ({
         </div>
       )}
 
-      {/* 4. TOAST DISCRET */}
+      {/* 4. TOAST DISCRET & BANNIÈRE DE RÉCEPTION PARTAGE */}
       {toastMsg && <div className="map-toast">{toastMsg}</div>}
+
+      {receivedBannerWp && !guidedWp && (
+        <div className="share-received-banner" role="status">
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div className="share-received-title">
+              📩 {WAYPOINT_META[receivedBannerWp.type].emoji} {receivedBannerWp.name}
+            </div>
+            <div className="share-received-sub">
+              {receivedBannerWp.note || 'Repère partagé'} ·{' '}
+              {formatDistance(
+                haversineDistanceMeters(
+                  position.lat,
+                  position.lng,
+                  receivedBannerWp.lat,
+                  receivedBannerWp.lng
+                )
+              )}
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+            <button
+              type="button"
+              className="map-chip-btn is-primary"
+              onClick={() => {
+                const target = receivedBannerWp;
+                setReceivedBannerWp(null);
+                startGuidance(target);
+              }}
+            >
+              <Navigation size={13} /> Guider
+            </button>
+            <button
+              type="button"
+              className="map-chip-btn"
+              onClick={() => {
+                mapRef.current?.flyTo({ center: [receivedBannerWp.lng, receivedBannerWp.lat], zoom: 15 });
+                setReceivedBannerWp(null);
+              }}
+              aria-label="Voir sur la carte"
+              title="Voir sur la carte"
+              style={{ padding: '5px 8px' }}
+            >
+              <Crosshair size={13} />
+            </button>
+            <button
+              type="button"
+              className="map-chip-btn"
+              onClick={() => setReceivedBannerWp(null)}
+              aria-label="Fermer"
+              style={{ padding: '4px 7px' }}
+            >
+              <X size={13} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* 5. PANNEAUX CONTEXTUELS ANTI-MASQUAGE (Auto Haut / Bas) */}
       {/* 5A. Repère existant touché directement sur la carte */}
@@ -1275,7 +1817,31 @@ export const MapToolsView: React.FC<Props> = ({
               <div style={{ color: 'var(--text-secondary)', marginTop: 2 }}>
                 {selectedMapWp.lat.toFixed(5)}, {selectedMapWp.lng.toFixed(5)}
               </div>
+              {selectedMapWp.note && (
+                <div style={{ color: 'var(--accent-emerald)', fontWeight: 700, marginTop: 2, fontFamily: 'var(--font-sans)' }}>
+                  {selectedMapWp.note}
+                </div>
+              )}
             </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <button
+              type="button"
+              className="map-chip-btn is-primary"
+              onClick={() => startGuidance(selectedMapWp)}
+              style={{ flex: 1 }}
+            >
+              <Navigation size={14} /> Guider
+            </button>
+            <button
+              type="button"
+              className="map-chip-btn"
+              onClick={() => openShareModal(selectedMapWp)}
+              style={{ flex: 1 }}
+            >
+              <Share2 size={14} /> Partager
+            </button>
             <button
               type="button"
               className="map-chip-btn is-danger"
@@ -1285,8 +1851,10 @@ export const MapToolsView: React.FC<Props> = ({
                 setSelectedWpId(null);
                 showToast(`Repère « ${name} » supprimé`);
               }}
+              aria-label="Supprimer ce repère"
+              title="Supprimer"
             >
-              <Trash2 size={14} /> Supprimer
+              <Trash2 size={14} />
             </button>
           </div>
         </div>
@@ -1300,6 +1868,18 @@ export const MapToolsView: React.FC<Props> = ({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                 <strong style={{ fontSize: 13 }}>📍 Mes repères ({waypoints.length})</strong>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <button
+                    type="button"
+                    className={`map-chip-btn ${smsImportOpen ? 'is-primary' : ''}`}
+                    onClick={() => {
+                      setSmsImportOpen((o) => !o);
+                      setSmsImportError(null);
+                    }}
+                    title="Coller un code ou lien reçu par SMS"
+                    style={{ padding: '4px 8px' }}
+                  >
+                    + Code
+                  </button>
                   <button
                     type="button"
                     className="map-chip-btn is-primary"
@@ -1322,6 +1902,83 @@ export const MapToolsView: React.FC<Props> = ({
                 </div>
               </div>
 
+              {/* Mon ID appareil permanent pour recevoir des repères partagés */}
+              <div className="device-id-bar">
+                <div className="device-id-left">
+                  <span
+                    className={`device-id-dot ${
+                      shareRelayStatus === 'connected'
+                        ? 'is-online'
+                        : shareRelayStatus === 'connecting'
+                          ? 'is-connecting'
+                          : ''
+                    }`}
+                    title={
+                      shareRelayStatus === 'connected'
+                        ? 'Réception en direct active'
+                        : shareRelayStatus === 'connecting'
+                          ? 'Connexion au relais…'
+                          : 'Hors ligne'
+                    }
+                  />
+                  <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>Mon ID :</span>
+                  <strong className="mono device-id-code">{deviceShareId}</strong>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    className={`map-chip-btn ${copiedDeviceId ? 'is-primary' : ''}`}
+                    onClick={copyMyDeviceId}
+                    style={{ minHeight: 28, padding: '3px 8px' }}
+                  >
+                    {copiedDeviceId ? <Check size={12} /> : <Copy size={12} />}
+                    {copiedDeviceId ? 'Copié' : 'Copier'}
+                  </button>
+                  <button
+                    type="button"
+                    className="map-chip-btn"
+                    onClick={() => void handleCheckIncomingShares()}
+                    disabled={checkingShares}
+                    title="Vérifier les repères partagés reçus"
+                    aria-label="Vérifier les partages reçus"
+                    style={{ minHeight: 28, padding: '3px 7px' }}
+                  >
+                    <RefreshCw size={13} className={checkingShares ? 'spin-icon' : ''} />
+                  </button>
+                </div>
+              </div>
+
+              {smsImportOpen && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <div style={{ display: 'flex', gap: 5 }}>
+                    <input
+                      type="text"
+                      className="map-panel-input"
+                      style={{ fontSize: 16 }}
+                      placeholder="Coller code BB:... ou lien SMS"
+                      value={smsImportText}
+                      onChange={(e) => {
+                        setSmsImportText(e.target.value);
+                        setSmsImportError(null);
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="map-chip-btn is-primary"
+                      onClick={handleImportSmsCode}
+                      style={{ whiteSpace: 'nowrap' }}
+                    >
+                      Importer
+                    </button>
+                  </div>
+                  {smsImportError && (
+                    <div style={{ fontSize: 11, color: 'var(--accent-rose)', fontWeight: 700 }}>
+                      {smsImportError}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {waypoints.length === 0 ? (
                 <div style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'center', padding: '10px 0' }}>
                   Aucun repère enregistré. Touche la carte pour en poser un.
@@ -1339,9 +1996,9 @@ export const MapToolsView: React.FC<Props> = ({
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          gap: 6,
+                          gap: 5,
                           background: 'var(--bg-elevated)',
-                          padding: '6px 9px',
+                          padding: '6px 8px',
                           borderRadius: 10
                         }}
                       >
@@ -1352,6 +2009,7 @@ export const MapToolsView: React.FC<Props> = ({
                             setActiveTool(null);
                             mapRef.current?.flyTo({ center: [wp.lng, wp.lat], zoom: 15 });
                           }}
+                          title="Voir ce repère sur la carte"
                         >
                           <div
                             style={{
@@ -1364,22 +2022,29 @@ export const MapToolsView: React.FC<Props> = ({
                           >
                             {meta.emoji} {wp.name}
                           </div>
-                          <div className="mono" style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                          <div className="mono" style={{ fontSize: 11.5, color: 'var(--text-secondary)' }}>
                             {formatDistance(dist)} · Cap {brg}° {cardinalFromDeg(brg)}
                           </div>
                         </div>
                         <button
                           type="button"
-                          className="map-chip-btn"
-                          onClick={() => {
-                            setWpListOpen(false);
-                            setActiveTool(null);
-                            mapRef.current?.flyTo({ center: [wp.lng, wp.lat], zoom: 15 });
-                          }}
-                          aria-label="Centrer"
-                          style={{ padding: '5px 8px' }}
+                          className="map-chip-btn is-primary"
+                          onClick={() => startGuidance(wp)}
+                          aria-label={`Guider vers ${wp.name}`}
+                          title="Lancer le guidage"
+                          style={{ padding: '5px 8px', flexShrink: 0 }}
                         >
-                          <Navigation size={13} />
+                          <Navigation size={13} /> Guider
+                        </button>
+                        <button
+                          type="button"
+                          className="map-chip-btn"
+                          onClick={() => openShareModal(wp)}
+                          aria-label={`Partager ${wp.name}`}
+                          title="Partager vers un autre appareil"
+                          style={{ padding: '5px 7px', flexShrink: 0 }}
+                        >
+                          <Share2 size={13} />
                         </button>
                         <button
                           type="button"
@@ -1389,6 +2054,7 @@ export const MapToolsView: React.FC<Props> = ({
                             showToast(`Repère « ${wp.name} » supprimé`);
                           }}
                           aria-label="Supprimer"
+                          style={{ flexShrink: 0 }}
                         >
                           <Trash2 size={14} />
                         </button>
@@ -1419,6 +2085,45 @@ export const MapToolsView: React.FC<Props> = ({
                 >
                   <X size={14} />
                 </button>
+              </div>
+
+              {/* Mon ID appareil permanent visible dans le panneau Repères */}
+              <div className="device-id-bar">
+                <div className="device-id-left">
+                  <span
+                    className={`device-id-dot ${
+                      shareRelayStatus === 'connected'
+                        ? 'is-online'
+                        : shareRelayStatus === 'connecting'
+                          ? 'is-connecting'
+                          : ''
+                    }`}
+                  />
+                  <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 700 }}>Mon ID :</span>
+                  <strong className="mono device-id-code">{deviceShareId}</strong>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                  <button
+                    type="button"
+                    className={`map-chip-btn ${copiedDeviceId ? 'is-primary' : ''}`}
+                    onClick={copyMyDeviceId}
+                    style={{ minHeight: 28, padding: '3px 8px' }}
+                  >
+                    {copiedDeviceId ? <Check size={12} /> : <Copy size={12} />}
+                    {copiedDeviceId ? 'Copié' : 'Copier'}
+                  </button>
+                  <button
+                    type="button"
+                    className="map-chip-btn"
+                    onClick={() => void handleCheckIncomingShares()}
+                    disabled={checkingShares}
+                    title="Vérifier les repères partagés reçus"
+                    aria-label="Vérifier les partages reçus"
+                    style={{ minHeight: 28, padding: '3px 7px' }}
+                  >
+                    <RefreshCw size={13} className={checkingShares ? 'spin-icon' : ''} />
+                  </button>
+                </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 6 }}>
@@ -2271,6 +2976,500 @@ export const MapToolsView: React.FC<Props> = ({
                   />
                 </div>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modale de Guidage Directionnel (Grande flèche de cap + distance + durée estimée) */}
+      {guidedWp && (
+        <div
+          className="guidance-modal-backdrop"
+          onClick={requestCloseGuidance}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Guidage vers ${guidedWp.name}`}
+        >
+          <div className="guidance-modal-card" onClick={(e) => e.stopPropagation()}>
+            {/* En-tête : Repère ciblé + Badges capteur/GPS + Croix de fermeture */}
+            <div className="guidance-header">
+              <div className="guidance-title-block">
+                <div className="guidance-target-name">
+                  <span>{WAYPOINT_META[guidedWp.type].emoji}</span>
+                  <span>{guidedWp.name}</span>
+                </div>
+                <div className="guidance-badges-row">
+                  <span
+                    className={`badge ${
+                      guideSensorMode === 'magnetic' || guideSensorMode === 'gps'
+                        ? 'badge-emerald'
+                        : guideSensorMode === 'relative'
+                          ? 'badge-amber'
+                          : 'badge-sky'
+                    }`}
+                    style={{ fontSize: '0.66rem', padding: '2px 7px' }}
+                  >
+                    {guideSensorMode === 'magnetic'
+                      ? 'Boussole Nord'
+                      : guideSensorMode === 'gps'
+                        ? 'Cap GPS'
+                        : guideSensorMode === 'relative'
+                          ? 'Cap relatif'
+                          : 'Aperçu PC'}
+                  </span>
+                  <span
+                    className={`badge ${
+                      gpsWatchStatus === 'tracking'
+                        ? 'badge-emerald'
+                        : gpsWatchStatus === 'error'
+                          ? 'badge-rose'
+                          : 'badge-amber'
+                    }`}
+                    style={{ fontSize: '0.66rem', padding: '2px 7px' }}
+                  >
+                    {gpsWatchStatus === 'tracking'
+                      ? position.accuracy
+                        ? `GPS ±${position.accuracy} m`
+                        : 'GPS actif'
+                      : gpsWatchStatus === 'error'
+                        ? 'GPS indispo.'
+                        : 'GPS en cours…'}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="guidance-close-btn"
+                onClick={requestCloseGuidance}
+                aria-label="Fermer le guidage"
+                title="Arrêter le guidage"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Cadran central avec grosse flèche directionnelle */}
+            <div className="guidance-arrow-stage">
+              <svg
+                viewBox="0 0 260 260"
+                className="guidance-arrow-svg"
+                aria-label={`Flèche de cap vers ${guidedWp.name}`}
+              >
+                {/* Anneau extérieur et graduations */}
+                <circle
+                  cx="130"
+                  cy="130"
+                  r="120"
+                  fill="var(--bg-surface)"
+                  stroke={
+                    guidedCue.tone === 'arrived' || guidedCue.tone === 'aligned'
+                      ? 'var(--accent-emerald)'
+                      : 'var(--border-strong)'
+                  }
+                  strokeWidth={guidedCue.tone === 'aligned' || guidedCue.tone === 'arrived' ? '3.5' : '2.2'}
+                />
+                <circle
+                  cx="130"
+                  cy="130"
+                  r="98"
+                  fill="none"
+                  stroke="var(--border-subtle)"
+                  strokeWidth="1.2"
+                  strokeDasharray="4 6"
+                />
+                <circle
+                  cx="130"
+                  cy="130"
+                  r="64"
+                  fill={
+                    guidedCue.tone === 'arrived'
+                      ? 'var(--accent-emerald-soft)'
+                      : guidedCue.tone === 'aligned'
+                        ? 'var(--accent-emerald-soft)'
+                        : 'var(--bg-elevated)'
+                  }
+                  opacity="0.72"
+                />
+
+                {/* Repères périphériques tous les 30° */}
+                {COMPASS_DEGREE_LABELS.map((deg) => (
+                  <line
+                    key={`g-tick-${deg}`}
+                    x1="130"
+                    y1="14"
+                    x2="130"
+                    y2={deg % 90 === 0 ? 24 : 20}
+                    stroke={deg === 0 ? 'var(--accent-emerald)' : 'var(--text-muted)'}
+                    strokeWidth={deg % 90 === 0 ? 2.4 : 1.3}
+                    strokeLinecap="round"
+                    transform={`rotate(${deg} 130 130)`}
+                  />
+                ))}
+
+                {/* Index fixe en haut (axe du téléphone : devant soi) */}
+                <polygon
+                  points="130,27 121,11 139,11"
+                  fill={guidedCue.tone === 'aligned' || guidedCue.tone === 'arrived' ? 'var(--accent-emerald)' : 'var(--accent-amber)'}
+                  stroke="var(--bg-base)"
+                  strokeWidth="1.5"
+                />
+
+                {guidedIsArrived ? (
+                  <g>
+                    <circle
+                      cx="130"
+                      cy="130"
+                      r="46"
+                      fill="var(--accent-emerald)"
+                      stroke="var(--bg-base)"
+                      strokeWidth="3"
+                    />
+                    <polyline
+                      points="108,131 123,146 154,113"
+                      fill="none"
+                      stroke="var(--accent-ink)"
+                      strokeWidth="9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </g>
+                ) : (
+                  <g
+                    style={{
+                      transform: `rotate(${visualGuideArrow}deg)`,
+                      transformOrigin: '130px 130px',
+                      transition: 'transform 0.16s ease-out'
+                    }}
+                  >
+                    {/* Ombre portée douce */}
+                    <polygon
+                      points="130,36 184,186 130,154 76,186"
+                      fill="rgba(0, 0, 0, 0.18)"
+                      transform="translate(0, 5)"
+                    />
+                    {/* Grosse flèche directionnelle bi-ton */}
+                    <polygon
+                      points="130,34 184,184 130,152 76,184"
+                      fill={guidedCue.tone === 'aligned' ? 'var(--accent-emerald)' : 'var(--accent-amber)'}
+                      stroke="var(--bg-base)"
+                      strokeWidth="3.5"
+                      strokeLinejoin="round"
+                    />
+                    {/* Facette droite pour le relief */}
+                    <polygon
+                      points="130,34 184,184 130,152"
+                      fill="rgba(0, 0, 0, 0.14)"
+                    />
+                    {/* Axe central lumineux */}
+                    <line
+                      x1="130"
+                      y1="48"
+                      x2="130"
+                      y2="146"
+                      stroke="var(--accent-ink)"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      opacity="0.65"
+                    />
+                    {/* Pivot central */}
+                    <circle
+                      cx="130"
+                      cy="130"
+                      r="7"
+                      fill="var(--bg-base)"
+                      stroke={guidedCue.tone === 'aligned' ? 'var(--accent-emerald)' : 'var(--accent-amber)'}
+                      strokeWidth="3"
+                    />
+                  </g>
+                )}
+              </svg>
+
+              {/* Consigne directionnelle lisible en un coup d'œil */}
+              <div className={`guidance-cue-pill is-${guidedCue.tone}`}>
+                {guidedIsArrived ? <Flag size={16} /> : <Navigation size={15} />}
+                <span>{guidedCue.label}</span>
+              </div>
+            </div>
+
+            {/* Cartes Distance & Durée estimée */}
+            <div className="guidance-metrics-grid">
+              <div className="guidance-metric-card">
+                <div className="guidance-metric-label">
+                  <MapPin size={13} /> Distance
+                </div>
+                <div className="guidance-metric-value mono">
+                  {formatDistance(guidedDistanceMeters)}
+                </div>
+                <div className="guidance-metric-sub mono">
+                  Cap {guidedBearingDeg}° {cardinalFromDeg(guidedBearingDeg)}
+                </div>
+              </div>
+
+              <div className="guidance-metric-card">
+                <div className="guidance-metric-label">
+                  <Clock size={13} /> Durée estimée
+                </div>
+                <div className="guidance-metric-value mono">{guidedEta.value}</div>
+                <div className="guidance-metric-sub">{guidedEta.sublabel}</div>
+              </div>
+            </div>
+
+            {/* Pied de modale : cap actuel + calibration rapide ou curseur Test PC */}
+            <div className="guidance-footer">
+              {compassPermError && (
+                <button
+                  type="button"
+                  className="map-chip-btn"
+                  onClick={() => void requestCompassPermission()}
+                  style={{ width: '100%' }}
+                >
+                  <Compass size={14} /> Autoriser le capteur boussole
+                </button>
+              )}
+
+              {guideSensorMode === 'demo' ? (
+                <div className="guidance-demo-bar">
+                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', fontWeight: 700 }}>
+                    Test PC ({manualDemoDeg}°)
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={359}
+                    value={manualDemoDeg}
+                    onChange={(e) => setManualDemoDeg(Number(e.target.value))}
+                    style={{ flex: 1, accentColor: 'var(--accent-amber)', cursor: 'pointer' }}
+                    aria-label="Simuler l'orientation du téléphone"
+                  />
+                </div>
+              ) : (
+                <div className="guidance-heading-strip">
+                  <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700 }}>
+                    Votre cap : {guideActiveHeading}° {cardinalFromDeg(guideActiveHeading)}
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Cal.</span>
+                    <button type="button" className="compass-cal-btn" onClick={() => adjustCompassOffset(-5)}>
+                      −5°
+                    </button>
+                    <button
+                      type="button"
+                      className="compass-cal-btn"
+                      onClick={() => adjustCompassOffset(0)}
+                      title="Réinitialiser la calibration"
+                      aria-label="Réinitialiser la calibration"
+                    >
+                      <RotateCcw size={12} />
+                    </button>
+                    <button type="button" className="compass-cal-btn" onClick={() => adjustCompassOffset(5)}>
+                      +5°
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Surcouche de confirmation de fermeture (anti-fermeture accidentelle en marche) */}
+            {guideCloseConfirmOpen && (
+              <div
+                className="guidance-confirm-overlay"
+                role="alertdialog"
+                aria-modal="true"
+                aria-label="Confirmer l'arrêt du guidage"
+              >
+                <div className="guidance-confirm-box">
+                  <div className="guidance-confirm-title">Arrêter le guidage ?</div>
+                  <p className="guidance-confirm-text">
+                    Le suivi en direct vers{' '}
+                    <strong>
+                      {WAYPOINT_META[guidedWp.type].emoji} {guidedWp.name}
+                    </strong>{' '}
+                    sera interrompu.
+                  </p>
+                  <div className="guidance-confirm-actions">
+                    <button
+                      type="button"
+                      className="guidance-confirm-btn is-keep"
+                      onClick={() => setGuideCloseConfirmOpen(false)}
+                    >
+                      Continuer
+                    </button>
+                    <button
+                      type="button"
+                      className="guidance-confirm-btn is-stop"
+                      onClick={confirmCloseGuidance}
+                    >
+                      Arrêter
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Modale de Partage d'un repère (ID appareil + secours SMS/lien) */}
+      {shareModalWp && (
+        <div
+          className="compass-modal-backdrop"
+          onClick={() => setShareModalWp(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Partager ${shareModalWp.name}`}
+        >
+          <div className="share-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="share-modal-header">
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Partager un repère
+                </div>
+                <div className="share-modal-title">
+                  <span>{WAYPOINT_META[shareModalWp.type].emoji}</span>
+                  <span>{shareModalWp.name}</span>
+                </div>
+                <div className="mono" style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                  {shareModalWp.lat.toFixed(5)}, {shareModalWp.lng.toFixed(5)}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="guidance-close-btn"
+                onClick={() => setShareModalWp(null)}
+                aria-label="Fermer le partage"
+                style={{ width: 34, height: 34, borderRadius: 10 }}
+              >
+                <X size={17} />
+              </button>
+            </div>
+
+            {/* Bloc 1 : Envoi direct vers l'ID d'un autre appareil */}
+            <div className="share-section-box">
+              <div className="share-section-title">
+                <Send size={14} color="var(--accent-amber)" /> Envoyer vers un ID appareil
+              </div>
+              <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
+                Le destinataire recevra <strong>Partage - {shareModalWp.name.replace(/^partage\s*[-–—]\s*/i, '').trim()}</strong> dans sa liste de repères (conservé 12 h si hors réseau).
+              </div>
+
+              <div style={{ display: 'flex', gap: 6, marginTop: 2 }}>
+                <input
+                  type="text"
+                  className="map-panel-input mono share-id-input"
+                  placeholder="Ex : K7M-492"
+                  value={targetPeerId}
+                  onChange={(e) => {
+                    setTargetPeerId(formatShareIdInput(e.target.value));
+                    if (shareSendState.status !== 'idle') {
+                      setShareSendState({ status: 'idle' });
+                    }
+                  }}
+                  maxLength={7}
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
+                />
+                <button
+                  type="button"
+                  className="map-chip-btn is-primary"
+                  onClick={() => void handleSendShareToId()}
+                  disabled={shareSendState.status === 'sending'}
+                  style={{ minHeight: 40, padding: '0 14px', whiteSpace: 'nowrap' }}
+                >
+                  <Send size={14} />
+                  {shareSendState.status === 'sending' ? 'Envoi…' : 'Envoyer'}
+                </button>
+              </div>
+
+              {recentPeers.length > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', fontWeight: 700 }}>Récents :</span>
+                  {recentPeers.map((peer) => (
+                    <button
+                      key={peer}
+                      type="button"
+                      className={`map-type-chip mono ${targetPeerId === peer ? 'active' : ''}`}
+                      onClick={() => {
+                        setTargetPeerId(peer);
+                        setShareSendState({ status: 'idle' });
+                      }}
+                      style={{ fontSize: '0.73rem', padding: '2px 8px' }}
+                    >
+                      {peer}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {shareSendState.status === 'sent' && (
+                <div className="share-feedback is-ok">
+                  <Check size={14} /> <span>{shareSendState.message}</span>
+                </div>
+              )}
+              {shareSendState.status === 'error' && (
+                <div className="share-feedback is-err">{shareSendState.message}</div>
+              )}
+              {!isOnline && shareSendState.status === 'idle' && (
+                <div className="share-feedback is-warn">
+                  Hors ligne : utilise le partage SMS / code ci-dessous.
+                </div>
+              )}
+            </div>
+
+            {/* Bloc 2 : Secours SMS / Lien direct */}
+            <div className="share-section-box">
+              <div className="share-section-title">
+                <Share2 size={14} color="var(--accent-emerald)" /> Secours SMS / Lien (sans 4G)
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
+                <button
+                  type="button"
+                  className="map-chip-btn"
+                  onClick={() => void handleNativeSmsShare()}
+                  style={{ minHeight: 38 }}
+                >
+                  <Share2 size={14} /> SMS / App
+                </button>
+                <button
+                  type="button"
+                  className={`map-chip-btn ${copiedShareLink ? 'is-primary' : ''}`}
+                  onClick={handleCopyShareLink}
+                  style={{ minHeight: 38 }}
+                >
+                  {copiedShareLink ? <Check size={14} /> : <Copy size={14} />}
+                  {copiedShareLink ? 'Copié' : 'Copier lien'}
+                </button>
+              </div>
+            </div>
+
+            {/* Pied de modale : Mon ID + option régénérer */}
+            <div className="share-modal-footer">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 700 }}>Mon ID :</span>
+                <strong className="mono" style={{ fontSize: '0.86rem', letterSpacing: '0.06em' }}>
+                  {deviceShareId}
+                </strong>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                <button
+                  type="button"
+                  className="map-chip-btn"
+                  onClick={copyMyDeviceId}
+                  style={{ minHeight: 28, padding: '2px 8px' }}
+                >
+                  <Copy size={12} /> Copier
+                </button>
+                <button
+                  type="button"
+                  className={`map-chip-btn ${confirmRegenId ? 'is-danger' : ''}`}
+                  onClick={handleRegenerateMyId}
+                  title="Générer un nouvel ID pour cet appareil"
+                  style={{ minHeight: 28, padding: '2px 8px' }}
+                >
+                  <RotateCcw size={12} /> {confirmRegenId ? 'Confirmer ?' : 'Nouvel ID'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
