@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Backpack,
   BatteryCharging,
+  ClipboardCheck,
   CloudRain,
   Compass,
   Droplets,
@@ -17,6 +18,7 @@ import {
   Utensils
 } from 'lucide-react';
 import { CHECKLIST_CATEGORIES, getActivePrepItems } from '../data/preparation';
+import { BEFORE_LEAVING_CHECKS } from '../data/beforeLeaving';
 import { EVAC_CATEGORIES, getActiveEvacItems, getEvacCategorySubtitle } from '../data/evacuation';
 import {
   BivouacEnv,
@@ -53,19 +55,19 @@ interface Props {
 
 const CAT_ICON: Record<ChecklistCategoryId, { icon: React.ReactNode; bg: string; color: string; border: string }> = {
   materiel: {
-    icon: <Backpack size={19} />,
+    icon: <Backpack size={25} />,
     bg: 'var(--accent-amber-soft)',
     color: 'var(--accent-amber)',
     border: 'var(--accent-amber)'
   },
   vetements: {
-    icon: <Shirt size={19} />,
+    icon: <Shirt size={25} />,
     bg: 'var(--accent-emerald-soft)',
     color: 'var(--accent-emerald)',
     border: 'var(--accent-emerald)'
   },
   alimentation: {
-    icon: <Utensils size={19} />,
+    icon: <Utensils size={25} />,
     bg: 'var(--accent-sky-soft)',
     color: 'var(--accent-sky)',
     border: 'var(--accent-sky)'
@@ -135,28 +137,34 @@ export const HomeView: React.FC<Props> = ({
 
   const getCategorySubtitle = (catId: ChecklistCategoryId) => {
     if (catId === 'materiel') {
-      return (
-        (season === 'ete'
-          ? 'Sac 35 L, couteau, paracorde, tarp, duvet été'
-          : 'Sac 50 L, couteau, tapis R≥3,5, duvet 0–5 °C') +
-        (rain ? ' + étanchéité pluie' : '')
-      );
+      return season === 'ete'
+        ? rain
+          ? 'Sac 35 L, tarp + pluie'
+          : 'Sac 35 L, couteau, tarp'
+        : rain
+          ? 'Sac 50 L, duvet + pluie'
+          : 'Sac 50 L, duvet, tapis';
     }
     if (catId === 'vetements') {
-      return (
-        (season === 'ete'
-          ? 'Textile technique (0 coton), polaire légère, chaussures'
-          : 'Mérinos, polaire, doudoune, bonnet, gants, tenue nuit') +
-        (rain ? ' + veste imperméable' : '')
-      );
+      return season === 'ete'
+        ? rain
+          ? '0 coton + imperméable'
+          : '0 coton, polaire légère'
+        : rain
+          ? 'Mérinos, doudoune + pluie'
+          : 'Mérinos, doudoune, nuit';
     }
-    return (
-      (season === 'ete'
-        ? 'Gourde 2 L, filtre/pastilles, popote, repas 1 soir'
-        : 'Rations 2 jours, réchaud, gourde inox + réserve') +
-      (rain ? ' + boisson chaude' : '')
-    );
+    return season === 'ete'
+      ? rain
+        ? '2 L eau, filtre + chaud'
+        : '2 L eau, filtre, popote'
+      : rain
+        ? 'Rations 2 j + boisson'
+        : 'Rations 2 j, réchaud';
   };
+
+  const beforeDone = BEFORE_LEAVING_CHECKS.filter((c) => Boolean(checkedIds[c.id])).length;
+  const beforePct = Math.round((beforeDone / BEFORE_LEAVING_CHECKS.length) * 100);
 
   const activeEvacCategories = EVAC_CATEGORIES.filter((c) => c.mode === evacMode);
 
@@ -475,47 +483,83 @@ export const HomeView: React.FC<Props> = ({
         </div>
       )}
 
-      {/* 3) MOITIÉ INFÉRIEURE : CHECKLISTS COMPACTES OU MODULES TERRAIN CENTRÉS & AGRANDIS */}
+      {/* 3) MOITIÉ INFÉRIEURE : GRILLE 2×2 + CARTE GPS (PRÉP & BIVOUAC) OU CHECKLISTS ÉVAC */}
       {situation === 'prep' && (
         <div className="proposals-zone">
-          <div className="section-head">2. Mes 3 checklists dédiées</div>
+          <div className="section-head">2. Préparation &amp; départ</div>
 
-          <div className="prep-list">
+          <div className="biv-grid">
             {CHECKLIST_CATEGORIES.map((cat) => {
               const items = getActivePrepItems(cat.id, season, rain);
               const done = items.filter((it) => checkedIds[it.id]).length;
               const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+              const isAllDone = items.length > 0 && done === items.length;
               const visual = CAT_ICON[cat.id];
               return (
                 <button
                   key={cat.id}
                   type="button"
-                  className="prep-card"
-                  style={{ borderLeftColor: visual.border }}
+                  className="biv-card"
                   onClick={() => onNavigate(cat.pageId)}
                 >
-                  <div className="card-ico" style={{ background: visual.bg, color: visual.color }}>
+                  {rain && (
+                    <span className="biv-rain-dot" title="Option pluie active" aria-hidden="true">
+                      🌧️
+                    </span>
+                  )}
+                  <span className={`biv-tag ${isAllDone ? 'ok' : ''}`}>
+                    {isAllDone ? `✓ ${done}/${items.length}` : `${done}/${items.length}`}
+                  </span>
+                  <div className="biv-ico-lg" style={{ background: visual.bg, color: visual.color }}>
                     {visual.icon}
                   </div>
-                  <div className="prep-info">
-                    <div className="prep-title">
-                      <span>{cat.title}</span>
-                      {rain && <span className="rain-badge">{cat.rainBadge}</span>}
-                    </div>
-                    <div className="prep-sub">{getCategorySubtitle(cat.id)}</div>
-                    <div className="prep-meta">
-                      <span>
-                        {done} / {items.length} prêts
-                      </span>
-                      <span className="mini-bar">
-                        <span style={{ width: `${pct}%` }} />
-                      </span>
-                    </div>
-                  </div>
-                  <span style={{ color: 'var(--accent-amber)', fontWeight: 800, fontSize: '1.1rem' }}>›</span>
+                  <div className="biv-title">{cat.shortTitle}</div>
+                  <div className="biv-desc">{getCategorySubtitle(cat.id)}</div>
+                  <span className="biv-progress" aria-hidden="true">
+                    <span style={{ width: `${pct}%`, background: isAllDone ? 'var(--accent-emerald)' : visual.color }} />
+                  </span>
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              className="biv-card"
+              onClick={() => onNavigate('before-leaving')}
+            >
+              <span className={`biv-tag ${beforeDone === BEFORE_LEAVING_CHECKS.length ? 'ok' : ''}`}>
+                {beforeDone === BEFORE_LEAVING_CHECKS.length
+                  ? `✓ ${beforeDone}/${BEFORE_LEAVING_CHECKS.length}`
+                  : `${beforeDone}/${BEFORE_LEAVING_CHECKS.length}`}
+              </span>
+              <div
+                className="biv-ico-lg"
+                style={{ background: 'var(--accent-emerald-soft)', color: 'var(--accent-emerald)' }}
+              >
+                <ClipboardCheck size={25} />
+              </div>
+              <div className="biv-title">Avant de partir</div>
+              <div className="biv-desc">Proche, vérifs &amp; lois</div>
+              <span className="biv-progress" aria-hidden="true">
+                <span
+                  style={{
+                    width: `${beforePct}%`,
+                    background: 'var(--accent-emerald)'
+                  }}
+                />
+              </span>
+            </button>
+
+            <button type="button" className="biv-card full" onClick={() => onNavigate('map')}>
+              <div className="biv-ico-lg" style={{ background: 'var(--accent-sky-soft)', color: 'var(--accent-sky)' }}>
+                <MapPin size={25} />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="biv-title">GPS — Carte Topo &amp; Repères</div>
+                <div className="biv-desc">Carte hors ligne • Poser &amp; partager un repère</div>
+              </div>
+              <span style={{ color: 'var(--accent-amber)', fontWeight: 800, fontSize: '1.25rem' }}>›</span>
+            </button>
           </div>
         </div>
       )}

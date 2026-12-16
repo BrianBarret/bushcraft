@@ -30,6 +30,7 @@ export type PageId =
   | 'checklist-maison-energie'
   | 'checklist-maison-sante'
   | 'pack-guide'
+  | 'before-leaving'
   | 'choice-guide'
   | 'lexique'
   | 'tarp'
@@ -86,6 +87,14 @@ export interface Waypoint {
   lng: number;
   note?: string;
   createdAt: string;
+}
+
+export interface DeparturePlanData {
+  sector: string;
+  returnAt: string;
+  companions: string;
+  vehicle: string;
+  waypointId: string;
 }
 
 export interface PrepGuideSection {
