@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowDown, Backpack, Check, Scale, ShieldCheck, Shirt } from 'lucide-react';
+import { Backpack, Scale } from 'lucide-react';
 import {
   computePackSummary,
   formatWeight,
-  getPrepItemDisplay,
   getPrepItemWeightG,
   PACK_ZONES_META
 } from '../data/preparation';
@@ -13,7 +12,6 @@ interface Props {
   season: PrepSeason;
   rain: boolean;
   checkedIds: Record<string, boolean>;
-  onToggleItem: (id: string) => void;
 }
 
 type PinColorKey = 'z1' | 'z2' | 'z3' | 'z4' | 'zh';
@@ -34,14 +32,6 @@ interface PackPin {
   /** Zone translucide colorée sur le compartiment correspondant du dessin */
   box?: { x: number; y: number; w: number; h: number };
 }
-
-const ZONE_COLOR_MAP: Record<PackZone, { badge: string; colorKey: PinColorKey | 'porte' }> = {
-  haut: { badge: '1', colorKey: 'z1' },
-  dos: { badge: '2', colorKey: 'z2' },
-  milieu: { badge: '3', colorKey: 'z3' },
-  fond: { badge: '4', colorKey: 'z4' },
-  porte: { badge: 'P', colorKey: 'porte' }
-};
 
 const PACK_PINS: PackPin[] = [
   {
@@ -131,8 +121,7 @@ function getZoneVars(colorKey: PinColorKey | 'porte') {
 export const PackGuideView: React.FC<Props> = ({
   season,
   rain,
-  checkedIds,
-  onToggleItem
+  checkedIds
 }) => {
   const [activePinKey, setActivePinKey] = useState<string>('dos');
   const baseUrl = import.meta.env.BASE_URL || '/';
@@ -162,18 +151,8 @@ export const PackGuideView: React.FC<Props> = ({
     );
   });
 
-  const scrollToZone = (zoneId: PackZone) => {
-    const targetEl = document.getElementById(`pack-zone-${zoneId}`);
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const handleSelectPin = (pin: PackPin, shouldScroll = true) => {
+  const handleSelectPin = (pin: PackPin) => {
     setActivePinKey(pin.key);
-    if (shouldScroll && pin.zoneId) {
-      scrollToZone(pin.zoneId);
-    }
   };
 
   return (
@@ -186,7 +165,7 @@ export const PackGuideView: React.FC<Props> = ({
           </span>
         </div>
         <p className="page-desc">
-          Chaque numéro correspond à sa couleur et à sa liste ci-dessous. Touche un repère pour aller directement à la bonne zone.
+          Touche un repère (1–4 ou H) sur le schéma ou un bloc ci-dessous pour voir comment répartir le poids dans ton sac.
         </p>
       </div>
 
@@ -323,7 +302,7 @@ export const PackGuideView: React.FC<Props> = ({
                     color: isActive ? 'var(--pack-pin-ink)' : v.color,
                     boxShadow: isActive ? `0 0 0 3px ${v.soft}` : undefined
                   }}
-                  onClick={() => handleSelectPin(pin, false)}
+                  onClick={() => handleSelectPin(pin)}
                   aria-label={pin.title}
                   title={pin.title}
                 >
@@ -360,20 +339,10 @@ export const PackGuideView: React.FC<Props> = ({
             <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.38, marginTop: 2 }}>
               {activePin.summary}
             </div>
-            {activePin.zoneId && (
-              <button
-                type="button"
-                className="pack-jump-link"
-                style={{ color: activeVars.color }}
-                onClick={() => scrollToZone(activePin.zoneId!)}
-              >
-                Aller à la liste {activePin.badge} <ArrowDown size={12} />
-              </button>
-            )}
           </div>
         </div>
 
-        {/* Légende rapide interactive 2x2 des 4 compartiments (clique = sélection + scroll vers la bonne liste) */}
+        {/* Légende rapide interactive 2x2 des 4 compartiments */}
         <div className="knot-shortcuts">
           {PACK_PINS.filter((p) => p.zoneId).map((pin) => {
             const isActive = pin.key === activePin.key;
@@ -388,7 +357,7 @@ export const PackGuideView: React.FC<Props> = ({
                   background: isActive ? v.soft : 'var(--bg-surface)',
                   borderColor: isActive ? v.color : v.border
                 }}
-                onClick={() => handleSelectPin(pin, true)}
+                onClick={() => handleSelectPin(pin)}
               >
                 <span
                   className="pack-zone-badge is-sm"
@@ -418,131 +387,6 @@ export const PackGuideView: React.FC<Props> = ({
             );
           })}
         </div>
-      </div>
-
-      {/* Répartition interactive de tes items par zone (numéro + couleur de fond identiques au schéma !) */}
-      {PACK_ZONES_META.map((zone) => {
-        const items = summary.byZone[zone.id];
-        if (items.length === 0) return null;
-        const zoneWeight = zoneWeights[zone.id];
-        const isHighlighted = activePin.zoneId === zone.id;
-        const meta = ZONE_COLOR_MAP[zone.id];
-        const v = getZoneVars(meta.colorKey);
-        const isPorte = zone.id === 'porte';
-
-        return (
-          <div
-            key={zone.id}
-            id={`pack-zone-${zone.id}`}
-            className={`card pack-zone-card ${isHighlighted ? 'is-highlighted' : ''}`}
-            style={{
-              background: v.soft,
-              borderColor: isHighlighted ? v.color : v.border,
-              borderLeftColor: v.color,
-              boxShadow: isHighlighted ? `0 0 0 2px ${v.soft}, var(--shadow-card)` : undefined
-            }}
-            onClick={() => {
-              if (!isPorte) setActivePinKey(zone.id);
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                <span
-                  className="pack-zone-badge"
-                  style={
-                    isPorte
-                      ? { background: 'var(--bg-surface)', color: 'var(--text-secondary)', border: '1px solid var(--border-strong)' }
-                      : { background: v.color, color: 'var(--pack-pin-ink)' }
-                  }
-                >
-                  {isPorte ? <Shirt size={13} /> : meta.badge}
-                </span>
-                <strong style={{ fontSize: '0.92rem', color: 'var(--text-primary)' }}>{zone.title}</strong>
-              </div>
-              <span
-                className="pack-zone-weight mono"
-                style={{
-                  color: v.color,
-                  borderColor: v.border,
-                  background: 'var(--bg-surface)'
-                }}
-              >
-                {formatWeight(zoneWeight)}
-              </span>
-            </div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.4 }}>
-              {zone.rule}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 2 }}>
-              {items.map((item) => {
-                const isDone = Boolean(checkedIds[item.id]);
-                const { name } = getPrepItemDisplay(item, season, rain);
-                const w = getPrepItemWeightG(item, season);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (!isPorte) setActivePinKey(zone.id);
-                      onToggleItem(item.id);
-                    }}
-                    className={`pack-item-row ${isDone ? 'is-done' : ''}`}
-                    style={{
-                      borderColor: isDone ? v.color : 'var(--border-subtle)'
-                    }}
-                  >
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
-                      <span
-                        style={{
-                          width: 18,
-                          height: 18,
-                          borderRadius: 5,
-                          border: `1.5px solid ${isDone ? v.color : 'var(--border-strong)'}`,
-                          background: isDone ? v.color : 'transparent',
-                          color: 'var(--pack-pin-ink)',
-                          display: 'grid',
-                          placeItems: 'center',
-                          flexShrink: 0
-                        }}
-                      >
-                        {isDone && <Check size={12} strokeWidth={3} />}
-                      </span>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {name}
-                      </span>
-                    </span>
-                    <span className="mono" style={{ fontSize: '0.74rem', color: 'var(--text-muted)', flexShrink: 0 }}>
-                      ~{formatWeight(w)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
-
-      {/* Caractéristiques & Capacité conseillées */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <strong style={{ fontSize: '0.94rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-          <ShieldCheck size={17} color="var(--accent-amber)" />
-          Capacité &amp; caractéristiques du bon sac
-        </strong>
-        <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5, display: 'flex', flexDirection: 'column', gap: 5 }}>
-          <li>
-            <strong>Capacité :</strong> 30–40 L en été (1 nuit), 45–55 L en 3 saisons (1–2 nuits). Plus grand = on remplit inutilement.
-          </li>
-          <li>
-            <strong>Poids à vide :</strong> vise 1,0 à 1,6 kg max (évite les sacs « tactiques » très épais de 2,5–3 kg vides).
-          </li>
-          <li>
-            <strong>Ceinture ventrale portante :</strong> large et rembourrée, elle reporte 60–70 % du poids sur les hanches.
-          </li>
-          <li>
-            <strong>Indispensables pratiques :</strong> dos ventilé + rappels de charge, sangles de compression, poches latérales pour gourdes et doublure étanche interne.
-          </li>
-        </ul>
       </div>
     </div>
   );

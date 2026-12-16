@@ -35,7 +35,7 @@ import {
   extractSharedWaypointFromCurrentUrl
 } from './utils/waypointShare';
 
-export const APP_VERSION = '2.8.1';
+export const APP_VERSION = '2.8.2';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
@@ -563,7 +563,6 @@ export const App: React.FC = () => {
           season={season}
           rain={rain}
           checkedIds={checkedIds}
-          onToggleItem={togglePrepItem}
         />
       )}
 
