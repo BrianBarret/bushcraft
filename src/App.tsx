@@ -35,7 +35,7 @@ import {
   extractSharedWaypointFromCurrentUrl
 } from './utils/waypointShare';
 
-export const APP_VERSION = '2.8.0';
+export const APP_VERSION = '2.8.1';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
@@ -49,7 +49,15 @@ const STORAGE_KEYS = {
   evacPeople: 'sylva_evac_people_v2',
   prepChecked: 'sylva_prep_checked_v2',
   favorites: 'sylva_favorites_v1',
-  waypoints: 'sylva_waypoints_v1'
+  waypoints: 'sylva_waypoints_v1',
+  lastPosition: 'sylva_last_position_v1'
+};
+
+// Centre France neutre utilisé uniquement avant le tout premier verrouillage GPS
+const DEFAULT_FALLBACK_POSITION = {
+  lat: 46.603354,
+  lng: 1.888334,
+  isFallback: true
 };
 
 interface BeforeInstallPromptEvent extends Event {
@@ -191,10 +199,42 @@ export const App: React.FC = () => {
       }
     ])
   );
-  const [position, setPosition] = useState<{ lat: number; lng: number; accuracy?: number }>({
-    lat: 48.4047,
-    lng: 2.7016
+  const [position, setPosition] = useState<{
+    lat: number;
+    lng: number;
+    accuracy?: number;
+    isFallback?: boolean;
+  }>(() => {
+    const saved = loadJSON<{ lat?: number; lng?: number; accuracy?: number } | null>(
+      STORAGE_KEYS.lastPosition,
+      null
+    );
+    if (saved && typeof saved.lat === 'number' && typeof saved.lng === 'number') {
+      return {
+        lat: saved.lat,
+        lng: saved.lng,
+        accuracy: typeof saved.accuracy === 'number' ? saved.accuracy : undefined,
+        isFallback: false
+      };
+    }
+    return DEFAULT_FALLBACK_POSITION;
   });
+
+  const handleUpdatePosition = useCallback(
+    (pos: { lat: number; lng: number; accuracy?: number }) => {
+      const next = { lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy, isFallback: false };
+      setPosition(next);
+      try {
+        localStorage.setItem(
+          STORAGE_KEYS.lastPosition,
+          JSON.stringify({ lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy })
+        );
+      } catch {
+        // ignore storage errors
+      }
+    },
+    []
+  );
 
   const [pendingScenario, setPendingScenario] = useState<ScenarioId | null>(null);
   const [pendingKnotId, setPendingKnotId] = useState<string | null>(null);
@@ -596,7 +636,7 @@ export const App: React.FC = () => {
       {currentPage === 'map' && (
         <MapToolsView
           position={position}
-          onUpdatePosition={setPosition}
+          onUpdatePosition={handleUpdatePosition}
           waypoints={waypoints}
           onAddWaypoint={addWaypoint}
           onDeleteWaypoint={deleteWaypoint}

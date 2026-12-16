@@ -291,7 +291,7 @@ function loadOfflineZones(): OfflineZone[] {
 }
 
 interface Props {
-  position: { lat: number; lng: number; accuracy?: number };
+  position: { lat: number; lng: number; accuracy?: number; isFallback?: boolean };
   onUpdatePosition: (pos: { lat: number; lng: number; accuracy?: number }) => void;
   waypoints: Waypoint[];
   onAddWaypoint: (wp: Waypoint) => void;
@@ -1035,24 +1035,25 @@ export const MapToolsView: React.FC<Props> = ({
         target = { lat: tappedPoint.lat, lng: tappedPoint.lng };
       }
 
-      const data: Parameters<maplibregl.GeoJSONSource['setData']>[0] = target
-        ? {
-            type: 'FeatureCollection',
-            features: [
-              {
-                type: 'Feature',
-                properties: {},
-                geometry: {
-                  type: 'LineString',
-                  coordinates: [
-                    [position.lng, position.lat],
-                    [target.lng, target.lat]
-                  ]
+      const data: Parameters<maplibregl.GeoJSONSource['setData']>[0] =
+        target && !position.isFallback
+          ? {
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  properties: {},
+                  geometry: {
+                    type: 'LineString',
+                    coordinates: [
+                      [position.lng, position.lat],
+                      [target.lng, target.lat]
+                    ]
+                  }
                 }
-              }
-            ]
-          }
-        : { type: 'FeatureCollection', features: [] };
+              ]
+            }
+          : { type: 'FeatureCollection', features: [] };
 
       const existing = map.getSource('bearing-line-src') as maplibregl.GeoJSONSource | undefined;
       if (existing) {
@@ -1071,7 +1072,7 @@ export const MapToolsView: React.FC<Props> = ({
         });
       }
     },
-    [position.lat, position.lng, tappedPoint, selectedMapWp, guidedWp, activeTool]
+    [position.lat, position.lng, position.isFallback, tappedPoint, selectedMapWp, guidedWp, activeTool]
   );
 
   // Initialisation & changement de style MapLibre GL JS (en conservant centre/zoom)
@@ -1084,7 +1085,7 @@ export const MapToolsView: React.FC<Props> = ({
     const initialCenter: [number, number] = prevMap
       ? [prevMap.getCenter().lng, prevMap.getCenter().lat]
       : [position.lng, position.lat];
-    const initialZoom = prevMap ? prevMap.getZoom() : 13;
+    const initialZoom = prevMap ? prevMap.getZoom() : position.isFallback ? 5.5 : 13;
 
     const initialStyle: string | StyleSpecification =
       mapMode === 'vector'
@@ -1193,17 +1194,20 @@ export const MapToolsView: React.FC<Props> = ({
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = [];
 
-    const userEl = document.createElement('div');
-    userEl.style.width = '18px';
-    userEl.style.height = '18px';
-    userEl.style.borderRadius = '50%';
-    userEl.style.background = '#38bdf8';
-    userEl.style.border = '3px solid #ffffff';
-    userEl.style.boxShadow = '0 0 0 6px rgba(56,189,248,0.26), 0 0 12px rgba(56,189,248,0.9)';
-    const userMarker = new maplibregl.Marker({ element: userEl })
-      .setLngLat([position.lng, position.lat])
-      .addTo(map);
-    markersRef.current.push(userMarker);
+    // Marqueur bleu utilisateur uniquement si on a une vraie position GPS (jamais sur le fallback)
+    if (!position.isFallback) {
+      const userEl = document.createElement('div');
+      userEl.style.width = '18px';
+      userEl.style.height = '18px';
+      userEl.style.borderRadius = '50%';
+      userEl.style.background = '#38bdf8';
+      userEl.style.border = '3px solid #ffffff';
+      userEl.style.boxShadow = '0 0 0 6px rgba(56,189,248,0.26), 0 0 12px rgba(56,189,248,0.9)';
+      const userMarker = new maplibregl.Marker({ element: userEl })
+        .setLngLat([position.lng, position.lat])
+        .addTo(map);
+      markersRef.current.push(userMarker);
+    }
 
     waypoints.forEach((wp) => {
       const meta = WAYPOINT_META[wp.type];
@@ -1268,6 +1272,32 @@ export const MapToolsView: React.FC<Props> = ({
       .addTo(map);
   }, [tappedPoint, activeTool, mapMode]);
 
+  // Localisation GPS automatique dès l'ouverture de la carte (centre sur la vraie position)
+  const autoLocatedRef = useRef(false);
+  useEffect(() => {
+    if (autoLocatedRef.current) return;
+    autoLocatedRef.current = true;
+    if (!navigator.geolocation) return;
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const next = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: Math.round(pos.coords.accuracy)
+        };
+        onUpdatePosition(next);
+        if (!incomingSharedWpId) {
+          mapRef.current?.flyTo({ center: [next.lng, next.lat], zoom: 14 });
+        }
+      },
+      () => {
+        // Silencieux à l'ouverture si refusé ou sans signal ; l'utilisateur peut cliquer le viseur GPS
+      },
+      { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 }
+    );
+  }, [onUpdatePosition, incomingSharedWpId]);
+
   const requestGPS = () => {
     if (!navigator.geolocation) {
       showToast('Géolocalisation non supportée');
@@ -1292,24 +1322,59 @@ export const MapToolsView: React.FC<Props> = ({
     );
   };
 
-  const selectSelfGpsPoint = () => {
+  const applySelfGpsPoint = (lat: number, lng: number) => {
     const map = mapRef.current;
     const h = mapContainerRef.current?.clientHeight ?? 600;
     let placement: PanelPlacement = 'bottom';
     if (map) {
-      const pt = map.project([position.lng, position.lat]);
+      const pt = map.project([lng, lat]);
       if (pt.y >= 40 && pt.y <= h - 40 && pt.x >= 0 && pt.x <= (mapContainerRef.current?.clientWidth ?? 400)) {
         placement = pt.y >= h * 0.48 ? 'top' : 'bottom';
       } else {
-        map.flyTo({ center: [position.lng, position.lat], zoom: Math.max(map.getZoom(), 14) });
+        map.flyTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 14) });
       }
     }
     setTappedPoint({
-      lat: position.lat,
-      lng: position.lng,
+      lat,
+      lng,
       placement,
       isSelfGps: true
     });
+  };
+
+  const selectSelfGpsPoint = () => {
+    if (!navigator.geolocation) {
+      if (position.isFallback) {
+        showToast('GPS non supporté : touche un point sur la carte');
+        return;
+      }
+      applySelfGpsPoint(position.lat, position.lng);
+      return;
+    }
+
+    showToast('Acquisition de ta position GPS…');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const next = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: Math.round(pos.coords.accuracy)
+        };
+        onUpdatePosition(next);
+        mapRef.current?.flyTo({ center: [next.lng, next.lat], zoom: 14 });
+        applySelfGpsPoint(next.lat, next.lng);
+        showToast(`Position GPS verrouillée (±${next.accuracy} m)`);
+      },
+      () => {
+        if (position.isFallback) {
+          showToast('GPS indisponible : active la localisation ou touche la carte');
+        } else {
+          applySelfGpsPoint(position.lat, position.lng);
+          showToast('GPS indisponible : dernière position connue utilisée');
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+    );
   };
 
   const handleSelectTool = (tool: ToolId) => {
