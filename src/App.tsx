@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BookOpen, Check, Download, Palette, Sunset, X } from 'lucide-react';
 import {
   BivouacEnv,
@@ -29,8 +29,12 @@ import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 import { hydrateCatalog, readCachedCatalog } from './utils/catalogService';
+import {
+  buildSharedWaypoint,
+  extractSharedWaypointFromCurrentUrl
+} from './utils/waypointShare';
 
-export const APP_VERSION = '2.7.2';
+export const APP_VERSION = '2.7.4';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
@@ -193,6 +197,7 @@ export const App: React.FC = () => {
   const [pendingScenario, setPendingScenario] = useState<ScenarioId | null>(null);
   const [pendingKnotId, setPendingKnotId] = useState<string | null>(null);
   const [ephemToggleSignal, setEphemToggleSignal] = useState<number>(0);
+  const [incomingSharedWpId, setIncomingSharedWpId] = useState<string | null>(null);
 
   // Sync thème + meta theme-color
   useEffect(() => {
@@ -342,13 +347,24 @@ export const App: React.FC = () => {
     });
   };
 
-  const addWaypoint = (wp: Waypoint) => {
+  const addWaypoint = useCallback((wp: Waypoint) => {
     setWaypoints((prev) => {
+      if (prev.some((existing) => existing.id === wp.id)) return prev;
       const next = [wp, ...prev];
       localStorage.setItem(STORAGE_KEYS.waypoints, JSON.stringify(next));
       return next;
     });
-  };
+  }, []);
+
+  // Import automatique d'un repère partagé via lien (?wp=...) à l'ouverture de l'appli
+  useEffect(() => {
+    const payload = extractSharedWaypointFromCurrentUrl();
+    if (!payload) return;
+    const sharedWp = buildSharedWaypoint(payload);
+    addWaypoint(sharedWp);
+    setIncomingSharedWpId(sharedWp.id);
+    setPageStack(['home', 'map']);
+  }, [addWaypoint]);
 
   const deleteWaypoint = (id: string) => {
     setWaypoints((prev) => {
@@ -571,6 +587,9 @@ export const App: React.FC = () => {
           onAddWaypoint={addWaypoint}
           onDeleteWaypoint={deleteWaypoint}
           ephemToggleSignal={ephemToggleSignal}
+          isOnline={isOnline}
+          incomingSharedWpId={incomingSharedWpId}
+          onClearIncomingSharedWp={() => setIncomingSharedWpId(null)}
         />
       )}
 
