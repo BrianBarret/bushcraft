@@ -189,5 +189,41 @@ export const LEXIQUE_ENTRIES: LexiqueEntry[] = [
     definition:
       'Les 5 objets prioritaires difficiles à fabriquer dans la nature : Coupant (couteau/scie), Combustion (firesteel/briquet), Couvrant (tarp/duvet), Contenant (gourde/quart inox) et Cordage (paracorde).',
     example: 'Avec ces 5 éléments, on répond aux besoins vitaux de température, eau, abri et réparation.'
+  },
+  {
+    id: 'pleine-soie',
+    term: 'Pleine soie (Full tang)',
+    aliases: ['pleine soie', 'full tang'],
+    category: 'Outils & Coupe',
+    definition:
+      'Construction d’un couteau fixe où l’acier de la lame se prolonge d’un seul tenant sur toute la longueur et la largeur du manche jusqu’au pommeau.',
+    example: 'Offre la meilleure rigidité pour le bâtonnage et les travaux exigeants (ex. Mora Garberg).'
+  },
+  {
+    id: 'emouture-scandi',
+    term: 'Émouture Scandi (Scandinave)',
+    aliases: ['émouture scandi', 'emouture scandi', 'scandi'],
+    category: 'Outils & Coupe',
+    definition:
+      'Profil de lame présentant un seul large biseau plat sans biseau secondaire : il mord franchement dans le bois et s’affûte très facilement en posant le biseau à plat sur la pierre.',
+    example: 'Idéale pour tailler des piquets et des feather sticks, mais moins fine en cuisine.'
+  },
+  {
+    id: 'emouture-convexe',
+    term: 'Émouture convexe',
+    aliases: ['émouture convexe', 'emouture convexe', 'convexe'],
+    category: 'Outils & Coupe',
+    definition:
+      'Profil de lame dont les flancs sont légèrement bombés vers le tranchant : laisse davantage de métal derrière le fil pour une résistance maximale aux chocs.',
+    example: 'Parfaite pour le bois dur et le bâtonnage ; s’entretient au cuir d’affûtage (strop).'
+  },
+  {
+    id: 'batonnage',
+    term: 'Bâtonnage',
+    aliases: ['bâtonnage', 'batonnage', 'bâtonner'],
+    category: 'Outils & Coupe',
+    definition:
+      'Technique consistant à fendre une bûchette en frappant le dos d’un couteau fixe avec un autre morceau de bois (baton) pour atteindre le cœur sec par temps humide.',
+    example: 'Utilise un bois mort sec de diamètre modéré et évite de frapper directement sur la pointe.'
   }
 ];

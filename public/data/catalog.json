@@ -136,6 +136,66 @@
       "links": []
     },
     {
+      "id": "p-7-mat-aiguiseur-essentiel",
+      "itemIds": [
+        "mat-aiguiseur"
+      ],
+      "tier": "essentiel",
+      "brand": "Lansky",
+      "name": "BladeMedic (4-en-1 poche)",
+      "why": "Ultra-compact (carbure, céramique, tige diamant et dents) : dépannage rapide en sortie sans alourdir le sac.",
+      "priceHint": "~18–22 €",
+      "weightG": 45,
+      "links": [
+        {
+          "merchant": "Knivesandtools",
+          "url": "https://www.knivesandtools.fr/fr/searchresults.htm?search=Lansky+BladeMedic",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-18"
+    },
+    {
+      "id": "p-8-mat-aiguiseur-equilibre",
+      "itemIds": [
+        "mat-aiguiseur"
+      ],
+      "tier": "equilibre",
+      "brand": "Fällkniven",
+      "name": "DC4 (diamant + céramique)",
+      "why": "La référence bushcraft : face diamant pour tous aciers (même durs) et céramique fine pour finir le tranchant, avec étui cuir.",
+      "priceHint": "~18–25 €",
+      "weightG": 65,
+      "links": [
+        {
+          "merchant": "Knivesandtools",
+          "url": "https://www.knivesandtools.fr/fr/searchresults.htm?search=Fallkniven+DC4",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-18"
+    },
+    {
+      "id": "p-9-mat-aiguiseur-reference",
+      "itemIds": [
+        "mat-aiguiseur"
+      ],
+      "tier": "reference",
+      "brand": "Work Sharp",
+      "name": "Guided Field Sharpener",
+      "why": "Tout-en-un de terrain : 2 plaques diamant (220/600), tige céramique, guides d'angle 20° et cuir strop intégré.",
+      "priceHint": "~42–52 €",
+      "weightG": 130,
+      "links": [
+        {
+          "merchant": "Knivesandtools",
+          "url": "https://www.knivesandtools.fr/fr/searchresults.htm?search=Work+Sharp+Guided+Field+Sharpener",
+          "affiliate": false
+        }
+      ],
+      "verifiedAt": "2026-12-18"
+    },
+    {
       "id": "p-7-ali-filtre-essentiel",
       "itemIds": [
         "ali-filtre",

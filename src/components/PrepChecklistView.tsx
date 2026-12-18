@@ -274,6 +274,7 @@ interface GuideProps {
   isOnline: boolean;
   onOpenTerm: (termId: string) => void;
   onOpenLexique: () => void;
+  onOpenKnifeGuide?: () => void;
 }
 
 /**
@@ -284,11 +285,15 @@ export const ChoiceGuideView: React.FC<GuideProps> = ({
   catalog,
   isOnline,
   onOpenTerm,
-  onOpenLexique
+  onOpenLexique,
+  onOpenKnifeGuide
 }) => {
   const selectionRef = useRef<HTMLDivElement | null>(null);
   const products = getProductsForItem(catalog, item.id);
   const catalogConfig = catalog?.config ?? DEFAULT_CATALOG_CONFIG;
+  const showKnifeGuideLink = Boolean(
+    onOpenKnifeGuide && (item.id === 'mat-couteau' || item.id === 'mat-aiguiseur')
+  );
 
   const scrollToSelection = () => {
     selectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -299,11 +304,18 @@ export const ChoiceGuideView: React.FC<GuideProps> = ({
       <div className="page-header">
         <div className="choice-header-row">
           <span className="badge badge-amber">Guide d’aide au choix</span>
-          {products.length > 0 && (
-            <button type="button" className="choice-jump-pill" onClick={scrollToSelection}>
-              Sélection ({products.length}) <ArrowDown size={12} />
-            </button>
-          )}
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            {showKnifeGuideLink && onOpenKnifeGuide && (
+              <button type="button" className="choice-jump-pill" onClick={onOpenKnifeGuide}>
+                Aciers &amp; émoutures ›
+              </button>
+            )}
+            {products.length > 0 && (
+              <button type="button" className="choice-jump-pill" onClick={scrollToSelection}>
+                Sélection ({products.length}) <ArrowDown size={12} />
+              </button>
+            )}
+          </div>
         </div>
         <h1 className="page-title">{item.guideTitle}</h1>
         <p className="page-desc">
@@ -342,6 +354,35 @@ export const ChoiceGuideView: React.FC<GuideProps> = ({
           <LexText text={item.guideMistake} onOpenTerm={onOpenTerm} />
         </div>
       </div>
+
+      {showKnifeGuideLink && onOpenKnifeGuide && (
+        <div
+          className="card"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            borderStyle: 'dashed',
+            borderColor: 'var(--accent-amber)'
+          }}
+        >
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
+            <strong style={{ color: 'var(--text-primary)', display: 'block' }}>
+              Comprendre les lames &amp; l’affûtage
+            </strong>
+            Aciers, pleine soie, émoutures &amp; entretien terrain.
+          </div>
+          <button
+            type="button"
+            className="choice-jump-pill"
+            style={{ flexShrink: 0 }}
+            onClick={onOpenKnifeGuide}
+          >
+            Ouvrir ›
+          </button>
+        </div>
+      )}
 
       <ChoiceProductsSection
         products={products}

@@ -12,6 +12,7 @@ const CATEGORIES: Array<'Tous' | LexiqueEntry['category']> = [
   'Abri & Cordes',
   'Nœuds',
   'Feu',
+  'Outils & Coupe',
   'Couchage & Camp',
   'Eau & Sécurité'
 ];

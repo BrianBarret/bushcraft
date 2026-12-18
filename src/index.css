@@ -4553,3 +4553,289 @@ html.ios-standalone .checklist-scroll {
 .pack-item-row.is-done {
   background: var(--bg-surface-grad);
 }
+
+/* =========================================================================
+   GUIDE DES LAMES (Aciers, Soie, Émoutures, Affûtage)
+   ========================================================================= */
+.knife-guide-page {
+  --kg-steel: #6e7b85;
+  --kg-steel-hi: #b9c4cc;
+  --kg-handle: #8c5a2b;
+  --kg-handle-dk: #5a3718;
+}
+
+[data-theme='sombre'] .knife-guide-page {
+  --kg-steel: #9fb4a9;
+  --kg-steel-hi: #d8ebe0;
+  --kg-handle: #6e4e34;
+  --kg-handle-dk: #3e2918;
+}
+
+[data-theme='nuit'] .knife-guide-page {
+  --kg-steel: #991b1b;
+  --kg-steel-hi: #dc2626;
+  --kg-handle: #3b0a0a;
+  --kg-handle-dk: #220505;
+}
+
+.knife-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--bg-chip);
+  border: 1px solid var(--border-subtle);
+}
+
+.knife-tab-btn {
+  min-height: 36px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.77rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.knife-tab-btn.is-active {
+  background: var(--accent-amber);
+  color: var(--accent-ink);
+}
+
+.knife-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.knife-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.knife-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.knife-card-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.knife-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.71rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.knife-tagline {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.knife-examples {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.knife-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.knife-stat-row {
+  display: grid;
+  grid-template-columns: 102px 1fr 66px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+}
+
+.knife-stat-label {
+  color: var(--text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.knife-stat-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.knife-stat-dot {
+  flex: 1;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--bg-chip);
+  border: 1px solid var(--border-subtle);
+}
+
+.knife-stat-val {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.knife-card-desc {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.44;
+  color: var(--text-secondary);
+}
+
+.knife-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 0.81rem;
+  line-height: 1.44;
+}
+
+.knife-tip-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border-color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+  font-size: 0.81rem;
+  line-height: 1.44;
+  color: var(--text-primary);
+}
+
+.knife-tag-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-chip);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+
+.knife-svg-box {
+  border-radius: 10px;
+  background: var(--bg-chip);
+  border: 1px solid var(--border-subtle);
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.knife-tang-svg {
+  width: 100%;
+  height: 56px;
+  display: block;
+}
+
+.knife-legend {
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.knife-grind-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.knife-grind-box {
+  flex-shrink: 0;
+  padding: 5px;
+}
+
+.knife-grind-svg {
+  width: 54px;
+  height: 66px;
+  display: block;
+}
+
+.knife-grind-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.knife-best {
+  font-size: 0.71rem;
+  font-weight: 800;
+  color: var(--accent-amber);
+}
+
+.knife-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.knife-mini-kv {
+  background: var(--bg-chip);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 4px 7px;
+  line-height: 1.25;
+}
+
+.knife-mini-kv strong {
+  display: block;
+  font-size: 0.63rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+}
+
+.knife-stars {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--accent-amber);
+}
+
+.knife-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 0.83rem;
+  line-height: 1.46;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 370px) {
+  .knife-tab-btn {
+    font-size: 0.71rem;
+  }
+  .knife-stat-row {
+    grid-template-columns: 92px 1fr 60px;
+    gap: 6px;
+  }
+}

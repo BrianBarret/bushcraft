@@ -20,6 +20,7 @@ import { CHECKLIST_CATEGORIES, PREP_ITEMS } from './data/preparation';
 import { HomeView } from './components/HomeView';
 import { ChoiceGuideView, PrepChecklistView } from './components/PrepChecklistView';
 import { PackGuideView } from './components/PackGuideView';
+import { KnifeGuideView } from './components/KnifeGuideView';
 import { BeforeLeavingView } from './components/BeforeLeavingView';
 import { EvacChecklistView } from './components/EvacChecklistView';
 import { LexiqueView } from './components/LexiqueView';
@@ -35,7 +36,7 @@ import {
   extractSharedWaypointFromCurrentUrl
 } from './utils/waypointShare';
 
-export const APP_VERSION = '2.8.6';
+export const APP_VERSION = '2.9.0';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',
@@ -86,6 +87,7 @@ const PAGE_TITLES: Record<PageId, string> = {
   'checklist-maison-energie': 'Maison — Énergie & Chaleur',
   'checklist-maison-sante': 'Maison — Santé & Autonomie',
   'pack-guide': '🎒 Sac : Poids & Répartition',
+  'knife-guide': 'Guide des Lames',
   'before-leaving': 'Avant de partir',
   'choice-guide': 'Aide au choix',
   lexique: '📖 Lexique Bushcraft',
@@ -566,6 +568,10 @@ export const App: React.FC = () => {
         />
       )}
 
+      {currentPage === 'knife-guide' && (
+        <KnifeGuideView onOpenLexique={() => openLexique(null)} />
+      )}
+
       {currentPage === 'before-leaving' && (
         <BeforeLeavingView
           season={season}
@@ -598,6 +604,7 @@ export const App: React.FC = () => {
           isOnline={isOnline}
           onOpenTerm={(termId) => openLexique(termId)}
           onOpenLexique={() => openLexique(null)}
+          onOpenKnifeGuide={() => navigateTo('knife-guide')}
         />
       )}
 

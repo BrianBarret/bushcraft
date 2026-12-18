@@ -79,6 +79,38 @@ export const PREP_ITEMS: PrepItemDef[] = [
     guideMistake: 'Emporter une grosse machette ou une hachette de 1 kg pour 1 nuit : lourd dans le sac, encombrant et bien moins précis qu’un duo couteau + scie pliante.'
   },
   {
+    id: 'mat-aiguiseur',
+    category: 'materiel',
+    onlySeason: '3s',
+    weightEteG: 0,
+    weight3sG: 65,
+    packZone: 'haut',
+    nameEte: 'Mini aiguiseur de poche',
+    name3s: 'Mini aiguiseur de poche',
+    noteEte: 'Diamant / céramique (~65 g)',
+    note3s: 'Diamant/céramique (~65 g) • 2+ nuits',
+    guideTitle: 'Bien choisir son aiguiseur de terrain',
+    guideSummary: 'En sortie de 1 à 2 nuits ou dès qu’on travaille beaucoup le bois, quelques passes sur une mini pierre diamant/céramique évitent de forcer avec une lame émoussée (plus dangereux !).',
+    guideSections: [
+      {
+        heading: '1. Quel format emporter ?',
+        points: [
+          'Pierre plate diamant + céramique (~50–70 g, ex. Fällkniven DC4) : le format le plus fiable, compact et efficace sur tous les aciers, même les plus durs (D2, Elmax).',
+          'Aiguiseur de poche multi-surfaces (carbure / céramique / diamant) : pratique en dépannage rapide, mais le carbure enlève beaucoup de métal si on appuie trop fort.',
+          'Poste de terrain complet avec cuir strop (~130 g) : confortable si le poids n’est pas critique.'
+        ]
+      },
+      {
+        heading: '2. À vérifier avant d’acheter',
+        points: [
+          'Certains étuis survie (ex. Mora Garberg Survival Kit) intègrent déjà une petite plaque diamantée : inutile de faire doublon.',
+          'Sur une lame carbone avec émouture scandi, entretien régulier léger = fil rasoir garanti toute la sortie.'
+        ]
+      }
+    ],
+    guideMistake: 'Attendre que la lame ne coupe plus du tout pour l’aiguiser : 4–5 passes douces en fin de journée suffisent et demandent dix fois moins d’effort.'
+  },
+  {
     id: 'mat-feu',
     category: 'materiel',
     fiveC: 'Combustion',

@@ -30,6 +30,7 @@ export type PageId =
   | 'checklist-maison-energie'
   | 'checklist-maison-sante'
   | 'pack-guide'
+  | 'knife-guide'
   | 'before-leaving'
   | 'choice-guide'
   | 'lexique'
@@ -179,7 +180,7 @@ export interface LexiqueEntry {
   id: string;
   term: string;
   aliases?: string[];
-  category: 'Abri & Cordes' | 'Nœuds' | 'Feu' | 'Couchage & Camp' | 'Eau & Sécurité';
+  category: 'Abri & Cordes' | 'Nœuds' | 'Feu' | 'Outils & Coupe' | 'Couchage & Camp' | 'Eau & Sécurité';
   definition: string;
   example?: string;
 }
