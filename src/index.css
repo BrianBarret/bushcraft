@@ -4073,22 +4073,91 @@ html.ios-standalone .checklist-scroll {
 .choice-jump-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 28px;
-  padding: 0 11px;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid var(--border-strong);
-  background: var(--accent-amber-soft);
-  color: var(--accent-amber);
+  border: 1.5px solid var(--accent-amber);
+  background: var(--accent-amber);
+  color: var(--accent-ink);
   font-family: var(--font-sans);
-  font-size: 0.74rem;
-  font-weight: 700;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
   cursor: pointer;
-  transition: transform 0.14s ease, background 0.14s ease;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.choice-jump-pill:hover {
+  filter: brightness(1.06);
 }
 
 .choice-jump-pill:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
+}
+
+/* Bouton bien visible dans la section 1 des fiches couteau / aiguiseur */
+.knife-guide-cta {
+  margin-top: 6px;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--accent-amber);
+  background: var(--accent-amber-soft);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.09);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.knife-guide-cta:hover {
+  transform: translateY(-1px);
+}
+
+.knife-guide-cta:active {
+  transform: scale(0.985);
+}
+
+.knife-guide-cta-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.knife-guide-cta-body strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--accent-amber);
+  line-height: 1.2;
+}
+
+.knife-guide-cta-body small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  line-height: 1.2;
+}
+
+.knife-guide-cta-arrow {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--accent-amber);
+  color: var(--accent-ink);
+  display: grid;
+  place-items: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .choice-products-section {

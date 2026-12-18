@@ -304,18 +304,11 @@ export const ChoiceGuideView: React.FC<GuideProps> = ({
       <div className="page-header">
         <div className="choice-header-row">
           <span className="badge badge-amber">Guide d’aide au choix</span>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-            {showKnifeGuideLink && onOpenKnifeGuide && (
-              <button type="button" className="choice-jump-pill" onClick={onOpenKnifeGuide}>
-                Aciers &amp; émoutures ›
-              </button>
-            )}
-            {products.length > 0 && (
-              <button type="button" className="choice-jump-pill" onClick={scrollToSelection}>
-                Sélection ({products.length}) <ArrowDown size={12} />
-              </button>
-            )}
-          </div>
+          {products.length > 0 && (
+            <button type="button" className="choice-jump-pill" onClick={scrollToSelection}>
+              Sélection ({products.length}) <ArrowDown size={14} strokeWidth={2.6} />
+            </button>
+          )}
         </div>
         <h1 className="page-title">{item.guideTitle}</h1>
         <p className="page-desc">
@@ -323,7 +316,7 @@ export const ChoiceGuideView: React.FC<GuideProps> = ({
         </p>
       </div>
 
-      {item.guideSections.map((sec) => (
+      {item.guideSections.map((sec, secIdx) => (
         <div key={sec.heading} className="card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>{sec.heading}</h2>
           <ul
@@ -344,6 +337,16 @@ export const ChoiceGuideView: React.FC<GuideProps> = ({
               </li>
             ))}
           </ul>
+
+          {secIdx === 0 && showKnifeGuideLink && onOpenKnifeGuide && (
+            <button type="button" className="knife-guide-cta" onClick={onOpenKnifeGuide}>
+              <span className="knife-guide-cta-body">
+                <strong>Comprendre les lames et l’affûtage</strong>
+                <small>Aciers · pleine soie · émoutures · affûtage</small>
+              </span>
+              <span className="knife-guide-cta-arrow" aria-hidden="true">›</span>
+            </button>
+          )}
         </div>
       ))}
 
@@ -354,35 +357,6 @@ export const ChoiceGuideView: React.FC<GuideProps> = ({
           <LexText text={item.guideMistake} onOpenTerm={onOpenTerm} />
         </div>
       </div>
-
-      {showKnifeGuideLink && onOpenKnifeGuide && (
-        <div
-          className="card"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 10,
-            borderStyle: 'dashed',
-            borderColor: 'var(--accent-amber)'
-          }}
-        >
-          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
-            <strong style={{ color: 'var(--text-primary)', display: 'block' }}>
-              Comprendre les lames &amp; l’affûtage
-            </strong>
-            Aciers, pleine soie, émoutures &amp; entretien terrain.
-          </div>
-          <button
-            type="button"
-            className="choice-jump-pill"
-            style={{ flexShrink: 0 }}
-            onClick={onOpenKnifeGuide}
-          >
-            Ouvrir ›
-          </button>
-        </div>
-      )}
 
       <ChoiceProductsSection
         products={products}
