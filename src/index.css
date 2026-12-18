@@ -4162,6 +4162,8 @@ html.ios-standalone .checklist-scroll {
 }
 
 .choice-product-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -4172,9 +4174,44 @@ html.ios-standalone .checklist-scroll {
   box-shadow: var(--card-highlight), var(--shadow-card);
 }
 
-.choice-product-card.is-featured {
-  border: 1.5px solid var(--accent-amber);
-  box-shadow: var(--card-highlight), 0 0 0 2px var(--accent-amber-soft), var(--shadow-card);
+.choice-product-card > :not(.choice-topo-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Texture lignes topographiques progressive par gamme (Essentiel 1/3 -> Équilibre 2/3 -> Référence 3/3) */
+.choice-topo-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.16;
+}
+
+[data-theme='sombre'] .choice-topo-bg {
+  opacity: 0.18;
+}
+
+[data-theme='nuit'] .choice-topo-bg {
+  opacity: 0.15;
+}
+
+.choice-product-card.tier-essentiel .choice-topo-bg {
+  color: var(--accent-emerald);
+  -webkit-mask-image: linear-gradient(108deg, #000 0%, #000 24%, transparent 38%);
+  mask-image: linear-gradient(108deg, #000 0%, #000 24%, transparent 38%);
+}
+
+.choice-product-card.tier-equilibre .choice-topo-bg {
+  color: var(--accent-amber);
+  -webkit-mask-image: linear-gradient(108deg, #000 0%, #000 52%, transparent 68%);
+  mask-image: linear-gradient(108deg, #000 0%, #000 52%, transparent 68%);
+}
+
+.choice-product-card.tier-reference .choice-topo-bg {
+  color: var(--accent-sky);
 }
 
 .choice-product-top {
@@ -4204,8 +4241,8 @@ html.ios-standalone .checklist-scroll {
 }
 
 .choice-tier-badge.tier-equilibre {
-  background: var(--accent-amber);
-  color: var(--accent-ink);
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
   border: 1px solid var(--accent-amber);
 }
 
