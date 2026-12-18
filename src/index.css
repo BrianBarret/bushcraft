@@ -4179,7 +4179,7 @@ html.ios-standalone .checklist-scroll {
   z-index: 1;
 }
 
-/* Texture lignes topographiques progressive par gamme (Essentiel 1/3 -> Équilibre 2/3 -> Référence 3/3) */
+/* Texture lignes topographiques progressive par gamme (Option B — Essentiel 1/3 -> Équilibre 2/3 -> Référence 3/3) */
 .choice-topo-bg {
   position: absolute;
   inset: 0;
@@ -4187,27 +4187,27 @@ html.ios-standalone .checklist-scroll {
   height: 100%;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.16;
+  opacity: 0.30;
 }
 
 [data-theme='sombre'] .choice-topo-bg {
-  opacity: 0.18;
+  opacity: 0.32;
 }
 
 [data-theme='nuit'] .choice-topo-bg {
-  opacity: 0.15;
+  opacity: 0.29;
 }
 
 .choice-product-card.tier-essentiel .choice-topo-bg {
   color: var(--accent-emerald);
-  -webkit-mask-image: linear-gradient(108deg, #000 0%, #000 24%, transparent 38%);
-  mask-image: linear-gradient(108deg, #000 0%, #000 24%, transparent 38%);
+  -webkit-mask-image: linear-gradient(108deg, #000 0%, #000 25%, transparent 39%);
+  mask-image: linear-gradient(108deg, #000 0%, #000 25%, transparent 39%);
 }
 
 .choice-product-card.tier-equilibre .choice-topo-bg {
   color: var(--accent-amber);
-  -webkit-mask-image: linear-gradient(108deg, #000 0%, #000 52%, transparent 68%);
-  mask-image: linear-gradient(108deg, #000 0%, #000 52%, transparent 68%);
+  -webkit-mask-image: linear-gradient(108deg, #000 0%, #000 54%, transparent 70%);
+  mask-image: linear-gradient(108deg, #000 0%, #000 54%, transparent 70%);
 }
 
 .choice-product-card.tier-reference .choice-topo-bg {
@@ -4318,7 +4318,15 @@ html.ios-standalone .checklist-scroll {
   margin: 0;
   font-size: 0.85rem;
   line-height: 1.45;
-  color: var(--text-secondary);
+  color: #382918;
+}
+
+[data-theme='sombre'] .choice-product-why {
+  color: #d8efe2;
+}
+
+[data-theme='nuit'] .choice-product-why {
+  color: #f87171;
 }
 
 .choice-product-actions {
