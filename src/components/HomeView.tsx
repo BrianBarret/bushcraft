@@ -4,10 +4,8 @@ import {
   BatteryCharging,
   ClipboardCheck,
   CloudRain,
-  Compass,
   Droplets,
   FileHeart,
-  Flame,
   HeartPulse,
   MapPin,
   PackageCheck,
@@ -565,61 +563,262 @@ export const HomeView: React.FC<Props> = ({
       )}
 
       {situation === 'bivouac' && (
-        <div className="proposals-zone">
+        <div className="proposals-zone terrain-biv-zone">
           <div className="section-head">2. Modules terrain</div>
 
-          <div className="biv-grid">
-            <button type="button" className="biv-card" onClick={() => onNavigate('tarp')}>
-              <span className="biv-tag">{isForet ? '2 arbres' : 'Sans arbre'}</span>
-              <div className="biv-ico-lg" style={{ background: 'var(--accent-emerald-soft)', color: 'var(--accent-emerald)' }}>
-                <Tent size={26} />
-              </div>
-              <div className="biv-title">Tente / Tarp</div>
-              <div className="biv-desc">
-                {isForet ? 'Tarp 2 arbres & Tente' : 'Pyramide & Tente'}
-              </div>
-            </button>
+          <div className="terrain-biv-layout">
+            <div className="terrain-grid">
+              <span className="terrain-compass-center" aria-hidden="true" />
+              <span className="terrain-cardinal terrain-cardinal--n" aria-hidden="true">N</span>
+              <span className="terrain-cardinal terrain-cardinal--s" aria-hidden="true">S</span>
+              <span className="terrain-cardinal terrain-cardinal--o" aria-hidden="true">O</span>
+              <span className="terrain-cardinal terrain-cardinal--e" aria-hidden="true">E</span>
 
-            <button type="button" className="biv-card" onClick={() => onNavigate('fire')}>
-              <span className="biv-tag">Feu &amp; foyers</span>
-              <div className="biv-ico-lg" style={{ background: 'var(--accent-amber-soft)', color: 'var(--accent-amber)' }}>
-                <Flame size={26} />
-              </div>
-              <div className="biv-title">Feu</div>
-              <div className="biv-desc">
-                {isForet ? 'Firesteel & 3 foyers' : 'Foyer Dakota coupe-vent'}
-              </div>
-            </button>
+              {/* 1. TENTE / TARP */}
+              <button
+                type="button"
+                className="terrain-shape-btn"
+                data-module="abri"
+                onClick={() => onNavigate('tarp')}
+              >
+                <span className="terrain-shape-box">
+                  <svg className="terrain-shape-svg" viewBox="0 0 175 126" aria-hidden="true">
+                    <ellipse cx="87.5" cy="116" rx="68" ry="6" fill="var(--tr-shadow)" opacity="0.55" />
+                    <line x1="20" y1="110" x2="10" y2="115" stroke="var(--tr-tente-peg)" strokeWidth="2.5" strokeLinecap="round" />
+                    <line x1="155" y1="110" x2="165" y2="115" stroke="var(--tr-tente-peg)" strokeWidth="2.5" strokeLinecap="round" />
+                    <path
+                      d="M87.5 10 L158 108 Q160 113 152 113 L23 113 Q15 113 17 108 Z"
+                      fill="var(--tr-tente-fill)"
+                      stroke="var(--tr-tente-stroke)"
+                      strokeWidth="3"
+                      strokeLinejoin="round"
+                    />
+                    <path d="M87.5 22 L144 108 L31 108 Z" fill="var(--tr-tente-inner)" />
+                    <path d="M87.5 5 L87.5 16" stroke="var(--tr-tente-stroke)" strokeWidth="3" strokeLinecap="round" />
+                  </svg>
+                  <span className="terrain-shape-content terrain-shape-content--tente">
+                    <span className="terrain-title terrain-title--tente">Tente / Tarp</span>
+                  </span>
+                </span>
+              </button>
 
-            <button type="button" className="biv-card" onClick={() => onNavigate('water')}>
-              <span className="biv-tag ok">Vital</span>
-              <div className="biv-ico-lg" style={{ background: 'var(--accent-sky-soft)', color: 'var(--accent-sky)' }}>
-                <Droplets size={26} />
-              </div>
-              <div className="biv-title">Eau</div>
-              <div className="biv-desc">
-                {isForet ? 'Sources & purification' : 'Réserves & purification'}
-              </div>
-            </button>
+              {/* 2. FEU */}
+              <button
+                type="button"
+                className="terrain-shape-btn"
+                data-module="feu"
+                onClick={() => onNavigate('fire')}
+              >
+                <span className="terrain-shape-box">
+                  <svg className="terrain-shape-svg" viewBox="0 0 175 126" aria-hidden="true">
+                    <rect
+                      x="34"
+                      y="104"
+                      width="107"
+                      height="11"
+                      rx="5.5"
+                      transform="rotate(-7 87 109)"
+                      fill="var(--tr-log-dark)"
+                      stroke="var(--tr-log-stroke)"
+                      strokeWidth="2"
+                    />
+                    <rect
+                      x="34"
+                      y="104"
+                      width="107"
+                      height="11"
+                      rx="5.5"
+                      transform="rotate(7 87 109)"
+                      fill="var(--tr-log-light)"
+                      stroke="var(--tr-log-stroke)"
+                      strokeWidth="2"
+                    />
+                    <path
+                      d="M88 8 C108 26, 138 46, 138 78 C138 100, 117 110, 88 110 C59 110, 38 100, 38 78 C38 52, 56 38, 63 26 C67 36, 74 39, 77 32 C80 22, 83 14, 88 8 Z"
+                      fill="var(--tr-feu-fill)"
+                      stroke="var(--tr-feu-stroke)"
+                      strokeWidth="3"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M88 30 C104 45, 122 58, 122 79 C122 96, 108 104, 88 104 C68 104, 54 96, 54 79 C54 61, 68 48, 76 38 C79 44, 84 42, 88 30 Z"
+                      fill="var(--tr-feu-inner)"
+                    />
+                  </svg>
+                  <span className="terrain-shape-content terrain-shape-content--feu">
+                    <span className="terrain-title terrain-title--feu">Feu</span>
+                  </span>
+                </span>
+              </button>
 
-            <button type="button" className="biv-card" onClick={() => onNavigate('knots')}>
-              <span className="biv-tag">Les 12</span>
-              <div className="biv-ico-lg" style={{ background: 'var(--accent-amber-soft)', color: 'var(--accent-amber)' }}>
-                <Compass size={26} />
-              </div>
-              <div className="biv-title">Nœuds</div>
-              <div className="biv-desc">Situations &amp; 12 vidéos</div>
-            </button>
+              {/* 3. EAU */}
+              <button
+                type="button"
+                className="terrain-shape-btn"
+                data-module="eau"
+                onClick={() => onNavigate('water')}
+              >
+                <span className="terrain-shape-box">
+                  <svg className="terrain-shape-svg" viewBox="0 0 175 126" aria-hidden="true">
+                    <ellipse cx="87.5" cy="117" rx="46" ry="5.5" fill="var(--tr-eau-shadow)" opacity="0.7" />
+                    <path
+                      d="M87.5 8 C110 34, 142 57, 142 82 C142 103, 118 115, 87.5 115 C57 115, 33 103, 33 82 C33 57, 65 34, 87.5 8 Z"
+                      fill="var(--tr-eau-fill)"
+                      stroke="var(--tr-eau-stroke)"
+                      strokeWidth="3"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M52 72 C52 57, 64 42, 74 30"
+                      fill="none"
+                      stroke="var(--tr-eau-glint)"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                      opacity="0.85"
+                    />
+                    <path
+                      d="M40 90 Q64 83 88 90 T135 90 C131 105, 112 112, 87.5 112 C63 112, 44 105, 40 90 Z"
+                      fill="var(--tr-eau-wave)"
+                      opacity="0.75"
+                    />
+                  </svg>
+                  <span className="terrain-shape-content terrain-shape-content--eau">
+                    <span className="terrain-title terrain-title--eau">Eau</span>
+                  </span>
+                </span>
+              </button>
 
-            <button type="button" className="biv-card full" onClick={() => onNavigate('map')}>
-              <div className="biv-ico-lg" style={{ background: 'var(--accent-sky-soft)', color: 'var(--accent-sky)' }}>
-                <MapPin size={25} />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="biv-title">GPS — Carte Topo &amp; Repères</div>
-                <div className="biv-desc">Marquer camp/voiture/eau • Carte hors ligne + SOS</div>
-              </div>
-              <span style={{ color: 'var(--accent-amber)', fontWeight: 800, fontSize: '1.25rem' }}>›</span>
+              {/* 4. NŒUDS (Double 8 en haut + corps parchemin) */}
+              <button
+                type="button"
+                className="terrain-shape-btn"
+                data-module="noeuds"
+                onClick={() => onNavigate('knots')}
+              >
+                <span className="terrain-shape-box">
+                  <svg className="terrain-shape-svg" viewBox="0 0 175 126" aria-hidden="true">
+                    <ellipse cx="87.5" cy="117" rx="64" ry="5" fill="var(--tr-shadow)" opacity="0.5" />
+                    <rect
+                      x="14"
+                      y="34"
+                      width="147"
+                      height="80"
+                      rx="22"
+                      fill="var(--tr-noeuds-fill)"
+                      stroke="var(--tr-noeuds-stroke)"
+                      strokeWidth="2.6"
+                    />
+
+                    <g transform="translate(0, 2)">
+                      {/* Départs gauche (2 brins parallèles) */}
+                      <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                      <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+
+                      <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                      <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+
+                      {/* Départs droite (2 brins + embout surlié) */}
+                      <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                      <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+
+                      <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                      <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+
+                      <path d="M 136 37 L 146 40" stroke="var(--tr-rope-whip)" strokeWidth="6.5" strokeLinecap="round" />
+                      <path d="M 136 37 L 146 40" stroke="var(--tr-rope-whip-sh)" strokeWidth="8.5" strokeLinecap="round" opacity="0.22" />
+                      <line x1="139" y1="35" x2="138" y2="41" stroke="var(--tr-rope-whip-ln)" strokeWidth="1.2" />
+
+                      {/* Boucle gauche du double 8 */}
+                      <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                      <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+
+                      <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.4" strokeLinecap="round" />
+                      <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-base)" strokeWidth="5.8" strokeLinecap="round" />
+                      <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.4" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+
+                      {/* Boucle droite inférieure du double 8 */}
+                      <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                      <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+
+                      <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.4" strokeLinecap="round" />
+                      <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-base)" strokeWidth="5.8" strokeLinecap="round" />
+                      <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.4" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+
+                      {/* Col diagonal central (dessus) */}
+                      <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                      <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+
+                      <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.4" strokeLinecap="round" />
+                      <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-base)" strokeWidth="5.8" strokeLinecap="round" />
+                      <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.4" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                    </g>
+                  </svg>
+                  <span className="terrain-shape-content terrain-shape-content--noeuds">
+                    <span className="terrain-title terrain-title--noeuds">Nœuds</span>
+                  </span>
+                </span>
+              </button>
+            </div>
+
+            {/* 5. GPS — CARTE DÉPLIÉE (pleine largeur sous la grille 2x2) */}
+            <button
+              type="button"
+              className="terrain-gps-btn"
+              data-module="gps"
+              onClick={() => onNavigate('map')}
+            >
+              <span className="terrain-gps-box">
+                <svg className="terrain-shape-svg" viewBox="0 0 360 76" aria-hidden="true">
+                  <ellipse cx="180" cy="71" rx="164" ry="4" fill="var(--tr-shadow)" opacity="0.55" />
+                  <path
+                    d="M 10 12 L 92 7 L 298 12 L 348 8 Q 354 8 354 15 L 354 61 Q 354 67 348 67 L 298 70 L 92 65 L 10 69 Q 6 69 6 63 L 6 17 Q 6 12 10 12 Z"
+                    fill="var(--tr-gps-fill)"
+                    stroke="var(--tr-gps-stroke)"
+                    strokeWidth="2.6"
+                    strokeLinejoin="round"
+                  />
+                  <line x1="92" y1="8" x2="92" y2="65" stroke="var(--tr-gps-fold)" strokeWidth="1.8" />
+                  <line x1="298" y1="12" x2="298" y2="70" stroke="var(--tr-gps-fold)" strokeWidth="1.8" />
+
+                  {/* Volet gauche illustré */}
+                  <path d="M 11 58 Q 30 41 50 49 T 88 33" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
+                  <path d="M 11 45 Q 34 25 56 35 T 88 19" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
+                  <path d="M 19 55 C 33 52, 39 35, 52 35 C 64 35, 70 47, 82 42" fill="none" stroke="var(--tr-gps-route)" strokeWidth="2.4" strokeDasharray="4 3.5" strokeLinecap="round" />
+                  <circle cx="19" cy="55" r="3.8" fill="var(--tr-gps-start)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
+                  <circle cx="82" cy="42" r="3.8" fill="var(--tr-gps-route)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
+                  <path
+                    d="M 50 13 C 42.5 13, 38 18.5, 38 25 C 38 33.5, 50 43, 50 43 C 50 43, 62 33.5, 62 25 C 62 18.5, 57.5 13, 50 13 Z"
+                    fill="var(--tr-gps-pin-fill)"
+                    stroke="var(--tr-gps-stroke)"
+                    strokeWidth="2.2"
+                  />
+                  <circle cx="50" cy="24.5" r="4.2" fill="var(--tr-gps-stroke)" />
+                </svg>
+                <span className="terrain-gps-content">
+                  <span className="terrain-gps-text">
+                    <span className="terrain-gps-title">GPS — Carte Topo &amp; Repères</span>
+                    <span className="terrain-gps-sub">Camp / voiture / eau • Hors ligne</span>
+                  </span>
+                  <span className="terrain-gps-sos">SOS</span>
+                </span>
+              </span>
             </button>
           </div>
         </div>

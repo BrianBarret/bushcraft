@@ -1335,6 +1335,481 @@ html.ios-standalone select {
 }
 
 /* =========================================================================
+   MODULES TERRAIN « SILHOUETTES PURES » (Lieu de Bivouac)
+   Fidèle aux couleurs du spec en mode Savane + adaptation Sombre & Nuit OLED
+   ========================================================================= */
+.terrain-biv-zone {
+  --tr-shadow: #C9BCA3;
+  --tr-cross: rgba(128, 102, 68, 0.45);
+  --tr-diamond-bg: rgba(186, 88, 23, 0.42);
+  --tr-diamond-border: #FAF6EC;
+  --tr-cardinal: rgba(120, 98, 68, 0.72);
+  --tr-cardinal-n: rgba(158, 71, 14, 0.85);
+  --tr-drop-shadow: rgba(43, 58, 40, 0.14);
+
+  --tr-tente-fill: #E3EAD9;
+  --tr-tente-stroke: #4D6839;
+  --tr-tente-inner: #F4F7EE;
+  --tr-tente-peg: #516B3E;
+  --tr-tente-title: #233019;
+
+  --tr-log-dark: #8B5A2B;
+  --tr-log-light: #A06B35;
+  --tr-log-stroke: #5E3A18;
+  --tr-feu-fill: #F5DEC7;
+  --tr-feu-stroke: #BA5817;
+  --tr-feu-inner: #FFF7EE;
+  --tr-feu-title: #6E2E05;
+
+  --tr-eau-shadow: #C4D4E3;
+  --tr-eau-fill: #DCEAF7;
+  --tr-eau-stroke: #2F669E;
+  --tr-eau-glint: #FFFFFF;
+  --tr-eau-wave: #C5DCF2;
+  --tr-eau-title: #17395C;
+
+  --tr-noeuds-fill: #F9F2E6;
+  --tr-noeuds-stroke: #8C531E;
+  --tr-noeuds-title: #4A2A0B;
+  --tr-rope-outline: #4D2A0B;
+  --tr-rope-base: #C6894A;
+  --tr-rope-strand: #854B18;
+  --tr-rope-hi: #EED0A7;
+  --tr-rope-whip: #EFE6D5;
+  --tr-rope-whip-sh: #5A3410;
+  --tr-rope-whip-ln: #7A5229;
+
+  --tr-gps-fill: #FAF6EC;
+  --tr-gps-stroke: #2F669E;
+  --tr-gps-fold: #DFD3BE;
+  --tr-gps-contour: #DCE7D5;
+  --tr-gps-route: #BA5817;
+  --tr-gps-start: #4D6839;
+  --tr-gps-pin-fill: #DCEAF7;
+  --tr-gps-title: #17395C;
+  --tr-gps-sub: #5D5140;
+  --tr-sos-bg: #F5DEC7;
+  --tr-sos-border: #BA5817;
+  --tr-sos-color: #9E470E;
+}
+
+[data-theme='sombre'] .terrain-biv-zone {
+  --tr-shadow: rgba(0, 0, 0, 0.45);
+  --tr-cross: rgba(145, 228, 184, 0.34);
+  --tr-diamond-bg: rgba(216, 194, 116, 0.52);
+  --tr-diamond-border: #133021;
+  --tr-cardinal: rgba(182, 219, 196, 0.68);
+  --tr-cardinal-n: rgba(216, 194, 116, 0.92);
+  --tr-drop-shadow: rgba(0, 0, 0, 0.42);
+
+  --tr-tente-fill: #1f4832;
+  --tr-tente-stroke: #6ee7a8;
+  --tr-tente-inner: #275b40;
+  --tr-tente-peg: #86efac;
+  --tr-tente-title: #eefaf2;
+
+  --tr-log-dark: #4f3520;
+  --tr-log-light: #6b472a;
+  --tr-log-stroke: #2b1a0e;
+  --tr-feu-fill: #3d2c19;
+  --tr-feu-stroke: #d8c274;
+  --tr-feu-inner: #4f3920;
+  --tr-feu-title: #f6e7b8;
+
+  --tr-eau-shadow: rgba(0, 0, 0, 0.45);
+  --tr-eau-fill: #173447;
+  --tr-eau-stroke: #60c8ff;
+  --tr-eau-glint: #bae6fd;
+  --tr-eau-wave: #1d445d;
+  --tr-eau-title: #e0f2fe;
+
+  --tr-noeuds-fill: #243828;
+  --tr-noeuds-stroke: #d8c274;
+  --tr-noeuds-title: #f5ebd0;
+  --tr-rope-outline: #1e160c;
+  --tr-rope-base: #c69a55;
+  --tr-rope-strand: #7a5824;
+  --tr-rope-hi: #f2dfb3;
+  --tr-rope-whip: #d7ccb2;
+  --tr-rope-whip-sh: #3c2a12;
+  --tr-rope-whip-ln: #8e7043;
+
+  --tr-gps-fill: #1a3d2b;
+  --tr-gps-stroke: #60c8ff;
+  --tr-gps-fold: rgba(145, 228, 184, 0.25);
+  --tr-gps-contour: rgba(145, 228, 184, 0.24);
+  --tr-gps-route: #d8c274;
+  --tr-gps-start: #6ee7a8;
+  --tr-gps-pin-fill: #173447;
+  --tr-gps-title: #eefaf2;
+  --tr-gps-sub: #b6dbc4;
+  --tr-sos-bg: rgba(216, 194, 116, 0.2);
+  --tr-sos-border: #d8c274;
+  --tr-sos-color: #f6e7b8;
+}
+
+[data-theme='nuit'] .terrain-biv-zone {
+  --tr-shadow: rgba(0, 0, 0, 0.65);
+  --tr-cross: rgba(239, 68, 68, 0.34);
+  --tr-diamond-bg: rgba(239, 68, 68, 0.45);
+  --tr-diamond-border: #000000;
+  --tr-cardinal: rgba(220, 38, 38, 0.7);
+  --tr-cardinal-n: rgba(252, 165, 165, 0.9);
+  --tr-drop-shadow: rgba(239, 68, 68, 0.16);
+
+  --tr-tente-fill: #160404;
+  --tr-tente-stroke: #dc2626;
+  --tr-tente-inner: #210606;
+  --tr-tente-peg: #b91c1c;
+  --tr-tente-title: #fca5a5;
+
+  --tr-log-dark: #2c0707;
+  --tr-log-light: #3b0a0a;
+  --tr-log-stroke: #7f1d1d;
+  --tr-feu-fill: #190404;
+  --tr-feu-stroke: #ef4444;
+  --tr-feu-inner: #260707;
+  --tr-feu-title: #fca5a5;
+
+  --tr-eau-shadow: rgba(0, 0, 0, 0.65);
+  --tr-eau-fill: #120303;
+  --tr-eau-stroke: #f87171;
+  --tr-eau-glint: #dc2626;
+  --tr-eau-wave: #220606;
+  --tr-eau-title: #fca5a5;
+
+  --tr-noeuds-fill: #160404;
+  --tr-noeuds-stroke: #dc2626;
+  --tr-noeuds-title: #fca5a5;
+  --tr-rope-outline: #000000;
+  --tr-rope-base: #991b1b;
+  --tr-rope-strand: #450a0a;
+  --tr-rope-hi: #ef4444;
+  --tr-rope-whip: #7f1d1d;
+  --tr-rope-whip-sh: #000000;
+  --tr-rope-whip-ln: #dc2626;
+
+  --tr-gps-fill: #120303;
+  --tr-gps-stroke: #ef4444;
+  --tr-gps-fold: rgba(239, 68, 68, 0.28);
+  --tr-gps-contour: rgba(220, 38, 38, 0.24);
+  --tr-gps-route: #f87171;
+  --tr-gps-start: #dc2626;
+  --tr-gps-pin-fill: #260606;
+  --tr-gps-title: #fca5a5;
+  --tr-gps-sub: #dc2626;
+  --tr-sos-bg: rgba(239, 68, 68, 0.16);
+  --tr-sos-border: #ef4444;
+  --tr-sos-color: #fca5a5;
+}
+
+.terrain-biv-layout {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2dvh, 10px);
+}
+
+/* Grille 2x2 des 4 modules terrain + croix boussole estompée aux 2/3 */
+.terrain-grid {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 3vw, 20px);
+  padding: 13px 14px;
+}
+
+.terrain-grid::before,
+.terrain-grid::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Trait vertical centré (2/3 de hauteur), estompé aux extrémités */
+.terrain-grid::before {
+  left: 50%;
+  top: 16%;
+  bottom: 16%;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--tr-cross) 32%,
+    var(--tr-cross) 68%,
+    transparent 100%
+  );
+}
+
+/* Trait horizontal centré (2/3 de largeur), estompé aux extrémités */
+.terrain-grid::after {
+  top: 50%;
+  left: 16%;
+  right: 16%;
+  height: 1.5px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    var(--tr-cross) 32%,
+    var(--tr-cross) 68%,
+    transparent 100%
+  );
+}
+
+/* Petit losange discret au croisement central */
+.terrain-compass-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--tr-diamond-bg);
+  border: 1.5px solid var(--tr-diamond-border);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Points cardinaux aux bords extérieurs */
+.terrain-cardinal {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 1;
+  color: var(--tr-cardinal);
+}
+
+.terrain-cardinal--n {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--tr-cardinal-n);
+}
+
+.terrain-cardinal--s { bottom: 0; left: 50%; transform: translateX(-50%); }
+.terrain-cardinal--o { left: 0; top: 50%; transform: translateY(-50%); }
+.terrain-cardinal--e { right: 0; top: 50%; transform: translateY(-50%); }
+
+/* Bouton silhouette transparent pleine cellule (zone de tap rectangulaire maximale) */
+.terrain-shape-btn {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+  container-type: size;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.terrain-shape-btn:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 6px 10px var(--tr-drop-shadow));
+}
+
+.terrain-shape-btn:active {
+  transform: scale(0.97);
+}
+
+/* Boîte proportionnelle 175/126 strictement calée sur le SVG */
+.terrain-shape-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  width: min(100cqw, calc(100cqh * 175 / 126));
+  height: min(100cqh, calc(100cqw * 126 / 175));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* SVG silhouette calé en fond */
+.terrain-shape-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Couche texte HTML au-dessus (titres uniquement) */
+.terrain-shape-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+/* Calage précis du titre seul dans la zone claire de chaque silhouette */
+.terrain-shape-content--tente {
+  padding: 46% 12% 10% 12%;
+}
+
+.terrain-shape-content--feu {
+  padding: 32% 18% 12% 18%;
+}
+
+.terrain-shape-content--eau {
+  padding: 34% 16% 16% 16%;
+}
+
+.terrain-shape-content--noeuds {
+  padding: 40% 10% 9% 10%;
+}
+
+/* Titre principal */
+.terrain-title {
+  font-family: var(--font-display);
+  font-size: clamp(13px, 4vw, 17px);
+  font-size: clamp(12.5px, 10.6cqw, 19px);
+  font-weight: 800;
+  line-height: 1.12;
+  white-space: nowrap;
+}
+
+.terrain-title--tente  { color: var(--tr-tente-title); font-size: clamp(11.5px, 9.5cqw, 17px); }
+.terrain-title--feu    { color: var(--tr-feu-title); font-size: clamp(14px, 13.5cqw, 22px); }
+.terrain-title--eau    { color: var(--tr-eau-title); font-size: clamp(14px, 13.5cqw, 22px); }
+.terrain-title--noeuds { color: var(--tr-noeuds-title); font-size: clamp(13.5px, 12cqw, 20px); }
+
+/* --- Zone 5 : Bandeau bas GPS "Carte dépliée" --- */
+.terrain-gps-btn {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: clamp(56px, 9.5dvh, 84px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+  container-type: size;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.terrain-gps-btn:hover {
+  transform: translateY(-1.5px);
+  filter: drop-shadow(0 6px 10px var(--tr-drop-shadow));
+}
+
+.terrain-gps-btn:active {
+  transform: scale(0.98);
+}
+
+.terrain-gps-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  width: min(100cqw, calc(100cqh * 360 / 76));
+  height: min(100cqh, calc(100cqw * 76 / 360));
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.terrain-gps-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4% 0 28%; /* Laisse le volet gauche (0..26%) 100% libre pour le dessin carte + pin */
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.terrain-gps-text {
+  min-width: 0;
+  text-align: left;
+}
+
+.terrain-gps-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(11.5px, 4.1cqw, 16px);
+  font-weight: 800;
+  color: var(--tr-gps-title);
+  line-height: 1.18;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.terrain-gps-sub {
+  display: block;
+  font-size: clamp(9.5px, 3.2cqw, 12.5px);
+  font-weight: 600;
+  color: var(--tr-gps-sub);
+  line-height: 1.22;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.terrain-gps-sos {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tr-sos-bg);
+  border: 1.5px solid var(--tr-sos-border);
+  color: var(--tr-sos-color);
+  font-size: clamp(9.5px, 3.1cqw, 12px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+@media (max-height: 700px) {
+  .terrain-grid {
+    gap: 8px;
+    padding: 11px 12px;
+  }
+  .terrain-cardinal {
+    font-size: 10px;
+  }
+  .terrain-gps-btn {
+    height: clamp(50px, 9.2dvh, 66px);
+  }
+}
+
+/* =========================================================================
    PAGES DÉDIÉES SCROLLABLES (RÈGLE OBLIGATOIRE flex-shrink: 0 !)
    ========================================================================= */
 .page-scroll {
