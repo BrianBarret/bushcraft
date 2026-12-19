@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, Download, Palette, Sunset, X } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, BookOpen, Check, Download, Flashlight, Palette, Smartphone, Sunset, X } from 'lucide-react';
 import {
   BivouacEnv,
   CatalogData,
@@ -125,18 +125,142 @@ export const App: React.FC = () => {
   });
   const [themeModalOpen, setThemeModalOpen] = useState(false);
   const [themeBeforeModal, setThemeBeforeModal] = useState<ThemeId>('savane');
+  const [screenTorchOpen, setScreenTorchOpen] = useState(false);
+  const [rearTorchActive, setRearTorchActive] = useState(false);
+  const [rearTorchError, setRearTorchError] = useState<string | null>(null);
+  const [rearTorchLoading, setRearTorchLoading] = useState(false);
+  const torchStreamRef = useRef<MediaStream | null>(null);
+  const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
+
+  const releaseWakeLock = useCallback(() => {
+    const wl = wakeLockRef.current;
+    wakeLockRef.current = null;
+    if (wl) {
+      wl.release().catch(() => undefined);
+    }
+  }, []);
+
+  const requestWakeLock = useCallback(async () => {
+    try {
+      const nav = navigator as Navigator & {
+        wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
+      };
+      if (nav.wakeLock && !wakeLockRef.current) {
+        wakeLockRef.current = await nav.wakeLock.request('screen');
+      }
+    } catch {
+      // Silencieux si non supporté ou refusé
+    }
+  }, []);
+
+  const stopRearTorch = useCallback(() => {
+    const stream = torchStreamRef.current;
+    torchStreamRef.current = null;
+    if (stream) {
+      stream.getTracks().forEach((track) => {
+        try {
+          track.stop();
+        } catch {
+          // ignore
+        }
+      });
+    }
+    setRearTorchActive(false);
+    setRearTorchLoading(false);
+    releaseWakeLock();
+  }, [releaseWakeLock]);
+
+  useEffect(() => {
+    return () => {
+      const stream = torchStreamRef.current;
+      if (stream) {
+        stream.getTracks().forEach((track) => {
+          try {
+            track.stop();
+          } catch {
+            // ignore
+          }
+        });
+      }
+      releaseWakeLock();
+    };
+  }, [releaseWakeLock]);
+
+  const startScreenTorch = useCallback(() => {
+    setRearTorchError(null);
+    stopRearTorch();
+    setThemeModalOpen(false);
+    setScreenTorchOpen(true);
+    void requestWakeLock();
+  }, [requestWakeLock, stopRearTorch]);
+
+  const closeScreenTorch = useCallback(() => {
+    setScreenTorchOpen(false);
+    releaseWakeLock();
+    setTheme('sombre');
+    setThemeBeforeModal('sombre');
+    setThemeModalOpen(true);
+  }, [releaseWakeLock]);
+
+  const startRearTorch = useCallback(async () => {
+    if (rearTorchActive) {
+      stopRearTorch();
+      setTheme('sombre');
+      setThemeBeforeModal('sombre');
+      return;
+    }
+    setRearTorchError(null);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setRearTorchError('Flash arrière non disponible sur cet appareil — utilise « Écran blanc max ».');
+      return;
+    }
+    setRearTorchLoading(true);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } }
+      });
+      const track = stream.getVideoTracks()[0];
+      if (!track) {
+        stream.getTracks().forEach((t) => t.stop());
+        throw new Error('no-track');
+      }
+      const caps = (track.getCapabilities?.() ?? {}) as MediaTrackCapabilities & { torch?: boolean };
+      if (!caps.torch) {
+        stream.getTracks().forEach((t) => t.stop());
+        setRearTorchError('Flash arrière non supporté par ce navigateur (ex. iOS Safari) — utilise « Écran blanc max ».');
+        setRearTorchLoading(false);
+        return;
+      }
+      await track.applyConstraints({
+        advanced: [{ torch: true } as MediaTrackConstraintSet]
+      });
+      torchStreamRef.current = stream;
+      setRearTorchActive(true);
+      setRearTorchLoading(false);
+      void requestWakeLock();
+    } catch {
+      stopRearTorch();
+      setRearTorchError('Impossible d’activer le flash arrière (permission refusée ou non supporté).');
+    }
+  }, [rearTorchActive, requestWakeLock, stopRearTorch]);
 
   const openThemeModal = () => {
+    setRearTorchError(null);
     setThemeBeforeModal(theme);
     setThemeModalOpen(true);
   };
 
   const cancelThemeModal = () => {
+    if (rearTorchActive) {
+      stopRearTorch();
+    }
+    setRearTorchError(null);
     setTheme(themeBeforeModal);
     setThemeModalOpen(false);
   };
 
   const confirmThemeModal = () => {
+    setRearTorchError(null);
     setThemeModalOpen(false);
   };
 
@@ -706,7 +830,7 @@ export const App: React.FC = () => {
                 [
                   {
                     id: 'savane' as ThemeId,
-                    label: 'Savane (Jour)',
+                    label: 'Clair (Savane)',
                     desc: 'Sable sec et mat, forte lisibilité soleil',
                     swatch: '#eadcc1'
                   },
@@ -742,6 +866,39 @@ export const App: React.FC = () => {
               ))}
             </div>
 
+            <div className="theme-torch-section">
+              <div className="theme-torch-head">
+                <Flashlight size={14} />
+                <span>Mode lampe torche</span>
+              </div>
+              <div className="theme-torch-grid">
+                <button type="button" className="theme-torch-btn" onClick={startScreenTorch}>
+                  <Smartphone size={15} />
+                  <span>Écran blanc max</span>
+                </button>
+                <button
+                  type="button"
+                  className={`theme-torch-btn ${rearTorchActive ? 'active' : ''}`}
+                  onClick={() => void startRearTorch()}
+                  disabled={rearTorchLoading}
+                >
+                  <Flashlight size={15} />
+                  <span>
+                    {rearTorchLoading
+                      ? 'Activation…'
+                      : rearTorchActive
+                        ? 'Couper le flash'
+                        : 'Lampe arrière'}
+                  </span>
+                </button>
+              </div>
+              {rearTorchError && (
+                <div className="theme-torch-note" role="status">
+                  {rearTorchError}
+                </div>
+              )}
+            </div>
+
             <div className="theme-modal-actions">
               <button type="button" className="theme-btn-cancel" onClick={cancelThemeModal}>
                 Annuler
@@ -750,6 +907,28 @@ export const App: React.FC = () => {
                 Valider
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Overlay plein écran blanc max (Mode lampe torche écran) */}
+      {screenTorchOpen && (
+        <div
+          className="screen-torch-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Lampe torche écran blanc"
+        >
+          <button
+            type="button"
+            className="screen-torch-close"
+            onClick={closeScreenTorch}
+            aria-label="Fermer la lampe torche et revenir aux thèmes"
+          >
+            <X size={28} />
+          </button>
+          <div className="screen-torch-hint">
+            Monte la luminosité du téléphone au maximum
           </div>
         </div>
       )}

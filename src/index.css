@@ -600,6 +600,116 @@ html.ios-standalone select {
   cursor: pointer;
 }
 
+.theme-torch-section {
+  border-top: 1px dashed var(--border-subtle);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.theme-torch-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.theme-torch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.theme-torch-btn {
+  min-height: 38px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.theme-torch-btn:hover {
+  border-color: var(--accent-amber);
+}
+
+.theme-torch-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.theme-torch-btn.active {
+  border-color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+  color: var(--text-primary);
+}
+
+.theme-torch-note {
+  font-size: 0.71rem;
+  line-height: 1.28;
+  color: var(--text-secondary);
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 6px 8px;
+}
+
+/* Plein écran blanc maximum (lampe torche écran) */
+.screen-torch-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #ffffff;
+  color: #222222;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 24px 20px calc(env(safe-area-inset-bottom, 0px) + 32px);
+}
+
+.screen-torch-close {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 18px);
+  right: 18px;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 2px solid rgba(0, 0, 0, 0.22);
+  background: rgba(245, 245, 245, 0.9);
+  color: #111111;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+.screen-torch-close:active {
+  transform: scale(0.95);
+}
+
+.screen-torch-hint {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.42);
+  text-align: center;
+  pointer-events: none;
+}
+
 /* Pilule temporaire Installer l'appli (masquée en standalone) */
 .install-pill {
   flex-shrink: 0;
