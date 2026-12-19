@@ -7,6 +7,7 @@ import {
   Copy,
   Flame,
   MapPin,
+  Printer,
   RotateCcw,
   Scale,
   Send,
@@ -17,6 +18,7 @@ import { BEFORE_LEAVING_CHECKS, REGULATION_CARDS } from '../data/beforeLeaving';
 import { computePackSummary, formatWeight } from '../data/preparation';
 import { DeparturePlanData, PageId, PrepSeason, Waypoint } from '../types';
 import { buildShareUrl } from '../utils/waypointShare';
+import { PrintChecklistModal, PrintableDocument } from './PrintChecklistModal';
 
 const DEPARTURE_PLAN_STORAGE_KEY = 'sylva_departure_plan_v1';
 
@@ -77,6 +79,7 @@ export const BeforeLeavingView: React.FC<Props> = ({
   const [copiedMsg, setCopiedMsg] = useState(false);
   const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
   const [confirmRaz, setConfirmRaz] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -196,9 +199,20 @@ export const BeforeLeavingView: React.FC<Props> = ({
       <div className="page-header" style={{ marginBottom: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
           <h1 className="page-title">Avant de partir</h1>
-          <span className={`badge ${doneCount === BEFORE_LEAVING_CHECKS.length ? 'badge-emerald' : 'badge-amber'}`}>
-            {doneCount} / {BEFORE_LEAVING_CHECKS.length} vérifs
-          </span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span className={`badge ${doneCount === BEFORE_LEAVING_CHECKS.length ? 'badge-emerald' : 'badge-amber'}`}>
+              {doneCount} / {BEFORE_LEAVING_CHECKS.length} vérifs
+            </span>
+            <button
+              type="button"
+              className="btn btn-pdf-mini"
+              onClick={() => setPrintOpen(true)}
+              title="Imprimer ou enregistrer en PDF"
+              aria-label="Imprimer ou enregistrer la fiche Avant de partir en PDF"
+            >
+              <Printer size={12} /> PDF
+            </button>
+          </div>
         </div>
         <p className="page-desc">
           Prévenir un proche, contrôler les 6 points critiques et rappeler les règles bivouac &amp; feu en France.
@@ -468,6 +482,38 @@ export const BeforeLeavingView: React.FC<Props> = ({
           ))}
         </div>
       )}
+
+      <PrintChecklistModal
+        open={printOpen}
+        onClose={() => setPrintOpen(false)}
+        doc={
+          {
+            title: 'Avant de partir',
+            contextLabel: `${season === 'ete' ? '1 nuit estivale' : '1–2 nuits 3 saisons'}${rain ? ' · Pluie' : ''}`,
+            summaryLine: `Poids sac actuel : ${formatWeight(packSummary.carriedCheckedG)} / ${formatWeight(packSummary.targetMaxG)} conseillé`,
+            fields: [
+              { label: 'Secteur / Lieu', value: plan.sector },
+              { label: 'Retour prévu', value: plan.returnAt },
+              { label: 'Avec', value: plan.companions },
+              { label: 'Véhicule', value: plan.vehicle },
+              ...(attachedWp
+                ? [{ label: 'Repère GPS', value: `${attachedWp.name} (${attachedWp.lat.toFixed(5)}, ${attachedWp.lng.toFixed(5)})` }]
+                : [])
+            ],
+            sections: [
+              {
+                title: 'Points de vérification avant le départ',
+                rows: BEFORE_LEAVING_CHECKS.map((c) => ({
+                  id: c.id,
+                  name: c.title,
+                  note: c.detail,
+                  checked: Boolean(checkedIds[c.id])
+                }))
+              }
+            ]
+          } satisfies PrintableDocument
+        }
+      />
     </div>
   );
 };

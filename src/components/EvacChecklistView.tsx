@@ -1,7 +1,8 @@
-import React from 'react';
-import { Check, RotateCcw } from 'lucide-react';
+import React, { useState } from 'react';
+import { Check, Printer, RotateCcw } from 'lucide-react';
 import { EVAC_CATEGORIES, getActiveEvacItems } from '../data/evacuation';
 import { ChoiceGuideData, EvacCategoryId, EvacDuration, MaisonHorizon } from '../types';
+import { PrintChecklistModal, PrintableDocument } from './PrintChecklistModal';
 
 interface Props {
   category: EvacCategoryId;
@@ -24,6 +25,7 @@ export const EvacChecklistView: React.FC<Props> = ({
   onResetCategory,
   onOpenGuide
 }) => {
+  const [printOpen, setPrintOpen] = useState(false);
   const meta = EVAC_CATEGORIES.find((c) => c.id === category) ?? EVAC_CATEGORIES[0];
   const isMaison = meta.mode === 'maison';
   const items = getActiveEvacItems(category, duration, horizon, people);
@@ -55,10 +57,19 @@ export const EvacChecklistView: React.FC<Props> = ({
             {people === 1 ? '👤 Seul' : `👥 ×${people} pers.`}
           </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           <strong className="mono" style={{ fontSize: '0.82rem', color: 'var(--accent-emerald)' }}>
             {doneCount} / {items.length}
           </strong>
+          <button
+            type="button"
+            className="btn btn-pdf-mini"
+            onClick={() => setPrintOpen(true)}
+            title="Imprimer ou enregistrer en PDF"
+            aria-label="Imprimer ou enregistrer cette liste en PDF"
+          >
+            <Printer size={12} /> PDF
+          </button>
           {doneCount > 0 && (
             <button
               type="button"
@@ -109,6 +120,30 @@ export const EvacChecklistView: React.FC<Props> = ({
           );
         })}
       </div>
+
+      <PrintChecklistModal
+        open={printOpen}
+        onClose={() => setPrintOpen(false)}
+        doc={
+          {
+            title: meta.title,
+            contextLabel: `${isMaison ? `Maison ${horizon === '15j' ? '15 j' : '7 j'}` : `Sac ${duration === '48h' ? '48 h' : '24 h'}`} · ${people === 1 ? '1 pers.' : `×${people} pers.`}`,
+            showExpiryReminder: true,
+            sections: [
+              {
+                title: meta.title,
+                rows: items.map((item) => ({
+                  id: item.id,
+                  name: item.name,
+                  note: item.note,
+                  meta: item.badge || undefined,
+                  checked: Boolean(checkedIds[item.id])
+                }))
+              }
+            ]
+          } satisfies PrintableDocument
+        }
+      />
     </div>
   );
 };

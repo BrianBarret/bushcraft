@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, ArrowDown, BookOpen, Check, CloudRain, RotateCcw, Scale } from 'lucide-react';
+import { AlertTriangle, ArrowDown, BookOpen, Check, CloudRain, Printer, RotateCcw, Scale } from 'lucide-react';
 import {
   CHECKLIST_CATEGORIES,
   computePackSummary,
@@ -14,6 +14,7 @@ import { CatalogData, ChecklistCategoryId, ChoiceGuideData, PrepItemDef, PrepSea
 import { getProductsForItem } from '../utils/catalogService';
 import { ChoiceProductsSection } from './ChoiceProductsSection';
 import { LexText } from './LexText';
+import { PrintChecklistModal, PrintableDocument } from './PrintChecklistModal';
 
 interface ChecklistProps {
   category: ChecklistCategoryId;
@@ -38,6 +39,7 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
 }) => {
   const [show5cInfo, setShow5cInfo] = useState(false);
   const [confirmRaz, setConfirmRaz] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
 
   useEffect(() => {
     setShow5cInfo(false);
@@ -164,10 +166,19 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
             </span>
           )}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
           <strong className="mono" style={{ fontSize: '0.82rem', color: 'var(--accent-emerald)' }}>
             {doneCount} / {items.length}
           </strong>
+          <button
+            type="button"
+            className="btn btn-pdf-mini"
+            onClick={() => setPrintOpen(true)}
+            title="Imprimer ou enregistrer en PDF"
+            aria-label="Imprimer ou enregistrer cette liste en PDF"
+          >
+            <Printer size={12} /> PDF
+          </button>
           {doneCount > 0 && (
             <button
               type="button"
@@ -264,6 +275,58 @@ export const PrepChecklistView: React.FC<ChecklistProps> = ({
 
         {otherItems.map(renderCheckRow)}
       </div>
+
+      <PrintChecklistModal
+        open={printOpen}
+        onClose={() => setPrintOpen(false)}
+        doc={
+          {
+            title: meta.title,
+            contextLabel: `${season === 'ete' ? '1 nuit estivale' : '1–2 nuits 3 saisons'}${rain ? ' · Pluie' : ''}`,
+            summaryLine: `Poids sac coché : ${formatWeight(packSummary.carriedCheckedG)} / ${formatWeight(packSummary.targetMaxG)} conseillé`,
+            sections: [
+              ...(fiveCItems.length > 0
+                ? [
+                    {
+                      title: 'Les 5C (priorités absolues)',
+                      rows: fiveCItems.map((item) => {
+                        const { name, note } = getPrepItemDisplay(item, season, rain);
+                        const w = getPrepItemWeightG(item, season);
+                        const z = item.packZone ? zoneLabelMap[item.packZone] : '';
+                        return {
+                          id: item.id,
+                          name: `${item.onlyRain ? '[Pluie] ' : ''}${name}`,
+                          note,
+                          meta: [w > 0 ? formatWeight(w) : '', z].filter(Boolean).join(' · '),
+                          checked: Boolean(checkedIds[item.id])
+                        };
+                      })
+                    }
+                  ]
+                : []),
+              ...(otherItems.length > 0
+                ? [
+                    {
+                      title: fiveCItems.length > 0 ? restLabel : meta.title,
+                      rows: otherItems.map((item) => {
+                        const { name, note } = getPrepItemDisplay(item, season, rain);
+                        const w = getPrepItemWeightG(item, season);
+                        const z = item.packZone ? zoneLabelMap[item.packZone] : '';
+                        return {
+                          id: item.id,
+                          name: `${item.onlyRain ? '[Pluie] ' : ''}${name}`,
+                          note,
+                          meta: [w > 0 ? formatWeight(w) : '', z].filter(Boolean).join(' · '),
+                          checked: Boolean(checkedIds[item.id])
+                        };
+                      })
+                    }
+                  ]
+                : [])
+            ]
+          } satisfies PrintableDocument
+        }
+      />
     </div>
   );
 };

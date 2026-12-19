@@ -6209,3 +6209,318 @@ html.ios-standalone .checklist-scroll {
     gap: 6px;
   }
 }
+
+/* =========================================================================
+   EXPORT PDF / IMPRESSION CHECKLISTS (0 ko, 100 % hors ligne, A4 économe)
+   ========================================================================= */
+.btn-pdf-mini {
+  min-height: 28px;
+  padding: 0 9px;
+  font-size: 0.73rem;
+  gap: 4px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.btn-pdf-mini:hover {
+  border-color: var(--accent-amber);
+}
+
+.print-modal-backdrop {
+  position: fixed;
+  z-index: 120;
+}
+
+.print-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.print-modal-sub {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.print-modal-x {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.print-mode-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.print-mode-ico--checked {
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+
+.print-modal-hint {
+  font-size: 0.72rem;
+  line-height: 1.32;
+  color: var(--text-secondary);
+  background: var(--bg-base);
+  border: 1px dashed var(--border-subtle);
+  border-radius: 9px;
+  padding: 6px 9px;
+  text-align: center;
+}
+
+#print-checklist-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 13mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.printing-checklist #root,
+  body.printing-checklist .print-modal-backdrop {
+    display: none !important;
+  }
+
+  body.printing-checklist #print-checklist-root {
+    display: block !important;
+    font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+    color: #111111;
+    background: #ffffff;
+    font-size: 10pt;
+    line-height: 1.32;
+  }
+
+  .pc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #111111;
+    margin-bottom: 10px;
+  }
+
+  .pc-brand {
+    font-size: 8.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #555555;
+  }
+
+  .pc-title {
+    margin: 2px 0 0;
+    font-size: 18pt;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #111111;
+  }
+
+  .pc-meta-box {
+    text-align: right;
+    font-size: 9pt;
+    font-weight: 700;
+    color: #222222;
+    white-space: nowrap;
+  }
+
+  .pc-meta-sub {
+    font-size: 8.5pt;
+    font-weight: 500;
+    color: #555555;
+    margin-top: 2px;
+  }
+
+  .pc-summary {
+    margin-bottom: 10px;
+    padding: 5px 9px;
+    border: 1px solid #bbbbbb;
+    border-radius: 5px;
+    background: #f5f5f5;
+    font-size: 9pt;
+    font-weight: 700;
+  }
+
+  .pc-fields {
+    margin-bottom: 11px;
+    break-inside: avoid;
+  }
+
+  .pc-fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 14px;
+    border: 1px solid #bbbbbb;
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+
+  .pc-field {
+    display: flex;
+    gap: 5px;
+    font-size: 9pt;
+    border-bottom: 1px dotted #999999;
+    padding-bottom: 2px;
+    min-height: 17px;
+  }
+
+  .pc-field-lbl {
+    font-weight: 700;
+    white-space: nowrap;
+    color: #333333;
+  }
+
+  .pc-field-val {
+    flex: 1;
+    color: #111111;
+  }
+
+  .pc-section {
+    margin-bottom: 10px;
+  }
+
+  .pc-sec-title {
+    font-size: 9pt;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #222222;
+    border-bottom: 1px solid #888888;
+    padding-bottom: 2px;
+    margin: 8px 0 4px;
+    break-after: avoid;
+  }
+
+  .pc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pc-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 4.5px 2px;
+    border-bottom: 1px solid #e2e2e2;
+    break-inside: avoid;
+  }
+
+  .pc-box {
+    flex: 0 0 13px;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid #222222;
+    border-radius: 2.5px;
+    margin-top: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5pt;
+    font-weight: 800;
+    line-height: 1;
+    color: #111111;
+  }
+
+  .pc-box.is-checked {
+    background: #111111;
+    color: #ffffff;
+  }
+
+  .pc-row-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pc-row-name {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #111111;
+  }
+
+  .pc-row.is-checked .pc-row-name {
+    color: #444444;
+  }
+
+  .pc-row-note {
+    font-size: 8.2pt;
+    color: #555555;
+    margin-top: 1px;
+  }
+
+  .pc-row-meta {
+    flex-shrink: 0;
+    font-size: 8pt;
+    font-weight: 700;
+    color: #333333;
+    white-space: nowrap;
+    padding-top: 1px;
+  }
+
+  .pc-expiry {
+    margin-top: 12px;
+    padding: 7px 10px;
+    border: 1.5px dashed #555555;
+    border-radius: 6px;
+    font-size: 8.5pt;
+    line-height: 1.4;
+    break-inside: avoid;
+  }
+
+  .pc-expiry-line {
+    margin-top: 6px;
+    font-weight: 700;
+    color: #222222;
+  }
+
+  .pc-footer {
+    margin-top: 14px;
+    padding-top: 6px;
+    border-top: 1px solid #bbbbbb;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.8pt;
+    color: #666666;
+    break-inside: avoid;
+  }
+}
