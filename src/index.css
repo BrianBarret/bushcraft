@@ -1747,6 +1747,462 @@ html.ios-standalone select {
 }
 
 /* =========================================================================
+   ÉVACUATION & RÉSERVES « CLASSEUR 2+1 » (Carré, sérieux, novice-friendly)
+   3 fiches à onglet + chiffres non redondants + bandeau contrôle des dates
+   ========================================================================= */
+.evac-home-zone {
+  --ev-shadow: #c9bca3;
+  --ev-chip-bg: #fffcf4;
+  --ev-drop-shadow: rgba(43, 58, 40, 0.14);
+
+  --ev-eau-bg: #e7f0f9;
+  --ev-eau-fill: #d3e5f6;
+  --ev-eau-shade: #9fc4e8;
+  --ev-eau-stroke: #2c6299;
+  --ev-eau-title: #143554;
+  --ev-eau-sub: #355b7e;
+  --ev-eau-accent: #2563a0;
+
+  --ev-abr-bg: #f8eedf;
+  --ev-abr-fill: #f3dfc2;
+  --ev-abr-shade: #e4c18c;
+  --ev-abr-beam: #ffd166;
+  --ev-abr-stroke: #9a5518;
+  --ev-abr-title: #4a2a0b;
+  --ev-abr-sub: #744920;
+  --ev-abr-accent: #b45309;
+
+  --ev-san-bg: #e8f1e8;
+  --ev-san-fill: #dae9da;
+  --ev-san-shade: #bdd6bd;
+  --ev-san-stroke: #3c6648;
+  --ev-san-title: #1c3424;
+  --ev-san-sub: #3d5d47;
+  --ev-san-accent: #2f6b47;
+
+  --ev-memo-bg: #f4ebd8;
+  --ev-memo-border: rgba(154, 85, 24, 0.34);
+  --ev-memo-ink: #5a3818;
+}
+
+[data-theme='sombre'] .evac-home-zone {
+  --ev-shadow: rgba(0, 0, 0, 0.45);
+  --ev-chip-bg: #183827;
+  --ev-drop-shadow: rgba(0, 0, 0, 0.42);
+
+  --ev-eau-bg: #143042;
+  --ev-eau-fill: #1b4158;
+  --ev-eau-shade: #2b6485;
+  --ev-eau-stroke: #60c8ff;
+  --ev-eau-title: #e0f2fe;
+  --ev-eau-sub: #9fd4f5;
+  --ev-eau-accent: #60c8ff;
+
+  --ev-abr-bg: #322415;
+  --ev-abr-fill: #45311c;
+  --ev-abr-shade: #664928;
+  --ev-abr-beam: #fde68a;
+  --ev-abr-stroke: #d8c274;
+  --ev-abr-title: #f8ebbf;
+  --ev-abr-sub: #d7c38a;
+  --ev-abr-accent: #e2cb7a;
+
+  --ev-san-bg: #183a28;
+  --ev-san-fill: #204d36;
+  --ev-san-shade: #2b6647;
+  --ev-san-stroke: #6ee7a8;
+  --ev-san-title: #eefaf2;
+  --ev-san-sub: #b6dbc4;
+  --ev-san-accent: #6ee7a8;
+
+  --ev-memo-bg: #183626;
+  --ev-memo-border: rgba(216, 194, 116, 0.35);
+  --ev-memo-ink: #f0dfa8;
+}
+
+[data-theme='nuit'] .evac-home-zone {
+  --ev-shadow: rgba(0, 0, 0, 0.72);
+  --ev-chip-bg: #120303;
+  --ev-drop-shadow: rgba(239, 68, 68, 0.16);
+
+  --ev-eau-bg: #130303;
+  --ev-eau-fill: #210505;
+  --ev-eau-shade: #3d0a0a;
+  --ev-eau-stroke: #f87171;
+  --ev-eau-title: #fca5a5;
+  --ev-eau-sub: #dc2626;
+  --ev-eau-accent: #f87171;
+
+  --ev-abr-bg: #160404;
+  --ev-abr-fill: #260707;
+  --ev-abr-shade: #450b0b;
+  --ev-abr-beam: #ef4444;
+  --ev-abr-stroke: #ef4444;
+  --ev-abr-title: #fca5a5;
+  --ev-abr-sub: #dc2626;
+  --ev-abr-accent: #ef4444;
+
+  --ev-san-bg: #140303;
+  --ev-san-fill: #220606;
+  --ev-san-shade: #370909;
+  --ev-san-stroke: #dc2626;
+  --ev-san-title: #fca5a5;
+  --ev-san-sub: #dc2626;
+  --ev-san-accent: #f87171;
+
+  --ev-memo-bg: #160404;
+  --ev-memo-border: rgba(239, 68, 68, 0.35);
+  --ev-memo-ink: #fca5a5;
+}
+
+.evac-tone--eau {
+  --c-bg: var(--ev-eau-bg);
+  --c-stroke: var(--ev-eau-stroke);
+  --c-title: var(--ev-eau-title);
+  --c-sub: var(--ev-eau-sub);
+  --c-accent: var(--ev-eau-accent);
+}
+
+.evac-tone--abr {
+  --c-bg: var(--ev-abr-bg);
+  --c-stroke: var(--ev-abr-stroke);
+  --c-title: var(--ev-abr-title);
+  --c-sub: var(--ev-abr-sub);
+  --c-accent: var(--ev-abr-accent);
+}
+
+.evac-tone--san {
+  --c-bg: var(--ev-san-bg);
+  --c-stroke: var(--ev-san-stroke);
+  --c-title: var(--ev-san-title);
+  --c-sub: var(--ev-san-sub);
+  --c-accent: var(--ev-san-accent);
+}
+
+.evac-home-layout {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.15dvh, 9px);
+}
+
+.evac-dossier-grid {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1.24fr 0.84fr;
+  gap: clamp(7px, 2vw, 10px);
+}
+
+.evac-dossier-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 10px;
+  border: 1.5px solid var(--c-stroke);
+  background: var(--c-bg);
+  padding: clamp(8px, 1.6dvh, 12px) clamp(8px, 2.2vw, 11px) clamp(7px, 1.3dvh, 10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  cursor: pointer;
+  overflow: hidden;
+  font-family: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.evac-dossier-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 4px;
+  background: var(--c-accent);
+}
+
+.evac-dossier-card:hover {
+  transform: translateY(-1.5px);
+  filter: drop-shadow(0 5px 10px var(--ev-drop-shadow));
+}
+
+.evac-dossier-card:active {
+  transform: scale(0.98);
+}
+
+.evac-dossier-card--wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: clamp(10px, 3vw, 14px);
+  padding: clamp(9px, 1.4dvh, 12px) clamp(11px, 3vw, 14px);
+}
+
+.evac-dossier-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.evac-dossier-status {
+  font-size: clamp(8.5px, 2.3vw, 9.5px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--c-sub);
+  white-space: nowrap;
+}
+
+.evac-dossier-status.ok {
+  color: var(--accent-emerald);
+}
+
+.evac-dossier-count {
+  flex-shrink: 0;
+  font-size: clamp(9.5px, 2.5vw, 10.5px);
+  font-weight: 800;
+  line-height: 1.2;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--ev-chip-bg);
+  border: 1px solid var(--c-stroke);
+  color: var(--c-title);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.evac-dossier-count.ok {
+  background: var(--accent-emerald-soft);
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+}
+
+.evac-dossier-svg {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: clamp(58px, 19vw, 84px);
+  max-height: clamp(54px, 11dvh, 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.evac-dossier-svg > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.evac-dossier-svg--wide {
+  flex: 0 0 clamp(60px, 18vw, 78px);
+  height: clamp(56px, 10dvh, 72px);
+}
+
+.evac-dossier-meta {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.evac-dossier-wide-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.evac-dossier-tags {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.evac-prio-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(8.5px, 2.3vw, 9.5px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--ev-chip-bg);
+  border: 1px solid var(--c-stroke);
+  color: var(--c-title);
+}
+
+.evac-expiry-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: clamp(8px, 2.2vw, 9px);
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--ev-chip-bg);
+  border: 1px dashed var(--c-stroke);
+  color: var(--c-sub);
+  white-space: nowrap;
+}
+
+.evac-dossier-metric {
+  font-family: var(--font-display);
+  font-size: clamp(14.5px, 4.4vw, 18px);
+  font-weight: 900;
+  line-height: 1.06;
+  color: var(--c-title);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.evac-dossier-title {
+  font-family: var(--font-display);
+  font-size: clamp(12.5px, 3.6vw, 15px);
+  font-weight: 800;
+  line-height: 1.12;
+  color: var(--c-title);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.evac-dossier-sub {
+  font-size: clamp(9.5px, 2.6vw, 11px);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--c-sub);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.evac-dossier-sub--wide {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.evac-dossier-bar {
+  width: 78%;
+  height: 4.5px;
+  border-radius: 4px;
+  background: rgba(128, 128, 128, 0.2);
+  overflow: hidden;
+  margin-top: 2px;
+  display: block;
+}
+
+.evac-dossier-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--c-accent);
+  transition: width 0.25s ease;
+}
+
+.evac-dossier-bar > span.ok {
+  background: var(--accent-emerald);
+}
+
+.evac-wide-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1px;
+}
+
+.evac-dossier-bar--wide {
+  flex: 1;
+  width: auto;
+  margin-top: 0;
+}
+
+.evac-expiry-banner {
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1.5px dashed var(--ev-memo-border);
+  background: var(--ev-memo-bg);
+  padding: clamp(6px, 1.1dvh, 8px) 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ev-memo-ink);
+}
+
+.evac-expiry-icon {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--ev-chip-bg);
+  border: 1px solid var(--ev-memo-border);
+  display: grid;
+  place-items: center;
+  color: var(--accent-amber);
+}
+
+.evac-expiry-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.2;
+}
+
+.evac-expiry-title {
+  font-size: clamp(10.5px, 2.8vw, 11.5px);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.evac-expiry-sub {
+  font-size: clamp(9.5px, 2.5vw, 10.5px);
+  font-weight: 600;
+  opacity: 0.88;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-height: 700px) {
+  .evac-dossier-grid {
+    gap: 6px;
+    grid-template-rows: 1.18fr 0.86fr;
+  }
+  .evac-dossier-svg {
+    width: 56px;
+    max-height: 52px;
+  }
+  .evac-expiry-banner {
+    padding: 5px 8px;
+  }
+  .evac-expiry-icon {
+    flex: 0 0 24px;
+    height: 24px;
+  }
+}
+
+/* =========================================================================
    MODULES TERRAIN « SILHOUETTES PURES » (Lieu de Bivouac)
    Fidèle aux couleurs du spec en mode Savane + adaptation Sombre & Nuit OLED
    ========================================================================= */

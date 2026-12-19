@@ -1,19 +1,14 @@
 import React from 'react';
 import {
   Backpack,
-  BatteryCharging,
   CloudRain,
-  Droplets,
-  FileHeart,
-  HeartPulse,
-  PackageCheck,
+  RotateCcw,
   ShieldCheck,
-  ShieldPlus,
   Tent
 } from 'lucide-react';
 import { CHECKLIST_CATEGORIES, getActivePrepItems } from '../data/preparation';
 import { BEFORE_LEAVING_CHECKS } from '../data/beforeLeaving';
-import { EVAC_CATEGORIES, getActiveEvacItems, getEvacCategorySubtitle } from '../data/evacuation';
+import { EVAC_CATEGORIES, getActiveEvacItems } from '../data/evacuation';
 import {
   BivouacEnv,
   ChecklistCategoryId,
@@ -47,44 +42,104 @@ interface Props {
   onNavigate: (page: PageId) => void;
 }
 
-const EVAC_ICON: Record<EvacCategoryId, { icon: React.ReactNode; bg: string; color: string; border: string }> = {
-  'evac-eau': {
-    icon: <Droplets size={19} />,
-    bg: 'var(--accent-sky-soft)',
-    color: 'var(--accent-sky)',
-    border: 'var(--accent-sky)'
-  },
-  'evac-abri': {
-    icon: <ShieldPlus size={19} />,
-    bg: 'var(--accent-amber-soft)',
-    color: 'var(--accent-amber)',
-    border: 'var(--accent-amber)'
-  },
-  'evac-sante': {
-    icon: <FileHeart size={19} />,
-    bg: 'var(--accent-emerald-soft)',
-    color: 'var(--accent-emerald)',
-    border: 'var(--accent-emerald)'
-  },
-  'maison-stock': {
-    icon: <PackageCheck size={19} />,
-    bg: 'var(--accent-amber-soft)',
-    color: 'var(--accent-amber)',
-    border: 'var(--accent-amber)'
-  },
-  'maison-energie': {
-    icon: <BatteryCharging size={19} />,
-    bg: 'var(--accent-sky-soft)',
-    color: 'var(--accent-sky)',
-    border: 'var(--accent-sky)'
-  },
-  'maison-sante': {
-    icon: <HeartPulse size={19} />,
-    bg: 'var(--accent-emerald-soft)',
-    color: 'var(--accent-emerald)',
-    border: 'var(--accent-emerald)'
-  }
+const EVAC_SVG_ICON: Record<EvacCategoryId, React.ReactNode> = {
+  'evac-eau': (
+    <svg viewBox="0 0 88 80" aria-hidden="true">
+      <ellipse cx="44" cy="73" rx="30" ry="3.6" fill="var(--ev-shadow)" opacity="0.5" />
+      <rect x="28" y="10" width="22" height="9" rx="4" fill="var(--ev-eau-shade)" stroke="var(--ev-eau-stroke)" strokeWidth="2.4" />
+      <rect x="20" y="13" width="9" height="8" rx="2" fill="var(--ev-eau-stroke)" />
+      <rect x="14" y="18" width="44" height="51" rx="9" fill="var(--ev-eau-fill)" stroke="var(--ev-eau-stroke)" strokeWidth="2.6" />
+      <line x1="23" y1="30" x2="49" y2="30" stroke="var(--ev-eau-stroke)" strokeWidth="1.8" opacity="0.28" strokeLinecap="round" />
+      <path d="M16 51 Q26 46 36 51 T56 51 L56 60 Q56 67 49 67 L23 67 Q16 67 16 60 Z" fill="var(--ev-eau-shade)" opacity="0.88" />
+      <rect x="49" y="40" width="25" height="29" rx="5.5" fill="var(--ev-abr-fill)" stroke="var(--ev-eau-stroke)" strokeWidth="2.3" />
+      <line x1="53" y1="50" x2="70" y2="50" stroke="var(--ev-eau-stroke)" strokeWidth="1.8" opacity="0.45" />
+      <line x1="55" y1="57" x2="67" y2="57" stroke="var(--ev-eau-stroke)" strokeWidth="1.6" opacity="0.32" />
+    </svg>
+  ),
+  'evac-abri': (
+    <svg viewBox="0 0 88 80" aria-hidden="true">
+      <ellipse cx="44" cy="73" rx="33" ry="3.6" fill="var(--ev-shadow)" opacity="0.5" />
+      <path d="M62 29 L85 17 L85 45 L62 35 Z" fill="var(--ev-abr-beam)" opacity="0.34" />
+      <line x1="9" y1="67" x2="4" y2="70" stroke="var(--ev-abr-stroke)" strokeWidth="2.2" strokeLinecap="round" />
+      <line x1="51" y1="67" x2="56" y2="70" stroke="var(--ev-abr-stroke)" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M30 16 L54 67 Q55 70 51 70 L9 70 Q5 70 6 67 Z" fill="var(--ev-abr-fill)" stroke="var(--ev-abr-stroke)" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M30 28 L44 67 L16 67 Z" fill="var(--ev-abr-shade)" opacity="0.7" />
+      <line x1="30" y1="11" x2="30" y2="18" stroke="var(--ev-abr-stroke)" strokeWidth="2.5" strokeLinecap="round" />
+      <g transform="rotate(-14 55 46)">
+        <rect x="46" y="42" width="12" height="27" rx="4" fill="var(--ev-abr-fill)" stroke="var(--ev-abr-stroke)" strokeWidth="2.4" />
+        <path d="M43 32 L61 32 L58 43 L46 43 Z" fill="var(--ev-abr-shade)" stroke="var(--ev-abr-stroke)" strokeWidth="2.4" strokeLinejoin="round" />
+        <ellipse cx="52" cy="32" rx="9" ry="2.6" fill="var(--ev-abr-beam)" stroke="var(--ev-abr-stroke)" strokeWidth="1.8" />
+        <circle cx="52" cy="51" r="2.2" fill="var(--ev-abr-stroke)" />
+      </g>
+    </svg>
+  ),
+  'evac-sante': (
+    <svg viewBox="0 0 84 80" aria-hidden="true">
+      <ellipse cx="42" cy="73" rx="29" ry="3.5" fill="var(--ev-shadow)" opacity="0.5" />
+      <rect x="12" y="17" width="44" height="51" rx="7" fill="var(--ev-san-fill)" stroke="var(--ev-san-stroke)" strokeWidth="2.5" />
+      <line x1="13" y1="25" x2="55" y2="25" stroke="var(--ev-san-stroke)" strokeWidth="2.2" strokeDasharray="3 2.5" opacity="0.6" />
+      <line x1="20" y1="36" x2="41" y2="36" stroke="var(--ev-san-stroke)" strokeWidth="2.2" opacity="0.35" strokeLinecap="round" />
+      <line x1="20" y1="45" x2="37" y2="45" stroke="var(--ev-san-stroke)" strokeWidth="2.2" opacity="0.35" strokeLinecap="round" />
+      <rect x="38" y="34" width="33" height="34" rx="8" fill="var(--ev-chip-bg)" stroke="var(--ev-san-stroke)" strokeWidth="2.6" />
+      <path d="M54.5 43 v16 M46.5 51 h16" stroke="var(--ev-san-accent)" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  ),
+  'maison-stock': (
+    <svg viewBox="0 0 88 80" aria-hidden="true">
+      <ellipse cx="44" cy="73" rx="33" ry="3.6" fill="var(--ev-shadow)" opacity="0.5" />
+      <rect x="21" y="9" width="12" height="6" rx="2.5" fill="var(--ev-eau-stroke)" />
+      <path
+        d="M22 15 L32 15 L32 21 L40 29 Q42 32 42 37 L42 63 Q42 69 36 69 L18 69 Q12 69 12 63 L12 37 Q12 32 14 29 L22 21 Z"
+        fill="var(--ev-eau-fill)"
+        stroke="var(--ev-eau-stroke)"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <path d="M13 43 Q20 39 27 43 T41 43 L41 63 Q41 68 36 68 L18 68 Q13 68 13 63 Z" fill="var(--ev-eau-shade)" opacity="0.82" />
+      <rect x="14" y="45" width="26" height="11" rx="2" fill="var(--ev-chip-bg)" opacity="0.85" />
+      <path d="M19 37 L19 30" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" opacity="0.65" />
+      <rect x="44" y="47" width="33" height="22" rx="4" fill="var(--ev-abr-fill)" stroke="var(--ev-eau-stroke)" strokeWidth="2.3" />
+      <ellipse cx="60.5" cy="47" rx="16.5" ry="4" fill="var(--ev-eau-shade)" stroke="var(--ev-eau-stroke)" strokeWidth="2" />
+      <line x1="48" y1="57" x2="73" y2="57" stroke="var(--ev-eau-stroke)" strokeWidth="2" opacity="0.4" strokeLinecap="round" />
+      <rect x="48" y="29" width="30" height="20" rx="4" fill="var(--ev-chip-bg)" stroke="var(--ev-eau-stroke)" strokeWidth="2.3" />
+      <ellipse cx="63" cy="29" rx="15" ry="3.8" fill="var(--ev-eau-shade)" stroke="var(--ev-eau-stroke)" strokeWidth="2" />
+      <line x1="53" y1="38" x2="73" y2="38" stroke="var(--ev-eau-accent)" strokeWidth="2.2" opacity="0.7" strokeLinecap="round" />
+      <line x1="53" y1="43" x2="67" y2="43" stroke="var(--ev-eau-stroke)" strokeWidth="1.6" opacity="0.35" strokeLinecap="round" />
+    </svg>
+  ),
+  'maison-energie': (
+    <svg viewBox="0 0 88 80" aria-hidden="true">
+      <ellipse cx="44" cy="73" rx="31" ry="3.5" fill="var(--ev-shadow)" opacity="0.5" />
+      <line x1="22" y1="26" x2="54" y2="10" stroke="var(--ev-abr-stroke)" strokeWidth="2.6" strokeLinecap="round" />
+      <rect x="13" y="26" width="62" height="43" rx="9" fill="var(--ev-abr-fill)" stroke="var(--ev-abr-stroke)" strokeWidth="2.6" />
+      <g stroke="var(--ev-abr-stroke)" strokeWidth="2" strokeLinecap="round" opacity="0.45">
+        <line x1="22" y1="38" x2="40" y2="38" />
+        <line x1="22" y1="45" x2="40" y2="45" />
+        <line x1="22" y1="52" x2="40" y2="52" />
+        <line x1="22" y1="59" x2="40" y2="59" />
+      </g>
+      <rect x="48" y="36" width="18" height="12" rx="3" fill="var(--ev-chip-bg)" stroke="var(--ev-abr-stroke)" strokeWidth="1.8" />
+      <path d="M58 51 l-5 8 h4 l-1 6 l5 -8 h-4 z" fill="var(--ev-abr-accent)" />
+    </svg>
+  ),
+  'maison-sante': (
+    <svg viewBox="0 0 84 80" aria-hidden="true">
+      <ellipse cx="42" cy="73" rx="29" ry="3.5" fill="var(--ev-shadow)" opacity="0.5" />
+      <path d="M31 22 Q31 12 42 12 Q53 12 53 22" fill="none" stroke="var(--ev-san-stroke)" strokeWidth="3.6" strokeLinecap="round" />
+      <rect x="14" y="22" width="56" height="47" rx="10" fill="var(--ev-san-fill)" stroke="var(--ev-san-stroke)" strokeWidth="2.6" />
+      <rect x="29" y="32" width="26" height="26" rx="7" fill="var(--ev-chip-bg)" stroke="var(--ev-san-stroke)" strokeWidth="1.6" />
+      <path d="M42 38 v14 M35 45 h14" stroke="var(--ev-san-accent)" strokeWidth="4.8" strokeLinecap="round" />
+      <rect x="22" y="22" width="6" height="7" rx="2" fill="var(--ev-san-shade)" stroke="var(--ev-san-stroke)" strokeWidth="1.6" />
+      <rect x="56" y="22" width="6" height="7" rx="2" fill="var(--ev-san-shade)" stroke="var(--ev-san-stroke)" strokeWidth="1.6" />
+    </svg>
+  )
 };
+
+function getEvacStatusLabel(done: number, total: number): string {
+  if (done <= 0) return 'À démarrer';
+  if (total > 0 && done >= total) return 'Prêt ✓';
+  return 'En cours';
+}
 
 export const HomeView: React.FC<Props> = ({
   situation,
@@ -1016,52 +1071,169 @@ export const HomeView: React.FC<Props> = ({
         </div>
       )}
 
-      {situation === 'evac' && (
-        <div className="proposals-zone">
-          <div className="section-head">
-            {evacMode === 'sac' ? '2. Checklists sac d’évacuation' : '2. Checklists réserves maison'}
-          </div>
+      {situation === 'evac' && (() => {
+        const daysSac = evacDuration === '48h' ? 2 : 1;
+        const daysMaison = maisonHorizon === '15j' ? 15 : 7;
+        const sacLiters = 2 * daysSac * evacPeople;
+        const sacRations = daysSac * 3 * evacPeople;
+        const maisonLiters = 3 * daysMaison * evacPeople;
+        const maisonPacks = Math.ceil(maisonLiters / 9);
+        const maisonRepas = daysMaison * 2 * evacPeople;
 
-          <div className="prep-list">
-            {activeEvacCategories.map((cat) => {
-              const items = getActiveEvacItems(cat.id, evacDuration, maisonHorizon, evacPeople);
-              const done = items.filter((it) => checkedIds[it.id]).length;
-              const pct = items.length ? Math.round((done / items.length) * 100) : 0;
-              const visual = EVAC_ICON[cat.id];
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  className="prep-card"
-                  style={{ borderLeftColor: visual.border }}
-                  onClick={() => onNavigate(cat.pageId)}
-                >
-                  <div className="card-ico" style={{ background: visual.bg, color: visual.color }}>
-                    {visual.icon}
-                  </div>
-                  <div className="prep-info">
-                    <div className="prep-title">
-                      <span>{cat.title}</span>
-                    </div>
-                    <div className="prep-sub">
-                      {getEvacCategorySubtitle(cat.id, evacDuration, maisonHorizon, evacPeople)}
-                    </div>
-                    <div className="prep-meta">
-                      <span>
-                        {done} / {items.length} prêts
+        const stats = activeEvacCategories.map((cat) => {
+          const items = getActiveEvacItems(cat.id, evacDuration, maisonHorizon, evacPeople);
+          const done = items.filter((it) => checkedIds[it.id]).length;
+          const total = items.length;
+          const pct = total ? Math.round((done / total) * 100) : 0;
+          const isAllDone = total > 0 && done === total;
+
+          let metric = '';
+          let sub = '';
+          let tone: 'eau' | 'abr' | 'san' = 'eau';
+          let prio = '';
+
+          switch (cat.id) {
+            case 'evac-eau':
+              metric = `${sacLiters} L`;
+              sub = `Filtre + ${sacRations} rations`;
+              tone = 'eau';
+              break;
+            case 'evac-abri':
+              metric = 'Sec & chaud';
+              sub = 'Poncho, lampe, couteau';
+              tone = 'abr';
+              break;
+            case 'evac-sante':
+              sub = 'Copies, espèces, trousse, radio';
+              tone = 'san';
+              prio = 'À attraper en 1er';
+              break;
+            case 'maison-stock':
+              metric = `${maisonLiters} L`;
+              sub = `~${maisonPacks} packs · ${maisonRepas} repas`;
+              tone = 'eau';
+              break;
+            case 'maison-energie':
+              metric = 'Hors réseau';
+              sub = 'Radio, frontales, réchaud';
+              tone = 'abr';
+              break;
+            case 'maison-sante':
+              sub = 'Traitements, trousse, hygiène sans eau';
+              tone = 'san';
+              prio = 'Sérénité foyer';
+              break;
+          }
+
+          return { cat, done, total, pct, isAllDone, metric, sub, tone, prio };
+        });
+
+        const gDone = stats.reduce((s, st) => s + st.done, 0);
+        const gTotal = stats.reduce((s, st) => s + st.total, 0);
+        const gPct = gTotal ? Math.round((gDone / gTotal) * 100) : 0;
+        const gAllDone = gTotal > 0 && gDone === gTotal;
+        const [topLeft, topRight, wideBottom] = stats;
+
+        return (
+          <div className="proposals-zone evac-home-zone">
+            <div className="section-head prep-section-head">
+              <span>{evacMode === 'sac' ? '2. Kit d’évacuation rapide' : '2. Réserves à la maison'}</span>
+              <span className={`prep-global-meter ${gAllDone ? 'done' : ''}`}>
+                <span>{gAllDone ? '✓ Tout prêt' : `${gDone}/${gTotal} prêts`}</span>
+                <span className="prep-global-track" aria-hidden="true">
+                  <span style={{ width: `${gPct}%` }} />
+                </span>
+              </span>
+            </div>
+
+            <div className="evac-home-layout">
+              <div className="evac-dossier-grid">
+                {[topLeft, topRight].filter(Boolean).map((st) => (
+                  <button
+                    key={st.cat.id}
+                    type="button"
+                    className={`evac-dossier-card evac-tone--${st.tone}`}
+                    onClick={() => onNavigate(st.cat.pageId)}
+                  >
+                    <span className="evac-dossier-top">
+                      <span className={`evac-dossier-status ${st.isAllDone ? 'ok' : ''}`}>
+                        {getEvacStatusLabel(st.done, st.total)}
                       </span>
-                      <span className="mini-bar">
-                        <span style={{ width: `${pct}%` }} />
+                      <span className={`evac-dossier-count ${st.isAllDone ? 'ok' : ''}`}>
+                        {st.isAllDone ? `✓ ${st.done}/${st.total}` : `${st.done}/${st.total}`}
                       </span>
-                    </div>
-                  </div>
-                  <span style={{ color: 'var(--accent-amber)', fontWeight: 800, fontSize: '1.1rem' }}>›</span>
-                </button>
-              );
-            })}
+                    </span>
+
+                    <span className="evac-dossier-svg">{EVAC_SVG_ICON[st.cat.id]}</span>
+
+                    <span className="evac-dossier-meta">
+                      <span className="evac-dossier-metric">{st.metric}</span>
+                      <span className="evac-dossier-title">{st.cat.shortTitle}</span>
+                      <span className="evac-dossier-sub">{st.sub}</span>
+                      <span className="evac-dossier-bar" aria-hidden="true">
+                        <span style={{ width: `${st.pct}%` }} className={st.isAllDone ? 'ok' : ''} />
+                      </span>
+                    </span>
+                  </button>
+                ))}
+
+                {wideBottom && (
+                  <button
+                    type="button"
+                    className={`evac-dossier-card evac-dossier-card--wide evac-tone--${wideBottom.tone}`}
+                    onClick={() => onNavigate(wideBottom.cat.pageId)}
+                  >
+                    <span className="evac-dossier-svg evac-dossier-svg--wide">
+                      {EVAC_SVG_ICON[wideBottom.cat.id]}
+                    </span>
+                    <span className="evac-dossier-wide-body">
+                      <span className="evac-dossier-tags">
+                        <span className="evac-prio-tag">{wideBottom.prio}</span>
+                        <span className="evac-expiry-tag">↻ Dates</span>
+                      </span>
+                      <span className="evac-dossier-top">
+                        <span className="evac-dossier-title">{wideBottom.cat.shortTitle}</span>
+                        <span className={`evac-dossier-count ${wideBottom.isAllDone ? 'ok' : ''}`}>
+                          {wideBottom.isAllDone
+                            ? `✓ ${wideBottom.done}/${wideBottom.total}`
+                            : `${wideBottom.done}/${wideBottom.total}`}
+                        </span>
+                      </span>
+                      <span className="evac-dossier-sub evac-dossier-sub--wide">{wideBottom.sub}</span>
+                      <span className="evac-wide-progress">
+                        <span className="evac-dossier-bar evac-dossier-bar--wide" aria-hidden="true">
+                          <span style={{ width: `${wideBottom.pct}%` }} className={wideBottom.isAllDone ? 'ok' : ''} />
+                        </span>
+                        <span className={`evac-dossier-status ${wideBottom.isAllDone ? 'ok' : ''}`}>
+                          {getEvacStatusLabel(wideBottom.done, wideBottom.total)}
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              <div className="evac-expiry-banner" role="note">
+                <span className="evac-expiry-icon" aria-hidden="true">
+                  <RotateCcw size={15} />
+                </span>
+                <span className="evac-expiry-text">
+                  <span className="evac-expiry-title">
+                    {evacMode === 'sac'
+                      ? 'Contrôle des dates · tous les 6 mois'
+                      : 'Rotation des dates · tous les 6 mois'}
+                  </span>
+                  <span className="evac-expiry-sub">
+                    {evacMode === 'sac'
+                      ? 'Astuce : à chaque changement d’heure (eau, rations, piles, médocs).'
+                      : 'Changement d’heure : consommer l’ancien, remplacer le neuf.'}
+                  </span>
+                </span>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 };
