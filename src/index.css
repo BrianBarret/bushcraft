@@ -6293,6 +6293,116 @@ html.ios-standalone .checklist-scroll {
   text-align: center;
 }
 
+.print-seg-label {
+  font-size: 0.69rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  margin-bottom: -5px;
+}
+
+.print-seg {
+  display: grid;
+  gap: 5px;
+}
+
+.print-seg.is-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.print-seg.is-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.print-seg-btn {
+  min-height: 34px;
+  padding: 4px 5px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.print-seg-btn.active {
+  border-color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+  color: var(--text-primary);
+  font-weight: 800;
+}
+
+.print-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.print-action-primary {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 11px;
+  border: none;
+  background: var(--accent-amber);
+  color: var(--accent-ink);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.print-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.print-action-sec {
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.print-action-sec:hover {
+  border-color: var(--accent-amber);
+}
+
+.print-feedback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  border-radius: 9px;
+  padding: 5px 9px;
+}
+
 #print-checklist-root {
   display: none;
 }

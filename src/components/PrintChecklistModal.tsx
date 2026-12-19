@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Printer, Square, X } from 'lucide-react';
+import { Check, Copy, MessageSquare, Printer, X } from 'lucide-react';
 
 export interface PrintableRow {
   id: string;
@@ -35,7 +35,64 @@ interface Props {
   doc: PrintableDocument;
 }
 
-type PrintMode = 'blank' | 'current';
+type ShareMode = 'blank' | 'current' | 'missing';
+
+function buildChecklistText(doc: PrintableDocument, mode: ShareMode): string {
+  const totalCount = doc.sections.reduce((acc, s) => acc + s.rows.length, 0);
+  const doneCount = doc.sections.reduce(
+    (acc, s) => acc + s.rows.filter((r) => r.checked).length,
+    0
+  );
+  const missingCount = totalCount - doneCount;
+
+  const lines: string[] = [];
+  lines.push(`📋 ${doc.title} (${doc.contextLabel})`);
+  if (mode === 'blank') {
+    lines.push('Liste vierge à compléter');
+  } else if (mode === 'missing') {
+    lines.push(`Éléments restants : ${missingCount} / ${totalCount}`);
+  } else {
+    lines.push(`État actuel : ${doneCount} / ${totalCount} prêts`);
+  }
+
+  if (doc.summaryLine && mode !== 'blank') {
+    lines.push(doc.summaryLine);
+  }
+
+  if (doc.fields && doc.fields.length > 0) {
+    lines.push('');
+    lines.push('— Fiche « Prévenir un proche » —');
+    doc.fields.forEach((f) => {
+      const val = mode !== 'blank' && f.value.trim() ? f.value.trim() : '…';
+      lines.push(`• ${f.label} : ${val}`);
+    });
+  }
+
+  doc.sections.forEach((section) => {
+    const rows =
+      mode === 'missing' ? section.rows.filter((r) => !r.checked) : section.rows;
+    if (rows.length === 0) return;
+
+    lines.push('');
+    if (doc.sections.length > 1) {
+      lines.push(`— ${section.title} —`);
+    }
+    rows.forEach((row) => {
+      const box = mode === 'current' && row.checked ? '✅' : '☐';
+      const meta = row.meta ? ` (${row.meta})` : '';
+      lines.push(`${box} ${row.name}${meta}`);
+    });
+  });
+
+  if (doc.showExpiryReminder) {
+    lines.push('');
+    lines.push('↻ Contrôle / rotation des dates tous les 6 mois (à chaque changement d’heure).');
+  }
+
+  lines.push('');
+  lines.push('— Bivouac & Braise');
+  return lines.join('\n');
+}
 
 export const PrintChecklistModal: React.FC<Props> = ({ open, onClose, doc }) => {
   const totalCount = doc.sections.reduce((acc, s) => acc + s.rows.length, 0);
@@ -43,14 +100,24 @@ export const PrintChecklistModal: React.FC<Props> = ({ open, onClose, doc }) => 
     (acc, s) => acc + s.rows.filter((r) => r.checked).length,
     0
   );
-  const [mode, setMode] = useState<PrintMode>(doneCount > 0 ? 'current' : 'blank');
+  const hasPartial = doneCount > 0 && doneCount < totalCount;
+
+  const [mode, setMode] = useState<ShareMode>('blank');
+  const [feedback, setFeedback] = useState<string | null>(null);
   const [mountedPrint, setMountedPrint] = useState(false);
 
   useEffect(() => {
     if (open) {
-      setMode(doneCount > 0 ? 'current' : 'blank');
+      setMode('blank');
+      setFeedback(null);
     }
-  }, [open, doneCount]);
+  }, [open]);
+
+  useEffect(() => {
+    if (!feedback) return;
+    const t = window.setTimeout(() => setFeedback(null), 2400);
+    return () => window.clearTimeout(t);
+  }, [feedback]);
 
   useEffect(() => {
     if (!mountedPrint) return;
@@ -71,7 +138,6 @@ export const PrintChecklistModal: React.FC<Props> = ({ open, onClose, doc }) => 
       }, 60);
     });
 
-    // Sécurité si le navigateur ne déclenche pas afterprint
     const fallback = window.setTimeout(cleanup, 60000);
 
     return () => {
@@ -82,6 +148,8 @@ export const PrintChecklistModal: React.FC<Props> = ({ open, onClose, doc }) => 
     };
   }, [mountedPrint]);
 
+  const shareText = useMemo(() => buildChecklistText(doc, mode), [doc, mode]);
+
   if (!open && !mountedPrint) return null;
 
   const todayStr = new Date().toLocaleDateString('fr-FR', {
@@ -90,11 +158,50 @@ export const PrintChecklistModal: React.FC<Props> = ({ open, onClose, doc }) => 
     year: 'numeric'
   });
 
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setFeedback('Liste copiée dans le presse-papiers ✓');
+    } catch {
+      setFeedback('Copie indisponible sur ce navigateur');
+    }
+  };
+
+  const handleShareMessage = async () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: doc.title,
+          text: shareText
+        });
+        return;
+      } catch (err) {
+        // L'utilisateur a annulé le partage : on ne fait rien
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+      }
+    }
+    // Fallback : ouvre l'appli SMS si possible, sinon copie le texte
+    try {
+      const encoded = encodeURIComponent(shareText);
+      window.location.href = `sms:?body=${encoded}`;
+      setFeedback('Ouverture de la messagerie…');
+    } catch {
+      await handleCopy();
+    }
+  };
+
   const handleLaunchPrint = () => {
     document.body.classList.add('printing-checklist');
     setMountedPrint(true);
     onClose();
   };
+
+  const printSections =
+    mode === 'missing'
+      ? doc.sections
+          .map((s) => ({ ...s, rows: s.rows.filter((r) => !r.checked) }))
+          .filter((s) => s.rows.length > 0)
+      : doc.sections;
 
   return (
     <>
@@ -105,13 +212,13 @@ export const PrintChecklistModal: React.FC<Props> = ({ open, onClose, doc }) => 
             onClick={onClose}
             role="dialog"
             aria-modal="true"
-            aria-label="Exporter ou imprimer la liste en PDF"
+            aria-label="Partager ou exporter la liste"
           >
             <div className="theme-modal-card" onClick={(e) => e.stopPropagation()}>
               <div className="print-modal-head">
                 <div>
                   <div className="theme-modal-title" style={{ textAlign: 'left' }}>
-                    Imprimer / Export PDF
+                    Partager / PDF
                   </div>
                   <div className="print-modal-sub">
                     {doc.title} · {doc.contextLabel}
@@ -127,59 +234,71 @@ export const PrintChecklistModal: React.FC<Props> = ({ open, onClose, doc }) => 
                 </button>
               </div>
 
-              <div className="theme-modal-options">
+              {/* 1. Contenu à partager */}
+              <div className="print-seg-label">Contenu</div>
+              <div className={`print-seg ${hasPartial ? 'is-3' : 'is-2'}`} role="tablist">
                 <button
                   type="button"
-                  className={`theme-modal-opt ${mode === 'blank' ? 'active' : ''}`}
+                  role="tab"
+                  aria-selected={mode === 'blank'}
+                  className={`print-seg-btn ${mode === 'blank' ? 'active' : ''}`}
                   onClick={() => setMode('blank')}
                 >
-                  <div className="theme-modal-opt-left">
-                    <span className="print-mode-ico">
-                      <Square size={16} />
-                    </span>
-                    <div>
-                      <strong>Liste vierge</strong>
-                      <small>Cases vides à cocher au stylo ou plastifier</small>
-                    </div>
-                  </div>
-                  {mode === 'blank' && <Check size={16} color="var(--accent-amber)" />}
+                  ☐ Vierge
                 </button>
-
                 <button
                   type="button"
-                  className={`theme-modal-opt ${mode === 'current' ? 'active' : ''}`}
+                  role="tab"
+                  aria-selected={mode === 'current'}
+                  className={`print-seg-btn ${mode === 'current' ? 'active' : ''}`}
                   onClick={() => setMode('current')}
                 >
-                  <div className="theme-modal-opt-left">
-                    <span className="print-mode-ico print-mode-ico--checked">
-                      <Check size={15} strokeWidth={2.8} />
-                    </span>
-                    <div>
-                      <strong>État actuel</strong>
-                      <small>
-                        Garde tes {doneCount} coche{doneCount > 1 ? 's' : ''} sur {totalCount}
-                        {totalCount - doneCount > 0
-                          ? ` (${totalCount - doneCount} restant${totalCount - doneCount > 1 ? 's' : ''})`
-                          : ' (complet !)'}
-                      </small>
-                    </div>
-                  </div>
-                  {mode === 'current' && <Check size={16} color="var(--accent-amber)" />}
+                  ☑ État ({doneCount}/{totalCount})
                 </button>
+                {hasPartial && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={mode === 'missing'}
+                    className={`print-seg-btn ${mode === 'missing' ? 'active' : ''}`}
+                    onClick={() => setMode('missing')}
+                  >
+                    ○ Restants ({totalCount - doneCount})
+                  </button>
+                )}
               </div>
+
+              {/* 2. Actions */}
+              <div className="print-actions-stack">
+                <button
+                  type="button"
+                  className="print-action-primary"
+                  onClick={() => void handleShareMessage()}
+                >
+                  <MessageSquare size={16} />
+                  <span>Envoyer par SMS / message</span>
+                </button>
+
+                <div className="print-actions-row">
+                  <button type="button" className="print-action-sec" onClick={() => void handleCopy()}>
+                    <Copy size={14} />
+                    <span>Copier le texte</span>
+                  </button>
+                  <button type="button" className="print-action-sec" onClick={handleLaunchPrint}>
+                    <Printer size={14} />
+                    <span>Imprimer / PDF</span>
+                  </button>
+                </div>
+              </div>
+
+              {feedback && (
+                <div className="print-feedback" role="status">
+                  <Check size={13} /> {feedback}
+                </div>
+              )}
 
               <div className="print-modal-hint">
-                Sur mobile, choisis <strong>« Enregistrer en PDF »</strong> ou <strong>« Imprimer »</strong> dans la fenêtre qui s’ouvre.
-              </div>
-
-              <div className="theme-modal-actions">
-                <button type="button" className="theme-btn-cancel" onClick={onClose}>
-                  Annuler
-                </button>
-                <button type="button" className="theme-btn-validate" onClick={handleLaunchPrint}>
-                  <Printer size={14} style={{ verticalAlign: '-2px', marginRight: 5 }} />
-                  Imprimer / PDF
-                </button>
+                Envoi par SMS / message sans lien — fonctionne dès que tu as du réseau.
               </div>
             </div>
           </div>,
@@ -197,12 +316,17 @@ export const PrintChecklistModal: React.FC<Props> = ({ open, onClose, doc }) => 
               <div className="pc-meta-box">
                 <div>{doc.contextLabel}</div>
                 <div className="pc-meta-sub">
-                  {mode === 'blank' ? 'Liste vierge' : `État : ${doneCount} / ${totalCount} prêts`} · {todayStr}
+                  {mode === 'blank'
+                    ? 'Liste vierge'
+                    : mode === 'missing'
+                      ? `Restants : ${totalCount - doneCount} / ${totalCount}`
+                      : `État : ${doneCount} / ${totalCount} prêts`}{' '}
+                  · {todayStr}
                 </div>
               </div>
             </div>
 
-            {doc.summaryLine && <div className="pc-summary">{doc.summaryLine}</div>}
+            {doc.summaryLine && mode !== 'blank' && <div className="pc-summary">{doc.summaryLine}</div>}
 
             {doc.fields && doc.fields.length > 0 && (
               <div className="pc-fields">
@@ -212,7 +336,7 @@ export const PrintChecklistModal: React.FC<Props> = ({ open, onClose, doc }) => 
                     <div key={f.label} className="pc-field">
                       <span className="pc-field-lbl">{f.label} :</span>
                       <span className="pc-field-val">
-                        {mode === 'current' && f.value.trim() ? f.value : ''}
+                        {mode !== 'blank' && f.value.trim() ? f.value : ''}
                       </span>
                     </div>
                   ))}
@@ -220,9 +344,9 @@ export const PrintChecklistModal: React.FC<Props> = ({ open, onClose, doc }) => 
               </div>
             )}
 
-            {doc.sections.map((section) => (
+            {printSections.map((section) => (
               <div key={section.title} className="pc-section">
-                {doc.sections.length > 1 && <div className="pc-sec-title">{section.title}</div>}
+                {printSections.length > 1 && <div className="pc-sec-title">{section.title}</div>}
                 <ul className="pc-list">
                   {section.rows.map((row) => {
                     const checked = mode === 'current' && row.checked;

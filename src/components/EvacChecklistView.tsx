@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Printer, RotateCcw } from 'lucide-react';
+import { Check, RotateCcw, Share2 } from 'lucide-react';
 import { EVAC_CATEGORIES, getActiveEvacItems } from '../data/evacuation';
 import { ChoiceGuideData, EvacCategoryId, EvacDuration, MaisonHorizon } from '../types';
 import { PrintChecklistModal, PrintableDocument } from './PrintChecklistModal';
@@ -65,10 +65,10 @@ export const EvacChecklistView: React.FC<Props> = ({
             type="button"
             className="btn btn-pdf-mini"
             onClick={() => setPrintOpen(true)}
-            title="Imprimer ou enregistrer en PDF"
-            aria-label="Imprimer ou enregistrer cette liste en PDF"
+            title="Partager par message ou exporter en PDF"
+            aria-label="Partager cette liste ou l’exporter en PDF"
           >
-            <Printer size={12} /> PDF
+            <Share2 size={12} /> Partager
           </button>
           {doneCount > 0 && (
             <button

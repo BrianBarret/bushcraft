@@ -7,10 +7,10 @@ import {
   Copy,
   Flame,
   MapPin,
-  Printer,
   RotateCcw,
   Scale,
   Send,
+  Share2,
   ShieldCheck,
   Trash2
 } from 'lucide-react';
@@ -207,10 +207,10 @@ export const BeforeLeavingView: React.FC<Props> = ({
               type="button"
               className="btn btn-pdf-mini"
               onClick={() => setPrintOpen(true)}
-              title="Imprimer ou enregistrer en PDF"
-              aria-label="Imprimer ou enregistrer la fiche Avant de partir en PDF"
+              title="Partager par message ou exporter en PDF"
+              aria-label="Partager la fiche Avant de partir ou l’exporter en PDF"
             >
-              <Printer size={12} /> PDF
+              <Share2 size={12} /> Partager
             </button>
           </div>
         </div>
