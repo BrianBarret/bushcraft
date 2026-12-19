@@ -762,38 +762,38 @@ html.ios-standalone select {
 
 .slice-title {
   font-family: var(--font-display);
-  font-size: 0.96rem;
-  font-weight: 700;
-  line-height: 1.13;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.04rem, 4.25vw, 1.32rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
 }
 
 .slice-dot {
   display: inline-block;
-  width: 18px;
+  width: 20px;
   height: 2.5px;
   border-radius: 99px;
   background: rgba(var(--slice-border-rgb), 0.22);
-  margin-top: 5px;
+  margin-top: 6px;
 }
 
 .slash-slice.active .slice-dot {
   background: var(--accent-amber);
-  width: 24px;
+  width: 28px;
 }
 
 /* Marges de sécurité calées sur la géométrie de chaque tranche */
 .sc-1 .blk-ico { position: absolute; top: 14px; left: 14px; }
-.sc-1 .blk-txt { position: absolute; top: 53%; left: 13px; width: 26%; transform: translateY(-38%); }
-.sc-1 .blk-bot { position: absolute; bottom: 13px; left: 14px; width: 23%; }
+.sc-1 .blk-txt { position: absolute; top: 53%; left: 12px; width: 28.5%; transform: translateY(-42%); }
+.sc-1 .blk-bot { position: absolute; bottom: 13px; left: 14px; width: 24%; }
 
 .sc-2 .blk-ico { position: absolute; top: 14px; left: 53.5%; transform: translateX(-50%); }
-.sc-2 .blk-txt { position: absolute; top: 53%; left: 49.5%; width: 25%; transform: translate(-50%, -38%); text-align: center; }
-.sc-2 .blk-bot { position: absolute; bottom: 13px; left: 45.5%; width: 23%; transform: translateX(-50%); text-align: center; }
+.sc-2 .blk-txt { position: absolute; top: 53%; left: 49.5%; width: 29%; transform: translate(-50%, -42%); text-align: center; }
+.sc-2 .blk-bot { position: absolute; bottom: 13px; left: 45.5%; width: 24%; transform: translateX(-50%); text-align: center; }
 
 .sc-3 .blk-ico { position: absolute; top: 14px; right: 15px; }
-.sc-3 .blk-txt { position: absolute; top: 53%; right: 13px; width: 28%; transform: translateY(-38%); text-align: right; }
+.sc-3 .blk-txt { position: absolute; top: 53%; right: 12px; width: 30%; transform: translateY(-42%); text-align: right; }
 .sc-3 .blk-bot { position: absolute; bottom: 13px; right: 15px; width: 28%; text-align: right; }
 
 /* 2) Panneau de contexte : HAUTEUR STRICTEMENT FIXE (94px, ligne 1 = 44px, ligne 2 = 30px) */
@@ -1265,7 +1265,11 @@ html.ios-standalone select {
     border-radius: 8px;
   }
   .slice-title {
-    font-size: 0.85rem;
+    font-size: clamp(0.92rem, 3.8vw, 1.1rem);
+    line-height: 1.06;
+  }
+  .slice-dot {
+    margin-top: 3px;
   }
   .sc-1 .blk-ico,
   .sc-2 .blk-ico,
