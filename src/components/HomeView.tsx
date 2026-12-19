@@ -784,33 +784,33 @@ export const HomeView: React.FC<Props> = ({
                       strokeWidth="2.6"
                     />
 
-                    <g transform="translate(0, 2)">
+                    <g transform="translate(17, 4)">
                       {/* Départs gauche (2 brins parallèles) */}
-                      <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
-                      <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
-                      <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path className="tr-anim-rope-hi" d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                      <path d="M -11 30 Q 14 29 46 26" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                      <path d="M -11 30 Q 14 29 46 26" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M -11 30 Q 14 29 46 26" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path className="tr-anim-rope-hi" d="M -11 30 Q 14 29 46 26" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
-                      <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
-                      <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
-                      <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path className="tr-anim-rope-hi" d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                      <path d="M -11 38 Q 14 37 48 34" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                      <path d="M -11 38 Q 14 37 48 34" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M -11 38 Q 14 37 48 34" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path className="tr-anim-rope-hi" d="M -11 38 Q 14 37 48 34" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
                       {/* Départs droite (2 brins + embout surlié) */}
-                      <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
-                      <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
-                      <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path className="tr-anim-rope-hi" d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                      <path d="M 94 26 Q 124 22 152 27" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                      <path d="M 94 26 Q 124 22 152 27" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                      <path d="M 94 26 Q 124 22 152 27" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                      <path className="tr-anim-rope-hi" d="M 94 26 Q 124 22 152 27" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
                       <g className="tr-anim-knot-tip">
-                        <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
-                        <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
-                        <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                        <path className="tr-anim-rope-hi" d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                        <path d="M 92 34 Q 112 35 128 43" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                        <path d="M 92 34 Q 112 35 128 43" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                        <path d="M 92 34 Q 112 35 128 43" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                        <path className="tr-anim-rope-hi" d="M 92 34 Q 112 35 128 43" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
-                        <path d="M 136 37 L 146 40" stroke="var(--tr-rope-whip)" strokeWidth="6.5" strokeLinecap="round" />
-                        <path d="M 136 37 L 146 40" stroke="var(--tr-rope-whip-sh)" strokeWidth="8.5" strokeLinecap="round" opacity="0.22" />
-                        <line x1="139" y1="35" x2="138" y2="41" stroke="var(--tr-rope-whip-ln)" strokeWidth="1.2" />
+                        <path d="M 121 40 L 130 44" stroke="var(--tr-rope-whip)" strokeWidth="6.5" strokeLinecap="round" />
+                        <path d="M 121 40 L 130 44" stroke="var(--tr-rope-whip-sh)" strokeWidth="8.5" strokeLinecap="round" opacity="0.22" />
+                        <line x1="124.5" y1="39" x2="122.5" y2="44.5" stroke="var(--tr-rope-whip-ln)" strokeWidth="1.2" />
                       </g>
 
                       <g className="tr-anim-knot-loop">
@@ -879,16 +879,28 @@ export const HomeView: React.FC<Props> = ({
                   {/* Volet gauche illustré */}
                   <path d="M 11 58 Q 30 41 50 49 T 88 33" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
                   <path d="M 11 45 Q 34 25 56 35 T 88 19" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
-                  <path d="M 19 55 C 33 52, 39 35, 52 35 C 64 35, 70 47, 82 42" fill="none" stroke="var(--tr-gps-route)" strokeWidth="2.4" strokeDasharray="4 3.5" strokeLinecap="round" />
+                  <path
+                    className="tr-anim-gps-route"
+                    d="M 19 55 C 33 52, 39 35, 52 35 C 64 35, 70 47, 82 42"
+                    fill="none"
+                    stroke="var(--tr-gps-route)"
+                    strokeWidth="2.4"
+                    strokeDasharray="4 3.5"
+                    strokeLinecap="round"
+                  />
+                  <circle className="tr-anim-gps-pulse" cx="82" cy="42" r="4.5" fill="none" stroke="var(--tr-gps-route)" strokeWidth="1.8" />
                   <circle cx="19" cy="55" r="3.8" fill="var(--tr-gps-start)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
                   <circle cx="82" cy="42" r="3.8" fill="var(--tr-gps-route)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
-                  <path
-                    d="M 50 13 C 42.5 13, 38 18.5, 38 25 C 38 33.5, 50 43, 50 43 C 50 43, 62 33.5, 62 25 C 62 18.5, 57.5 13, 50 13 Z"
-                    fill="var(--tr-gps-pin-fill)"
-                    stroke="var(--tr-gps-stroke)"
-                    strokeWidth="2.2"
-                  />
-                  <circle cx="50" cy="24.5" r="4.2" fill="var(--tr-gps-stroke)" />
+                  <ellipse className="tr-anim-gps-pin-shadow" cx="50" cy="43.5" rx="6.5" ry="2.1" fill="var(--tr-shadow)" opacity="0.7" />
+                  <g className="tr-anim-gps-pin">
+                    <path
+                      d="M 50 13 C 42.5 13, 38 18.5, 38 25 C 38 33.5, 50 43, 50 43 C 50 43, 62 33.5, 62 25 C 62 18.5, 57.5 13, 50 13 Z"
+                      fill="var(--tr-gps-pin-fill)"
+                      stroke="var(--tr-gps-stroke)"
+                      strokeWidth="2.2"
+                    />
+                    <circle cx="50" cy="24.5" r="4.2" fill="var(--tr-gps-stroke)" />
+                  </g>
                 </svg>
                 <span className="terrain-gps-content">
                   <span className="terrain-gps-text">
