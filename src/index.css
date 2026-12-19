@@ -1352,6 +1352,8 @@ html.ios-standalone select {
   --tr-tente-inner: #F4F7EE;
   --tr-tente-peg: #516B3E;
   --tr-tente-title: #233019;
+  --tr-lantern-core: #FFD269;
+  --tr-lantern-glow: #F2A134;
 
   --tr-log-dark: #8B5A2B;
   --tr-log-light: #A06B35;
@@ -1360,6 +1362,8 @@ html.ios-standalone select {
   --tr-feu-stroke: #BA5817;
   --tr-feu-inner: #FFF7EE;
   --tr-feu-title: #6E2E05;
+  --tr-ember: #D95D14;
+  --tr-ember-hi: #F49D37;
 
   --tr-eau-shadow: #C4D4E3;
   --tr-eau-fill: #DCEAF7;
@@ -1407,6 +1411,8 @@ html.ios-standalone select {
   --tr-tente-inner: #275b40;
   --tr-tente-peg: #86efac;
   --tr-tente-title: #eefaf2;
+  --tr-lantern-core: #ffe08a;
+  --tr-lantern-glow: #f2a93b;
 
   --tr-log-dark: #4f3520;
   --tr-log-light: #6b472a;
@@ -1415,6 +1421,8 @@ html.ios-standalone select {
   --tr-feu-stroke: #d8c274;
   --tr-feu-inner: #4f3920;
   --tr-feu-title: #f6e7b8;
+  --tr-ember: #f59e0b;
+  --tr-ember-hi: #fde68a;
 
   --tr-eau-shadow: rgba(0, 0, 0, 0.45);
   --tr-eau-fill: #173447;
@@ -1462,6 +1470,8 @@ html.ios-standalone select {
   --tr-tente-inner: #210606;
   --tr-tente-peg: #b91c1c;
   --tr-tente-title: #fca5a5;
+  --tr-lantern-core: #ef4444;
+  --tr-lantern-glow: #b91c1c;
 
   --tr-log-dark: #2c0707;
   --tr-log-light: #3b0a0a;
@@ -1470,6 +1480,8 @@ html.ios-standalone select {
   --tr-feu-stroke: #ef4444;
   --tr-feu-inner: #260707;
   --tr-feu-title: #fca5a5;
+  --tr-ember: #ef4444;
+  --tr-ember-hi: #fca5a5;
 
   --tr-eau-shadow: rgba(0, 0, 0, 0.65);
   --tr-eau-fill: #120303;
@@ -1794,6 +1806,243 @@ html.ios-standalone select {
   font-size: clamp(9.5px, 3.1cqw, 12px);
   font-weight: 800;
   line-height: 1.2;
+}
+
+/* Animations ambiantes continues des 4 icônes Modules terrain (GPU transform/opacity) */
+.terrain-shape-svg {
+  overflow: hidden;
+}
+
+/* 1. Tente / Tarp — lueur chaude de lanterne + léger frémissement de brise */
+.tr-anim-tent-body {
+  transform-box: view-box;
+  transform-origin: 87.5px 113px;
+  animation: trTentBreeze 5.4s ease-in-out infinite;
+}
+
+.tr-anim-tent-glow {
+  transform-box: view-box;
+  transform-origin: 87.5px 48px;
+  animation: trLanternPulse 3.6s ease-in-out infinite;
+}
+
+.tr-anim-tent-lantern {
+  transform-box: view-box;
+  transform-origin: 87.5px 22px;
+  animation: trLanternSwing 4.2s ease-in-out infinite;
+}
+
+/* 2. Feu — flammes déphasées + chaleur + petites braises volantes */
+.tr-anim-fire-glow {
+  transform-box: view-box;
+  transform-origin: 88px 82px;
+  animation: trFireGlow 2.9s ease-in-out infinite;
+}
+
+.tr-anim-flame-outer {
+  transform-box: view-box;
+  transform-origin: 88px 108px;
+  animation: trFlameOuter 2.6s ease-in-out infinite;
+}
+
+.tr-anim-flame-inner {
+  transform-box: view-box;
+  transform-origin: 88px 104px;
+  animation: trFlameInner 1.95s ease-in-out infinite;
+}
+
+.tr-ember {
+  transform-box: view-box;
+  opacity: 0;
+}
+
+.tr-ember--1 {
+  transform-origin: 44px 48px;
+  animation: trEmberRiseLeft 3.1s ease-out infinite;
+}
+
+.tr-ember--2 {
+  transform-origin: 132px 44px;
+  animation: trEmberRiseRight 3.5s ease-out 0.8s infinite;
+}
+
+.tr-ember--3 {
+  transform-origin: 58px 24px;
+  animation: trEmberRiseHighL 2.7s ease-out 1.4s infinite;
+}
+
+.tr-ember--4 {
+  transform-origin: 118px 26px;
+  animation: trEmberRiseHighR 3.3s ease-out 0.3s infinite;
+}
+
+/* 3. Eau — micro-flottement + vague sans couture + reflet */
+.tr-anim-eau-drop {
+  transform-box: view-box;
+  transform-origin: 87.5px 62px;
+  animation: trEauBob 3.8s ease-in-out infinite;
+}
+
+.tr-anim-eau-shadow {
+  transform-box: view-box;
+  transform-origin: 87.5px 117px;
+  animation: trEauShadow 3.8s ease-in-out infinite;
+}
+
+.tr-anim-eau-wave {
+  animation: trEauWave 4.6s linear infinite;
+}
+
+.tr-anim-eau-wave-back {
+  animation: trEauWaveBack 6.4s linear infinite;
+}
+
+.tr-anim-eau-glint {
+  animation: trEauGlint 3.2s ease-in-out infinite;
+}
+
+/* 4. Nœuds — respiration douce de la boucle double 8 + léger mouvement de l’embout */
+.tr-anim-knot-loop {
+  transform-box: view-box;
+  transform-origin: 71px 28px;
+  animation: trKnotBreathe 4.4s ease-in-out infinite;
+}
+
+.tr-anim-knot-tip {
+  transform-box: view-box;
+  transform-origin: 92px 34px;
+  animation: trKnotTip 4.4s ease-in-out 0.2s infinite;
+}
+
+.tr-anim-rope-hi {
+  animation: trRopeShimmer 4.4s ease-in-out infinite;
+}
+
+@keyframes trTentBreeze {
+  0%, 100% { transform: rotate(0deg) skewX(0deg); }
+  28% { transform: rotate(-0.55deg) skewX(-0.7deg); }
+  62% { transform: rotate(0.45deg) skewX(0.55deg); }
+  84% { transform: rotate(-0.2deg) skewX(-0.25deg); }
+}
+
+@keyframes trLanternPulse {
+  0%, 100% { opacity: 0.48; transform: scale(0.95); }
+  42% { opacity: 0.85; transform: scale(1.06); }
+  74% { opacity: 0.62; transform: scale(1); }
+}
+
+@keyframes trLanternSwing {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3.2deg); }
+}
+
+@keyframes trFireGlow {
+  0%, 100% { opacity: 0.26; transform: scale(0.96); }
+  50% { opacity: 0.48; transform: scale(1.05); }
+}
+
+@keyframes trFlameOuter {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  25% { transform: scale(0.985, 1.045) skewX(-1.5deg); }
+  55% { transform: scale(1.02, 0.965) skewX(1.3deg); }
+  80% { transform: scale(0.99, 1.03) skewX(-0.8deg); }
+}
+
+@keyframes trFlameInner {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); opacity: 0.9; }
+  30% { transform: scale(1.03, 1.06) skewX(1.8deg); opacity: 1; }
+  65% { transform: scale(0.96, 0.94) skewX(-1.6deg); opacity: 0.86; }
+}
+
+@keyframes trEmberRiseLeft {
+  0% { opacity: 0; transform: translate(0, 10px) scale(0.75); }
+  16% { opacity: 0.95; transform: translate(-2px, 4px) scale(1); }
+  68% { opacity: 0.72; transform: translate(-9px, -22px) scale(0.8); }
+  100% { opacity: 0; transform: translate(-12px, -34px) scale(0.45); }
+}
+
+@keyframes trEmberRiseRight {
+  0% { opacity: 0; transform: translate(0, 12px) scale(0.7); }
+  18% { opacity: 0.92; transform: translate(3px, 5px) scale(1); }
+  70% { opacity: 0.68; transform: translate(10px, -20px) scale(0.78); }
+  100% { opacity: 0; transform: translate(14px, -32px) scale(0.42); }
+}
+
+@keyframes trEmberRiseHighL {
+  0% { opacity: 0; transform: translate(0, 8px) scale(0.65); }
+  22% { opacity: 0.88; transform: translate(-3px, 1px) scale(1); }
+  100% { opacity: 0; transform: translate(-8px, -17px) scale(0.35); }
+}
+
+@keyframes trEmberRiseHighR {
+  0% { opacity: 0; transform: translate(0, 9px) scale(0.65); }
+  20% { opacity: 0.9; transform: translate(2px, 2px) scale(1); }
+  100% { opacity: 0; transform: translate(9px, -19px) scale(0.35); }
+}
+
+@keyframes trEauBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes trEauShadow {
+  0%, 100% { transform: scaleX(1); opacity: 0.7; }
+  50% { transform: scaleX(0.92); opacity: 0.52; }
+}
+
+@keyframes trEauWave {
+  from { transform: translateX(0px); }
+  to { transform: translateX(-96px); }
+}
+
+@keyframes trEauWaveBack {
+  from { transform: translateX(-96px); }
+  to { transform: translateX(0px); }
+}
+
+@keyframes trEauGlint {
+  0%, 100% { opacity: 0.62; transform: translateY(0px); }
+  50% { opacity: 0.98; transform: translateY(-1px); }
+}
+
+@keyframes trKnotBreathe {
+  0%, 100% { transform: scale(1, 1); }
+  45% { transform: scale(1.032, 0.968); }
+  75% { transform: scale(0.985, 1.02); }
+}
+
+@keyframes trKnotTip {
+  0%, 100% { transform: rotate(0deg); }
+  45% { transform: rotate(2.1deg); }
+  78% { transform: rotate(-0.9deg); }
+}
+
+@keyframes trRopeShimmer {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.85; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-anim-tent-body,
+  .tr-anim-tent-glow,
+  .tr-anim-tent-lantern,
+  .tr-anim-fire-glow,
+  .tr-anim-flame-outer,
+  .tr-anim-flame-inner,
+  .tr-ember,
+  .tr-anim-eau-drop,
+  .tr-anim-eau-shadow,
+  .tr-anim-eau-wave,
+  .tr-anim-eau-wave-back,
+  .tr-anim-eau-glint,
+  .tr-anim-knot-loop,
+  .tr-anim-knot-tip,
+  .tr-anim-rope-hi {
+    animation: none !important;
+  }
+  .tr-ember {
+    opacity: 0 !important;
+  }
 }
 
 @media (max-height: 700px) {

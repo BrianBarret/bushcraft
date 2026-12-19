@@ -583,18 +583,44 @@ export const HomeView: React.FC<Props> = ({
               >
                 <span className="terrain-shape-box">
                   <svg className="terrain-shape-svg" viewBox="0 0 175 126" aria-hidden="true">
+                    <defs>
+                      <clipPath id="tr-tent-opening-clip">
+                        <path d="M87.5 22 L144 108 L31 108 Z" />
+                      </clipPath>
+                      <radialGradient id="tr-tent-lantern-grad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor="var(--tr-lantern-core)" stopOpacity="0.82" />
+                        <stop offset="38%" stopColor="var(--tr-lantern-glow)" stopOpacity="0.28" />
+                        <stop offset="100%" stopColor="var(--tr-lantern-glow)" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
                     <ellipse cx="87.5" cy="116" rx="68" ry="6" fill="var(--tr-shadow)" opacity="0.55" />
                     <line x1="20" y1="110" x2="10" y2="115" stroke="var(--tr-tente-peg)" strokeWidth="2.5" strokeLinecap="round" />
                     <line x1="155" y1="110" x2="165" y2="115" stroke="var(--tr-tente-peg)" strokeWidth="2.5" strokeLinecap="round" />
-                    <path
-                      d="M87.5 10 L158 108 Q160 113 152 113 L23 113 Q15 113 17 108 Z"
-                      fill="var(--tr-tente-fill)"
-                      stroke="var(--tr-tente-stroke)"
-                      strokeWidth="3"
-                      strokeLinejoin="round"
-                    />
-                    <path d="M87.5 22 L144 108 L31 108 Z" fill="var(--tr-tente-inner)" />
-                    <path d="M87.5 5 L87.5 16" stroke="var(--tr-tente-stroke)" strokeWidth="3" strokeLinecap="round" />
+                    <g className="tr-anim-tent-body">
+                      <path
+                        d="M87.5 10 L158 108 Q160 113 152 113 L23 113 Q15 113 17 108 Z"
+                        fill="var(--tr-tente-fill)"
+                        stroke="var(--tr-tente-stroke)"
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                      />
+                      <path d="M87.5 22 L144 108 L31 108 Z" fill="var(--tr-tente-inner)" />
+                      <g clipPath="url(#tr-tent-opening-clip)">
+                        <ellipse
+                          className="tr-anim-tent-glow"
+                          cx="87.5"
+                          cy="48"
+                          rx="52"
+                          ry="40"
+                          fill="url(#tr-tent-lantern-grad)"
+                        />
+                        <g className="tr-anim-tent-lantern">
+                          <line x1="87.5" y1="22" x2="87.5" y2="39" stroke="var(--tr-tente-stroke)" strokeWidth="1.5" opacity="0.7" />
+                          <circle cx="87.5" cy="43" r="4.2" fill="var(--tr-lantern-core)" stroke="var(--tr-tente-stroke)" strokeWidth="1.3" />
+                        </g>
+                      </g>
+                      <path d="M87.5 5 L87.5 16" stroke="var(--tr-tente-stroke)" strokeWidth="3" strokeLinecap="round" />
+                    </g>
                   </svg>
                   <span className="terrain-shape-content terrain-shape-content--tente">
                     <span className="terrain-title terrain-title--tente">Tente / Tarp</span>
@@ -611,6 +637,20 @@ export const HomeView: React.FC<Props> = ({
               >
                 <span className="terrain-shape-box">
                   <svg className="terrain-shape-svg" viewBox="0 0 175 126" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="tr-fire-glow-grad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor="var(--tr-lantern-glow)" stopOpacity="0.55" />
+                        <stop offset="100%" stopColor="var(--tr-lantern-glow)" stopOpacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <ellipse
+                      className="tr-anim-fire-glow"
+                      cx="88"
+                      cy="82"
+                      rx="64"
+                      ry="36"
+                      fill="url(#tr-fire-glow-grad)"
+                    />
                     <rect
                       x="34"
                       y="104"
@@ -634,6 +674,7 @@ export const HomeView: React.FC<Props> = ({
                       strokeWidth="2"
                     />
                     <path
+                      className="tr-anim-flame-outer"
                       d="M88 8 C108 26, 138 46, 138 78 C138 100, 117 110, 88 110 C59 110, 38 100, 38 78 C38 52, 56 38, 63 26 C67 36, 74 39, 77 32 C80 22, 83 14, 88 8 Z"
                       fill="var(--tr-feu-fill)"
                       stroke="var(--tr-feu-stroke)"
@@ -641,9 +682,14 @@ export const HomeView: React.FC<Props> = ({
                       strokeLinejoin="round"
                     />
                     <path
+                      className="tr-anim-flame-inner"
                       d="M88 30 C104 45, 122 58, 122 79 C122 96, 108 104, 88 104 C68 104, 54 96, 54 79 C54 61, 68 48, 76 38 C79 44, 84 42, 88 30 Z"
                       fill="var(--tr-feu-inner)"
                     />
+                    <circle className="tr-ember tr-ember--1" cx="44" cy="48" r="2.2" fill="var(--tr-ember)" />
+                    <circle className="tr-ember tr-ember--2" cx="132" cy="44" r="2" fill="var(--tr-ember)" />
+                    <circle className="tr-ember tr-ember--3" cx="58" cy="24" r="1.7" fill="var(--tr-ember-hi)" />
+                    <circle className="tr-ember tr-ember--4" cx="118" cy="26" r="1.8" fill="var(--tr-ember-hi)" />
                   </svg>
                   <span className="terrain-shape-content terrain-shape-content--feu">
                     <span className="terrain-title terrain-title--feu">Feu</span>
@@ -660,27 +706,56 @@ export const HomeView: React.FC<Props> = ({
               >
                 <span className="terrain-shape-box">
                   <svg className="terrain-shape-svg" viewBox="0 0 175 126" aria-hidden="true">
-                    <ellipse cx="87.5" cy="117" rx="46" ry="5.5" fill="var(--tr-eau-shadow)" opacity="0.7" />
-                    <path
-                      d="M87.5 8 C110 34, 142 57, 142 82 C142 103, 118 115, 87.5 115 C57 115, 33 103, 33 82 C33 57, 65 34, 87.5 8 Z"
-                      fill="var(--tr-eau-fill)"
-                      stroke="var(--tr-eau-stroke)"
-                      strokeWidth="3"
-                      strokeLinejoin="round"
+                    <defs>
+                      <clipPath id="tr-eau-drop-clip">
+                        <path d="M87.5 8 C110 34, 142 57, 142 82 C142 103, 118 115, 87.5 115 C57 115, 33 103, 33 82 C33 57, 65 34, 87.5 8 Z" />
+                      </clipPath>
+                    </defs>
+                    <ellipse
+                      className="tr-anim-eau-shadow"
+                      cx="87.5"
+                      cy="117"
+                      rx="46"
+                      ry="5.5"
+                      fill="var(--tr-eau-shadow)"
+                      opacity="0.7"
                     />
-                    <path
-                      d="M52 72 C52 57, 64 42, 74 30"
-                      fill="none"
-                      stroke="var(--tr-eau-glint)"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                      opacity="0.85"
-                    />
-                    <path
-                      d="M40 90 Q64 83 88 90 T135 90 C131 105, 112 112, 87.5 112 C63 112, 44 105, 40 90 Z"
-                      fill="var(--tr-eau-wave)"
-                      opacity="0.75"
-                    />
+                    <g className="tr-anim-eau-drop">
+                      <path
+                        d="M87.5 8 C110 34, 142 57, 142 82 C142 103, 118 115, 87.5 115 C57 115, 33 103, 33 82 C33 57, 65 34, 87.5 8 Z"
+                        fill="var(--tr-eau-fill)"
+                      />
+                      <g clipPath="url(#tr-eau-drop-clip)">
+                        <path
+                          className="tr-anim-eau-wave-back"
+                          d="M-64 90 Q-40 83 -16 90 T32 90 T80 90 T128 90 T176 90 T224 90 T272 90 T320 90 L320 120 L-64 120 Z"
+                          fill="var(--tr-eau-wave)"
+                          opacity="0.45"
+                        />
+                        <path
+                          className="tr-anim-eau-wave"
+                          d="M-64 92 Q-40 85 -16 92 T32 92 T80 92 T128 92 T176 92 T224 92 T272 92 T320 92 L320 120 L-64 120 Z"
+                          fill="var(--tr-eau-wave)"
+                          opacity="0.82"
+                        />
+                      </g>
+                      <path
+                        d="M87.5 8 C110 34, 142 57, 142 82 C142 103, 118 115, 87.5 115 C57 115, 33 103, 33 82 C33 57, 65 34, 87.5 8 Z"
+                        fill="none"
+                        stroke="var(--tr-eau-stroke)"
+                        strokeWidth="3"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        className="tr-anim-eau-glint"
+                        d="M52 72 C52 57, 64 42, 74 30"
+                        fill="none"
+                        stroke="var(--tr-eau-glint)"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        opacity="0.85"
+                      />
+                    </g>
                   </svg>
                   <span className="terrain-shape-content terrain-shape-content--eau">
                     <span className="terrain-title terrain-title--eau">Eau</span>
@@ -714,60 +789,64 @@ export const HomeView: React.FC<Props> = ({
                       <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
                       <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
                       <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                      <path className="tr-anim-rope-hi" d="M 6 30 Q 26 29 46 26" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
                       <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
                       <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
                       <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                      <path className="tr-anim-rope-hi" d="M 6 38 Q 26 37 48 34" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
                       {/* Départs droite (2 brins + embout surlié) */}
                       <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
                       <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
                       <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                      <path className="tr-anim-rope-hi" d="M 94 26 Q 132 22 169 27" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
-                      <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
-                      <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
-                      <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                      <g className="tr-anim-knot-tip">
+                        <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                        <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                        <path d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                        <path className="tr-anim-rope-hi" d="M 92 34 Q 120 33 144 39" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
-                      <path d="M 136 37 L 146 40" stroke="var(--tr-rope-whip)" strokeWidth="6.5" strokeLinecap="round" />
-                      <path d="M 136 37 L 146 40" stroke="var(--tr-rope-whip-sh)" strokeWidth="8.5" strokeLinecap="round" opacity="0.22" />
-                      <line x1="139" y1="35" x2="138" y2="41" stroke="var(--tr-rope-whip-ln)" strokeWidth="1.2" />
+                        <path d="M 136 37 L 146 40" stroke="var(--tr-rope-whip)" strokeWidth="6.5" strokeLinecap="round" />
+                        <path d="M 136 37 L 146 40" stroke="var(--tr-rope-whip-sh)" strokeWidth="8.5" strokeLinecap="round" opacity="0.22" />
+                        <line x1="139" y1="35" x2="138" y2="41" stroke="var(--tr-rope-whip-ln)" strokeWidth="1.2" />
+                      </g>
 
-                      {/* Boucle gauche du double 8 */}
-                      <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
-                      <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
-                      <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                      <g className="tr-anim-knot-loop">
+                        {/* Boucle gauche du double 8 */}
+                        <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                        <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                        <path d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                        <path className="tr-anim-rope-hi" d="M 58 12 C 37 12, 34 46, 58 46 C 67 46, 72 40, 76 33" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
-                      <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.4" strokeLinecap="round" />
-                      <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-base)" strokeWidth="5.8" strokeLinecap="round" />
-                      <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.4" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                        <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.4" strokeLinecap="round" />
+                        <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-base)" strokeWidth="5.8" strokeLinecap="round" />
+                        <path d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.4" strokeDasharray="1.8 2.8" opacity="0.85" />
+                        <path className="tr-anim-rope-hi" d="M 60 19 C 45 19, 43 40, 58 40 C 65 40, 69 36, 72 31" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
-                      {/* Boucle droite inférieure du double 8 */}
-                      <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
-                      <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
-                      <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                        {/* Boucle droite inférieure du double 8 */}
+                        <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                        <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                        <path d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                        <path className="tr-anim-rope-hi" d="M 68 36 C 74 47, 94 49, 100 35 C 104 25, 94 15, 80 16" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
-                      <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.4" strokeLinecap="round" />
-                      <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-base)" strokeWidth="5.8" strokeLinecap="round" />
-                      <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.4" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                        <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.4" strokeLinecap="round" />
+                        <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-base)" strokeWidth="5.8" strokeLinecap="round" />
+                        <path d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.4" strokeDasharray="1.8 2.8" opacity="0.85" />
+                        <path className="tr-anim-rope-hi" d="M 73 33 C 78 41, 90 42, 94 33 C 97 26, 88 20, 78 21" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
-                      {/* Col diagonal central (dessus) */}
-                      <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
-                      <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
-                      <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                        {/* Col diagonal central (dessus) */}
+                        <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.6" strokeLinecap="round" />
+                        <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-base)" strokeWidth="6" strokeLinecap="round" />
+                        <path d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.6" strokeDasharray="1.8 2.8" opacity="0.85" />
+                        <path className="tr-anim-rope-hi" d="M 54 14 C 68 11, 80 21, 92 32" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
 
-                      <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.4" strokeLinecap="round" />
-                      <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-base)" strokeWidth="5.8" strokeLinecap="round" />
-                      <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.4" strokeDasharray="1.8 2.8" opacity="0.85" />
-                      <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                        <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-outline)" strokeWidth="8.4" strokeLinecap="round" />
+                        <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-base)" strokeWidth="5.8" strokeLinecap="round" />
+                        <path d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-strand)" strokeWidth="4.4" strokeDasharray="1.8 2.8" opacity="0.85" />
+                        <path className="tr-anim-rope-hi" d="M 51 20 C 64 17, 76 26, 87 36" fill="none" stroke="var(--tr-rope-hi)" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="2.5 3.5" opacity="0.65" />
+                      </g>
                     </g>
                   </svg>
                   <span className="terrain-shape-content terrain-shape-content--noeuds">
