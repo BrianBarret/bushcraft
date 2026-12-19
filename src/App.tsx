@@ -37,7 +37,7 @@ import {
   extractSharedWaypointFromCurrentUrl
 } from './utils/waypointShare';
 
-export const APP_VERSION = '2.9.1';
+export const APP_VERSION = '3.0.0';
 
 const STORAGE_KEYS = {
   theme: 'sylva_theme_v2',

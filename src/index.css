@@ -6477,19 +6477,32 @@ html.ios-standalone .checklist-scroll {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  width: 100%;
   padding: 6px 8px;
   border-radius: 10px;
   border: 1.5px solid var(--border-subtle);
   background: var(--bg-surface);
   color: var(--text-primary);
+  font-family: inherit;
+  cursor: pointer;
   text-decoration: none;
   line-height: 1.15;
-  transition: border-color 0.14s ease;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
 .tools-sos-pill.is-primary {
   border-color: var(--accent-amber);
   background: var(--accent-amber-soft);
+}
+
+.tools-sos-pill.is-armed {
+  border-color: var(--accent-rose);
+  background: var(--accent-rose);
+  color: #ffffff;
+}
+
+.tools-sos-pill.is-armed small {
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .tools-sos-pill strong {

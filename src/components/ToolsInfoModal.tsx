@@ -21,9 +21,17 @@ import {
 import { DEFAULT_CATALOG_CONFIG } from '../data/catalogConfig';
 import { CatalogData } from '../types';
 
-// À personnaliser avec ton nom / entreprise et ton e-mail de support avant publication Play Store
 const APP_EDITOR_NAME = 'Bivouac & Braise';
-const SUPPORT_EMAIL = '';
+const APP_AUTHOR = 'Brian BARRET';
+const APP_COMPANY = 'BW&P';
+const SUPPORT_EMAIL = 'brian.barret@laposte.net';
+
+const SOS_NUMBERS = [
+  { id: '112', label: 'Secours Europe', href: 'tel:112', confirmLabel: 'Appeler 112 ?', primary: true },
+  { id: '114', label: 'Urgence SMS', href: 'sms:114', confirmLabel: 'SMS au 114 ?', primary: false },
+  { id: '18', label: 'Pompiers', href: 'tel:18', confirmLabel: 'Appeler 18 ?', primary: false },
+  { id: '15', label: 'SAMU', href: 'tel:15', confirmLabel: 'Appeler 15 ?', primary: false }
+] as const;
 
 interface Props {
   open: boolean;
@@ -66,13 +74,25 @@ export const ToolsInfoModal: React.FC<Props> = ({
   const [refreshing, setRefreshing] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [confirmResetAll, setConfirmResetAll] = useState(false);
+  const [armedSos, setArmedSos] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setFeedback(null);
       setConfirmResetAll(false);
+      setArmedSos(null);
     }
   }, [open]);
+
+  useEffect(() => {
+    setArmedSos(null);
+  }, [tab]);
+
+  useEffect(() => {
+    if (!armedSos) return;
+    const t = window.setTimeout(() => setArmedSos(null), 4000);
+    return () => window.clearTimeout(t);
+  }, [armedSos]);
 
   useEffect(() => {
     if (!feedback) return;
@@ -132,6 +152,15 @@ export const ToolsInfoModal: React.FC<Props> = ({
     } catch {
       setFeedback(`Version active : v${appVersion}`);
     }
+  };
+
+  const handleSosTap = (id: string, href: string) => {
+    if (armedSos !== id) {
+      setArmedSos(id);
+      return;
+    }
+    setArmedSos(null);
+    window.location.href = href;
   };
 
   const handleResetAll = () => {
@@ -233,29 +262,28 @@ export const ToolsInfoModal: React.FC<Props> = ({
                 )}
               </div>
 
-              {/* 2. Numéros d'urgence & signal détresse (100 % hors ligne) */}
+              {/* 2. Numéros d'urgence & signal détresse (100 % hors ligne, sécurité 2 taps) */}
               <div className="tools-block">
                 <div className="theme-torch-head">
                   <PhoneCall size={13} />
-                  <span>Urgences (hors ligne)</span>
+                  <span>Urgences (hors ligne · 2 taps)</span>
                 </div>
                 <div className="tools-sos-grid">
-                  <a href="tel:112" className="tools-sos-pill is-primary">
-                    <strong>112</strong>
-                    <small>Secours Europe</small>
-                  </a>
-                  <a href="sms:114" className="tools-sos-pill">
-                    <strong>114</strong>
-                    <small>Urgence SMS</small>
-                  </a>
-                  <a href="tel:18" className="tools-sos-pill">
-                    <strong>18</strong>
-                    <small>Pompiers</small>
-                  </a>
-                  <a href="tel:15" className="tools-sos-pill">
-                    <strong>15</strong>
-                    <small>SAMU</small>
-                  </a>
+                  {SOS_NUMBERS.map((num) => {
+                    const isArmed = armedSos === num.id;
+                    return (
+                      <button
+                        key={num.id}
+                        type="button"
+                        className={`tools-sos-pill ${num.primary ? 'is-primary' : ''} ${isArmed ? 'is-armed' : ''}`}
+                        onClick={() => handleSosTap(num.id, num.href)}
+                        aria-label={isArmed ? `Confirmer : ${num.confirmLabel}` : `${num.id} ${num.label} (appuyer 2 fois)`}
+                      >
+                        <strong>{isArmed ? num.confirmLabel : num.id}</strong>
+                        <small>{isArmed ? 'Appuyer à nouveau' : num.label}</small>
+                      </button>
+                    );
+                  })}
                 </div>
                 <div className="tools-signal-memo">
                   <strong>Signal détresse montagne :</strong> 6 signaux sonores ou lumineux / min, 1 min de pause (réponse des secours : 3 / min).
@@ -326,6 +354,9 @@ export const ToolsInfoModal: React.FC<Props> = ({
                 </div>
                 <p className="tools-legal-p">
                   <strong>{APP_EDITOR_NAME}</strong> (v{appVersion}) est un compagnon bushcraft, bivouac et autonomie <strong>100 % gratuit, sans publicité et utilisable hors ligne</strong>.
+                </p>
+                <p className="tools-legal-p">
+                  Édité par <strong>{APP_AUTHOR}</strong> — <strong>{APP_COMPANY}</strong>.
                 </p>
                 <button
                   type="button"
