@@ -708,6 +708,9 @@ html.ios-standalone select {
   color: rgba(0, 0, 0, 0.42);
   text-align: center;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Pilule temporaire Installer l'appli (masquée en standalone) */
@@ -2255,6 +2258,10 @@ html.ios-standalone select {
   align-items: center;
   gap: 9px;
   color: var(--ev-memo-ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .evac-expiry-icon {
