@@ -588,8 +588,8 @@ export const HomeView: React.FC<Props> = ({
                         <path d="M87.5 22 L144 108 L31 108 Z" />
                       </clipPath>
                       <radialGradient id="tr-tent-lantern-grad" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stopColor="var(--tr-lantern-core)" stopOpacity="0.82" />
-                        <stop offset="38%" stopColor="var(--tr-lantern-glow)" stopOpacity="0.28" />
+                        <stop offset="0%" stopColor="var(--tr-lantern-core)" stopOpacity="var(--tr-lantern-core-op, 0.85)" />
+                        <stop offset="42%" stopColor="var(--tr-lantern-glow)" stopOpacity="var(--tr-lantern-mid-op, 0.34)" />
                         <stop offset="100%" stopColor="var(--tr-lantern-glow)" stopOpacity="0" />
                       </radialGradient>
                     </defs>
@@ -686,10 +686,10 @@ export const HomeView: React.FC<Props> = ({
                       d="M88 30 C104 45, 122 58, 122 79 C122 96, 108 104, 88 104 C68 104, 54 96, 54 79 C54 61, 68 48, 76 38 C79 44, 84 42, 88 30 Z"
                       fill="var(--tr-feu-inner)"
                     />
-                    <circle className="tr-ember tr-ember--1" cx="44" cy="48" r="2.2" fill="var(--tr-ember)" />
-                    <circle className="tr-ember tr-ember--2" cx="132" cy="44" r="2" fill="var(--tr-ember)" />
-                    <circle className="tr-ember tr-ember--3" cx="58" cy="24" r="1.7" fill="var(--tr-ember-hi)" />
-                    <circle className="tr-ember tr-ember--4" cx="118" cy="26" r="1.8" fill="var(--tr-ember-hi)" />
+                    <circle className="tr-ember tr-ember--1" cx="44" cy="48" r="2.7" fill="var(--tr-ember)" />
+                    <circle className="tr-ember tr-ember--2" cx="132" cy="44" r="2.5" fill="var(--tr-ember)" />
+                    <circle className="tr-ember tr-ember--3" cx="58" cy="24" r="2.1" fill="var(--tr-ember-hi)" />
+                    <circle className="tr-ember tr-ember--4" cx="118" cy="26" r="2.2" fill="var(--tr-ember-hi)" />
                   </svg>
                   <span className="terrain-shape-content terrain-shape-content--feu">
                     <span className="terrain-title terrain-title--feu">Feu</span>
@@ -728,15 +728,15 @@ export const HomeView: React.FC<Props> = ({
                       <g clipPath="url(#tr-eau-drop-clip)">
                         <path
                           className="tr-anim-eau-wave-back"
-                          d="M-64 90 Q-40 83 -16 90 T32 90 T80 90 T128 90 T176 90 T224 90 T272 90 T320 90 L320 120 L-64 120 Z"
-                          fill="var(--tr-eau-wave)"
-                          opacity="0.45"
+                          d="M-64 87 Q-40 77 -16 87 T32 87 T80 87 T128 87 T176 87 T224 87 T272 87 T320 87 L320 120 L-64 120 Z"
+                          fill="var(--tr-eau-wave-back, var(--tr-eau-wave))"
+                          opacity="0.62"
                         />
                         <path
                           className="tr-anim-eau-wave"
-                          d="M-64 92 Q-40 85 -16 92 T32 92 T80 92 T128 92 T176 92 T224 92 T272 92 T320 92 L320 120 L-64 120 Z"
+                          d="M-64 91 Q-40 80 -16 91 T32 91 T80 91 T128 91 T176 91 T224 91 T272 91 T320 91 L320 120 L-64 120 Z"
                           fill="var(--tr-eau-wave)"
-                          opacity="0.82"
+                          opacity="0.9"
                         />
                       </g>
                       <path
