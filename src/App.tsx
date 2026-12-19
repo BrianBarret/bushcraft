@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, Download, Flashlight, Palette, Smartphone, Sunset, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, Download, Menu, Palette, Sunset, X } from 'lucide-react';
 import {
   BivouacEnv,
   CatalogData,
@@ -29,6 +29,7 @@ import { TarpView } from './components/TarpView';
 import { FireView } from './components/FireView';
 import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
+import { ToolsInfoModal } from './components/ToolsInfoModal';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 import { hydrateCatalog, readCachedCatalog } from './utils/catalogService';
 import {
@@ -124,6 +125,7 @@ export const App: React.FC = () => {
     return saved === 'sombre' || saved === 'nuit' || saved === 'savane' ? saved : 'savane';
   });
   const [themeModalOpen, setThemeModalOpen] = useState(false);
+  const [toolsModalOpen, setToolsModalOpen] = useState(false);
   const [themeBeforeModal, setThemeBeforeModal] = useState<ThemeId>('savane');
   const [screenTorchOpen, setScreenTorchOpen] = useState(false);
   const [rearTorchActive, setRearTorchActive] = useState(false);
@@ -190,6 +192,7 @@ export const App: React.FC = () => {
     setRearTorchError(null);
     stopRearTorch();
     setThemeModalOpen(false);
+    setToolsModalOpen(false);
     setScreenTorchOpen(true);
     void requestWakeLock();
   }, [requestWakeLock, stopRearTorch]);
@@ -199,7 +202,7 @@ export const App: React.FC = () => {
     releaseWakeLock();
     setTheme('sombre');
     setThemeBeforeModal('sombre');
-    setThemeModalOpen(true);
+    setToolsModalOpen(true);
   }, [releaseWakeLock]);
 
   const startRearTorch = useCallback(async () => {
@@ -251,18 +254,22 @@ export const App: React.FC = () => {
   };
 
   const cancelThemeModal = () => {
-    if (rearTorchActive) {
-      stopRearTorch();
-    }
-    setRearTorchError(null);
     setTheme(themeBeforeModal);
     setThemeModalOpen(false);
   };
 
   const confirmThemeModal = () => {
-    setRearTorchError(null);
     setThemeModalOpen(false);
   };
+
+  const resetAllChecklists = useCallback(() => {
+    setCheckedIds({});
+    try {
+      localStorage.setItem(STORAGE_KEYS.prepChecked, JSON.stringify({}));
+    } catch {
+      // ignore
+    }
+  }, []);
 
   // Toujours le choix de gauche ("prep") sélectionné par défaut au démarrage (selon croquis)
   const [situation, setSituation] = useState<SituationId>('prep');
@@ -563,6 +570,16 @@ export const App: React.FC = () => {
   const showInstallPill = currentPage === 'home' && !isStandalone;
   const baseUrl = import.meta.env.BASE_URL || '/';
 
+  const refreshCatalogNow = useCallback(async (): Promise<boolean> => {
+    const res = await hydrateCatalog(baseUrl, (next) => setCatalog(next), { forceLive: true });
+    return Boolean(res && res.source === 'live');
+  }, [baseUrl]);
+
+  const totalCheckedCount = useMemo(
+    () => Object.values(checkedIds).filter(Boolean).length,
+    [checkedIds]
+  );
+
   // Chargement hybride du catalogue matériel (cache local → snapshot offline → Google Sheets à chaud)
   useEffect(() => {
     let active = true;
@@ -598,15 +615,30 @@ export const App: React.FC = () => {
           {currentPage === 'home' && <span className="app-version-tag">v{APP_VERSION}</span>}
         </div>
 
-        <button
-          type="button"
-          className="theme-open-btn"
-          onClick={openThemeModal}
-          aria-label="Choisir le thème visuel"
-        >
-          <Palette size={14} color="var(--accent-amber)" />
-          <span>Thème</span>
-        </button>
+        <div className="header-actions">
+          <button
+            type="button"
+            className={`header-icon-btn ${rearTorchActive ? 'is-torch-on' : ''}`}
+            onClick={() => {
+              setRearTorchError(null);
+              setToolsModalOpen(true);
+            }}
+            aria-label="Outils, secours et informations"
+            title="Outils, secours & infos"
+          >
+            <Menu size={15} />
+          </button>
+
+          <button
+            type="button"
+            className="theme-open-btn"
+            onClick={openThemeModal}
+            aria-label="Choisir le thème visuel"
+          >
+            <Palette size={14} color="var(--accent-amber)" />
+            <span>Thème</span>
+          </button>
+        </div>
       </header>
 
       {/* PILULE TEMPORAIRE INSTALLER L'APPLI (disparaît dès installation PWA) */}
@@ -866,39 +898,6 @@ export const App: React.FC = () => {
               ))}
             </div>
 
-            <div className="theme-torch-section">
-              <div className="theme-torch-head">
-                <Flashlight size={14} />
-                <span>Mode lampe torche</span>
-              </div>
-              <div className="theme-torch-grid">
-                <button type="button" className="theme-torch-btn" onClick={startScreenTorch}>
-                  <Smartphone size={15} />
-                  <span>Écran blanc max</span>
-                </button>
-                <button
-                  type="button"
-                  className={`theme-torch-btn ${rearTorchActive ? 'active' : ''}`}
-                  onClick={() => void startRearTorch()}
-                  disabled={rearTorchLoading}
-                >
-                  <Flashlight size={15} />
-                  <span>
-                    {rearTorchLoading
-                      ? 'Activation…'
-                      : rearTorchActive
-                        ? 'Couper le flash'
-                        : 'Lampe arrière'}
-                  </span>
-                </button>
-              </div>
-              {rearTorchError && (
-                <div className="theme-torch-note" role="status">
-                  {rearTorchError}
-                </div>
-              )}
-            </div>
-
             <div className="theme-modal-actions">
               <button type="button" className="theme-btn-cancel" onClick={cancelThemeModal}>
                 Annuler
@@ -910,6 +909,25 @@ export const App: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Modale Outils, Secours & À propos */}
+      <ToolsInfoModal
+        open={toolsModalOpen}
+        onClose={() => setToolsModalOpen(false)}
+        appVersion={APP_VERSION}
+        isOnline={isOnline}
+        isStandalone={isStandalone}
+        catalog={catalog}
+        checkedCount={totalCheckedCount}
+        rearTorchActive={rearTorchActive}
+        rearTorchLoading={rearTorchLoading}
+        rearTorchError={rearTorchError}
+        onStartScreenTorch={startScreenTorch}
+        onToggleRearTorch={() => void startRearTorch()}
+        onRefreshCatalog={refreshCatalogNow}
+        onInstallClick={() => void handleInstallClick()}
+        onResetAllChecklists={resetAllChecklists}
+      />
 
       {/* Overlay plein écran blanc max (Mode lampe torche écran) */}
       {screenTorchOpen && (

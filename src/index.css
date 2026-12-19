@@ -6403,6 +6403,164 @@ html.ios-standalone .checklist-scroll {
   padding: 5px 9px;
 }
 
+/* Bouton Outils / Menu discret dans le header, à gauche de Thème */
+.header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.header-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.header-icon-btn:hover {
+  border-color: var(--accent-amber);
+}
+
+.header-icon-btn.is-torch-on {
+  border-color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+  box-shadow: 0 0 0 2px var(--accent-amber-soft);
+}
+
+.tools-modal-backdrop {
+  position: fixed;
+  z-index: 115;
+}
+
+.tools-modal-card {
+  max-width: 360px;
+  max-height: min(84dvh, 660px);
+}
+
+.tools-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+
+.tools-block {
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tools-sos-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tools-sos-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  line-height: 1.15;
+  transition: border-color 0.14s ease;
+}
+
+.tools-sos-pill.is-primary {
+  border-color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+}
+
+.tools-sos-pill strong {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+
+.tools-sos-pill small {
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.tools-signal-memo {
+  font-size: 0.72rem;
+  line-height: 1.32;
+  color: var(--text-secondary);
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px dashed var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.tools-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tools-status-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.tools-status-info strong {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.tools-status-info small {
+  font-size: 0.69rem;
+  color: var(--text-secondary);
+  line-height: 1.25;
+}
+
+.tools-quick-row {
+  display: flex;
+  gap: 7px;
+}
+
+.tools-legal-p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.tools-spin {
+  animation: toolsSpin 0.9s linear infinite;
+}
+
+@keyframes toolsSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 #print-checklist-root {
   display: none;
 }
