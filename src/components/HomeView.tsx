@@ -2,18 +2,14 @@ import React from 'react';
 import {
   Backpack,
   BatteryCharging,
-  ClipboardCheck,
   CloudRain,
   Droplets,
   FileHeart,
   HeartPulse,
-  MapPin,
   PackageCheck,
   ShieldCheck,
   ShieldPlus,
-  Shirt,
-  Tent,
-  Utensils
+  Tent
 } from 'lucide-react';
 import { CHECKLIST_CATEGORIES, getActivePrepItems } from '../data/preparation';
 import { BEFORE_LEAVING_CHECKS } from '../data/beforeLeaving';
@@ -50,27 +46,6 @@ interface Props {
   checkedIds: Record<string, boolean>;
   onNavigate: (page: PageId) => void;
 }
-
-const CAT_ICON: Record<ChecklistCategoryId, { icon: React.ReactNode; bg: string; color: string; border: string }> = {
-  materiel: {
-    icon: <Backpack size={25} />,
-    bg: 'var(--accent-amber-soft)',
-    color: 'var(--accent-amber)',
-    border: 'var(--accent-amber)'
-  },
-  vetements: {
-    icon: <Shirt size={25} />,
-    bg: 'var(--accent-emerald-soft)',
-    color: 'var(--accent-emerald)',
-    border: 'var(--accent-emerald)'
-  },
-  alimentation: {
-    icon: <Utensils size={25} />,
-    bg: 'var(--accent-sky-soft)',
-    color: 'var(--accent-sky)',
-    border: 'var(--accent-sky)'
-  }
-};
 
 const EVAC_ICON: Record<EvacCategoryId, { icon: React.ReactNode; bg: string; color: string; border: string }> = {
   'evac-eau': {
@@ -137,32 +112,46 @@ export const HomeView: React.FC<Props> = ({
     if (catId === 'materiel') {
       return season === 'ete'
         ? rain
-          ? 'Sac 35 L, tarp + pluie'
-          : 'Sac 35 L, couteau, tarp'
+          ? 'Sac, tarp, pluie'
+          : 'Sac, couteau, tarp'
         : rain
-          ? 'Sac 50 L, duvet + pluie'
+          ? 'Sac 50 L, duvet, pluie'
           : 'Sac 50 L, duvet, tapis';
     }
     if (catId === 'vetements') {
       return season === 'ete'
         ? rain
-          ? '0 coton + imperméable'
-          : '0 coton, polaire légère'
+          ? '0 coton, pluie'
+          : '0 coton, polaire'
         : rain
-          ? 'Mérinos, doudoune + pluie'
-          : 'Mérinos, doudoune, nuit';
+          ? 'Mérinos, pluie'
+          : 'Mérinos, doudoune';
     }
     return season === 'ete'
       ? rain
-        ? '2 L eau, filtre + chaud'
-        : '2 L eau, filtre, popote'
+        ? 'Eau, filtre, chaud'
+        : 'Eau, filtre, popote'
       : rain
-        ? 'Rations 2 j + boisson'
-        : 'Rations 2 j, réchaud';
+        ? 'Rations, chaud'
+        : 'Rations, réchaud';
   };
 
   const beforeDone = BEFORE_LEAVING_CHECKS.filter((c) => Boolean(checkedIds[c.id])).length;
   const beforePct = Math.round((beforeDone / BEFORE_LEAVING_CHECKS.length) * 100);
+
+  const prepCategoryStats = CHECKLIST_CATEGORIES.map((cat) => {
+    const items = getActivePrepItems(cat.id, season, rain);
+    const done = items.filter((it) => checkedIds[it.id]).length;
+    const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+    const isAllDone = items.length > 0 && done === items.length;
+    return { cat, total: items.length, done, pct, isAllDone };
+  });
+  const prepGlobalDone =
+    prepCategoryStats.reduce((sum, s) => sum + s.done, 0) + beforeDone;
+  const prepGlobalTotal =
+    prepCategoryStats.reduce((sum, s) => sum + s.total, 0) + BEFORE_LEAVING_CHECKS.length;
+  const prepGlobalPct = prepGlobalTotal ? Math.round((prepGlobalDone / prepGlobalTotal) * 100) : 0;
+  const prepAllDone = prepGlobalTotal > 0 && prepGlobalDone === prepGlobalTotal;
 
   const activeEvacCategories = EVAC_CATEGORIES.filter((c) => c.mode === evacMode);
 
@@ -483,80 +472,192 @@ export const HomeView: React.FC<Props> = ({
 
       {/* 3) MOITIÉ INFÉRIEURE : GRILLE 2×2 + CARTE GPS (PRÉP & BIVOUAC) OU CHECKLISTS ÉVAC */}
       {situation === 'prep' && (
-        <div className="proposals-zone">
-          <div className="section-head">2. Préparation &amp; départ</div>
+        <div className="proposals-zone prep-home-zone">
+          <div className="section-head prep-section-head">
+            <span>2. Préparation &amp; départ</span>
+            <span className={`prep-global-meter ${prepAllDone ? 'done' : ''}`}>
+              <span>{prepAllDone ? '✓ Tout prêt' : `${prepGlobalDone}/${prepGlobalTotal} prêts`}</span>
+              <span className="prep-global-track" aria-hidden="true">
+                <span style={{ width: `${prepGlobalPct}%` }} />
+              </span>
+            </span>
+          </div>
 
-          <div className="biv-grid">
-            {CHECKLIST_CATEGORIES.map((cat) => {
-              const items = getActivePrepItems(cat.id, season, rain);
-              const done = items.filter((it) => checkedIds[it.id]).length;
-              const pct = items.length ? Math.round((done / items.length) * 100) : 0;
-              const isAllDone = items.length > 0 && done === items.length;
-              const visual = CAT_ICON[cat.id];
-              return (
+          <div className="prep-home-layout">
+            <div className="prep-shape-grid">
+              {prepCategoryStats.map(({ cat, total, done, pct, isAllDone }) => (
                 <button
                   key={cat.id}
                   type="button"
-                  className="biv-card"
+                  className="prep-shape-btn"
+                  data-prep={cat.id}
                   onClick={() => onNavigate(cat.pageId)}
                 >
-                  {rain && (
-                    <span className="biv-rain-dot" title="Option pluie active" aria-hidden="true">
-                      🌧️
+                  <span className="prep-shape-box">
+                    {cat.id === 'materiel' && (
+                      <svg className="prep-shape-svg" viewBox="0 0 175 132" aria-hidden="true">
+                        <ellipse cx="87.5" cy="124" rx="62" ry="5" fill="var(--pr-shadow)" opacity="0.52" />
+                        <path d="M72 22 Q87.5 5 103 22" fill="none" stroke="var(--pr-mat-stroke)" strokeWidth="4.8" strokeLinecap="round" />
+                        <rect x="11" y="64" width="21" height="44" rx="8.5" fill="var(--pr-mat-strap)" stroke="var(--pr-mat-stroke)" strokeWidth="2.4" />
+                        <rect x="143" y="64" width="21" height="44" rx="8.5" fill="var(--pr-mat-strap)" stroke="var(--pr-mat-stroke)" strokeWidth="2.4" />
+                        <rect x="24" y="25" width="127" height="94" rx="22" fill="var(--pr-mat-fill)" stroke="var(--pr-mat-stroke)" strokeWidth="2.8" />
+                        <path d="M25.5 44 Q25.5 26.5 46 26.5 L129 26.5 Q149.5 26.5 149.5 44 L149.5 48 Q87.5 60 25.5 48 Z" fill="var(--pr-mat-flap)" />
+                        <path d="M25 48 Q87.5 60 150 48" fill="none" stroke="var(--pr-mat-stroke)" strokeWidth="2.2" opacity="0.7" />
+                        <rect x="52" y="45" width="8" height="12" rx="3" fill="var(--pr-mat-fill)" stroke="var(--pr-mat-stroke)" strokeWidth="1.8" />
+                        <rect x="115" y="45" width="8" height="12" rx="3" fill="var(--pr-mat-fill)" stroke="var(--pr-mat-stroke)" strokeWidth="1.8" />
+                        <line x1="48" y1="111" x2="127" y2="111" stroke="var(--pr-mat-stroke)" strokeWidth="1.4" opacity="0.18" strokeLinecap="round" />
+                      </svg>
+                    )}
+
+                    {cat.id === 'vetements' && (
+                      <svg className="prep-shape-svg" viewBox="0 0 175 132" aria-hidden="true">
+                        <ellipse cx="87.5" cy="124" rx="58" ry="5" fill="var(--pr-shadow)" opacity="0.52" />
+                        <path
+                          d="M58 18 L117 18 L134 26 L163 54 L151 74 L140 66 L140 112 Q140 120 131 120 L44 120 Q35 120 35 112 L35 66 L24 74 L12 54 L41 26 Z"
+                          fill="var(--pr-vet-fill)"
+                          stroke="var(--pr-vet-stroke)"
+                          strokeWidth="2.8"
+                          strokeLinejoin="round"
+                        />
+                        <path d="M62 18 Q87.5 36 113 18" fill="var(--pr-vet-shade)" stroke="var(--pr-vet-stroke)" strokeWidth="2.2" strokeLinejoin="round" />
+                        <path d="M40 30 Q38 48 35 66" fill="none" stroke="var(--pr-vet-stroke)" strokeWidth="1.6" opacity="0.28" />
+                        <path d="M135 30 Q137 48 140 66" fill="none" stroke="var(--pr-vet-stroke)" strokeWidth="1.6" opacity="0.28" />
+                        <line x1="87.5" y1="28" x2="87.5" y2="48" stroke="var(--pr-vet-stroke)" strokeWidth="2.2" strokeDasharray="3 2.5" opacity="0.6" />
+                        <circle cx="87.5" cy="48" r="2.2" fill="var(--pr-vet-stroke)" opacity="0.65" />
+                        <line x1="42" y1="112" x2="133" y2="112" stroke="var(--pr-vet-stroke)" strokeWidth="1.5" opacity="0.22" strokeLinecap="round" />
+                      </svg>
+                    )}
+
+                    {cat.id === 'alimentation' && (
+                      <svg className="prep-shape-svg" viewBox="0 0 175 132" aria-hidden="true">
+                        <ellipse cx="84" cy="124" rx="58" ry="5" fill="var(--pr-shadow)" opacity="0.52" />
+                        <path d="M145 58 L156 58 Q164 58 164 67 L164 85 Q164 94 155 94 L144 94" fill="none" stroke="var(--pr-ali-stroke)" strokeWidth="4.2" strokeLinecap="round" />
+                        <rect x="71" y="13" width="26" height="9.5" rx="4.75" fill="var(--pr-ali-lid)" stroke="var(--pr-ali-stroke)" strokeWidth="2.2" />
+                        <path d="M16 44 Q16 24 48 24 L120 24 Q152 24 152 44 Z" fill="var(--pr-ali-lid)" stroke="var(--pr-ali-stroke)" strokeWidth="2.6" strokeLinejoin="round" />
+                        <path d="M36 33 Q62 28 88 29" fill="none" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" opacity="0.32" />
+                        <path d="M20 44 L148 44 L143 103 Q141 120 124 120 L44 120 Q27 120 25 103 Z" fill="var(--pr-ali-fill)" stroke="var(--pr-ali-stroke)" strokeWidth="2.8" strokeLinejoin="round" />
+                        <line x1="21" y1="48" x2="147" y2="48" stroke="var(--pr-ali-stroke)" strokeWidth="1.6" opacity="0.22" />
+                        <path d="M40 111 Q62 106 84 111 T128 111" fill="none" stroke="var(--pr-ali-stroke)" strokeWidth="1.6" opacity="0.26" strokeLinecap="round" />
+                      </svg>
+                    )}
+
+                    {rain && (
+                      <span className="prep-rain-pill" title="Option pluie active" aria-hidden="true">
+                        <CloudRain size={11} />
+                      </span>
+                    )}
+                    <span className={`prep-count-pill ${isAllDone ? 'ok' : ''}`}>
+                      {isAllDone ? `✓ ${done}/${total}` : `${done}/${total}`}
                     </span>
-                  )}
-                  <span className={`biv-tag ${isAllDone ? 'ok' : ''}`}>
-                    {isAllDone ? `✓ ${done}/${items.length}` : `${done}/${items.length}`}
-                  </span>
-                  <div className="biv-ico-lg" style={{ background: visual.bg, color: visual.color }}>
-                    {visual.icon}
-                  </div>
-                  <div className="biv-title">{cat.shortTitle}</div>
-                  <div className="biv-desc">{getCategorySubtitle(cat.id)}</div>
-                  <span className="biv-progress" aria-hidden="true">
-                    <span style={{ width: `${pct}%`, background: isAllDone ? 'var(--accent-emerald)' : visual.color }} />
+
+                    <span className={`prep-shape-overlay prep-shape-overlay--${cat.id}`}>
+                      <span className={`prep-svg-title prep-svg-title--${cat.id}`}>{cat.shortTitle}</span>
+                      <span className={`prep-svg-sub prep-svg-sub--${cat.id}`}>{getCategorySubtitle(cat.id)}</span>
+                      <span className="prep-svg-bar" aria-hidden="true">
+                        <span
+                          style={{
+                            width: `${pct}%`,
+                            background: isAllDone ? 'var(--accent-emerald)' : `var(--pr-${cat.id === 'materiel' ? 'mat' : cat.id === 'vetements' ? 'vet' : 'ali'}-accent)`
+                          }}
+                        />
+                      </span>
+                    </span>
                   </span>
                 </button>
-              );
-            })}
+              ))}
 
+              {/* 4. AVANT DE PARTIR — Ardoise à cocher / Clipboard */}
+              <button
+                type="button"
+                className="prep-shape-btn"
+                data-prep="avant-de-partir"
+                onClick={() => onNavigate('before-leaving')}
+              >
+                <span className="prep-shape-box">
+                  <svg className="prep-shape-svg" viewBox="0 0 175 132" aria-hidden="true">
+                    <ellipse cx="87.5" cy="125" rx="62" ry="4.6" fill="var(--pr-shadow)" opacity="0.55" />
+                    <rect x="19" y="24" width="137" height="98" rx="14" fill="var(--pr-avp-board-edge)" stroke="var(--pr-avp-stroke)" strokeWidth="2.4" />
+                    <rect x="19" y="19" width="137" height="99" rx="14" fill="var(--pr-avp-board)" stroke="var(--pr-avp-stroke)" strokeWidth="2.6" />
+                    <path d="M30 30 L145 30 L145 98 L131 112 L30 112 Z" fill="var(--pr-avp-sheet)" stroke="var(--pr-avp-stroke)" strokeWidth="1.8" strokeLinejoin="round" />
+                    <path d="M131 112 L131 98 L145 98 Z" fill="var(--pr-avp-fold)" stroke="var(--pr-avp-stroke)" strokeWidth="1.5" strokeLinejoin="round" />
+                    <rect x="57" y="23" width="61" height="10" rx="4" fill="#000000" opacity="0.1" />
+                    <path d="M77 14 A10.5 9.5 0 0 1 98 14" fill="none" stroke="var(--pr-avp-stroke)" strokeWidth="3.2" strokeLinecap="round" />
+                    <rect x="58" y="11" width="59" height="19" rx="6" fill="var(--pr-avp-clip)" stroke="var(--pr-avp-stroke)" strokeWidth="2.2" />
+                    <rect x="64" y="13.5" width="47" height="4.5" rx="2" fill="var(--pr-avp-clip-hi)" opacity="0.72" />
+                    <circle cx="66" cy="21" r="2.2" fill="var(--pr-avp-sheet)" stroke="var(--pr-avp-stroke)" strokeWidth="1.2" />
+                    <circle cx="109" cy="21" r="2.2" fill="var(--pr-avp-sheet)" stroke="var(--pr-avp-stroke)" strokeWidth="1.2" />
+                    <g>
+                      <rect x="44" y="38" width="10" height="10" rx="2.5" fill="var(--pr-avp-accent)" opacity="0.92" />
+                      <path d="M46.5 43 l2 2 l3.4 -4" fill="none" stroke="var(--pr-avp-sheet)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <line x1="60" y1="43" x2="128" y2="43" stroke="var(--pr-avp-line)" strokeWidth="2.6" strokeLinecap="round" />
+                      <rect x="44" y="52" width="10" height="10" rx="2.5" fill="var(--pr-avp-accent)" opacity="0.92" />
+                      <path d="M46.5 57 l2 2 l3.4 -4" fill="none" stroke="var(--pr-avp-sheet)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      <line x1="60" y1="57" x2="112" y2="57" stroke="var(--pr-avp-line)" strokeWidth="2.6" strokeLinecap="round" />
+                    </g>
+                  </svg>
+
+                  <span className={`prep-count-pill ${beforeDone === BEFORE_LEAVING_CHECKS.length ? 'ok' : ''}`}>
+                    {beforeDone === BEFORE_LEAVING_CHECKS.length
+                      ? `✓ ${beforeDone}/${BEFORE_LEAVING_CHECKS.length}`
+                      : `${beforeDone}/${BEFORE_LEAVING_CHECKS.length}`}
+                  </span>
+
+                  <span className="prep-shape-overlay prep-shape-overlay--avp">
+                    <span className="prep-svg-title prep-svg-title--avp">Avant de partir</span>
+                    <span className="prep-svg-sub prep-svg-sub--avp">Proche, vérifs, lois</span>
+                    <span className="prep-svg-bar" aria-hidden="true">
+                      <span
+                        style={{
+                          width: `${beforePct}%`,
+                          background: beforeDone === BEFORE_LEAVING_CHECKS.length ? 'var(--accent-emerald)' : 'var(--pr-avp-accent)'
+                        }}
+                      />
+                    </span>
+                  </span>
+                </span>
+              </button>
+            </div>
+
+            {/* 5. GPS — CARTE DÉPLIÉE (version statique calme, cohérente avec Lieu de Bivouac) */}
             <button
               type="button"
-              className="biv-card"
-              onClick={() => onNavigate('before-leaving')}
+              className="terrain-gps-btn"
+              data-module="gps-prep"
+              onClick={() => onNavigate('map')}
             >
-              <span className={`biv-tag ${beforeDone === BEFORE_LEAVING_CHECKS.length ? 'ok' : ''}`}>
-                {beforeDone === BEFORE_LEAVING_CHECKS.length
-                  ? `✓ ${beforeDone}/${BEFORE_LEAVING_CHECKS.length}`
-                  : `${beforeDone}/${BEFORE_LEAVING_CHECKS.length}`}
+              <span className="terrain-gps-box">
+                <svg className="terrain-shape-svg" viewBox="0 0 360 76" aria-hidden="true">
+                  <ellipse cx="180" cy="71" rx="164" ry="4" fill="var(--tr-shadow)" opacity="0.55" />
+                  <path
+                    d="M 10 12 L 92 7 L 298 12 L 348 8 Q 354 8 354 15 L 354 61 Q 354 67 348 67 L 298 70 L 92 65 L 10 69 Q 6 69 6 63 L 6 17 Q 6 12 10 12 Z"
+                    fill="var(--tr-gps-fill)"
+                    stroke="var(--tr-gps-stroke)"
+                    strokeWidth="2.6"
+                    strokeLinejoin="round"
+                  />
+                  <line x1="92" y1="8" x2="92" y2="65" stroke="var(--tr-gps-fold)" strokeWidth="1.8" />
+                  <line x1="298" y1="12" x2="298" y2="70" stroke="var(--tr-gps-fold)" strokeWidth="1.8" />
+                  <path d="M 11 58 Q 30 41 50 49 T 88 33" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
+                  <path d="M 11 45 Q 34 25 56 35 T 88 19" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
+                  <path d="M 19 55 C 33 52, 39 35, 52 35 C 64 35, 70 47, 82 42" fill="none" stroke="var(--tr-gps-route)" strokeWidth="2.4" strokeDasharray="4 3.5" strokeLinecap="round" />
+                  <circle cx="19" cy="55" r="3.8" fill="var(--tr-gps-start)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
+                  <circle cx="82" cy="42" r="3.8" fill="var(--tr-gps-route)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
+                  <path
+                    d="M 50 13 C 42.5 13, 38 18.5, 38 25 C 38 33.5, 50 43, 50 43 C 50 43, 62 33.5, 62 25 C 62 18.5, 57.5 13, 50 13 Z"
+                    fill="var(--tr-gps-pin-fill)"
+                    stroke="var(--tr-gps-stroke)"
+                    strokeWidth="2.2"
+                  />
+                  <circle cx="50" cy="24.5" r="4.2" fill="var(--tr-gps-stroke)" />
+                </svg>
+                <span className="terrain-gps-content">
+                  <span className="terrain-gps-text">
+                    <span className="terrain-gps-title">GPS — Carte Topo &amp; Repères</span>
+                    <span className="terrain-gps-sub">Carte hors ligne • Poser &amp; partager un repère</span>
+                  </span>
+                  <span className="prep-gps-chevron" aria-hidden="true">›</span>
+                </span>
               </span>
-              <div
-                className="biv-ico-lg"
-                style={{ background: 'var(--accent-emerald-soft)', color: 'var(--accent-emerald)' }}
-              >
-                <ClipboardCheck size={25} />
-              </div>
-              <div className="biv-title">Avant de partir</div>
-              <div className="biv-desc">Proche, vérifs &amp; lois</div>
-              <span className="biv-progress" aria-hidden="true">
-                <span
-                  style={{
-                    width: `${beforePct}%`,
-                    background: 'var(--accent-emerald)'
-                  }}
-                />
-              </span>
-            </button>
-
-            <button type="button" className="biv-card full" onClick={() => onNavigate('map')}>
-              <div className="biv-ico-lg" style={{ background: 'var(--accent-sky-soft)', color: 'var(--accent-sky)' }}>
-                <MapPin size={25} />
-              </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div className="biv-title">GPS — Carte Topo &amp; Repères</div>
-                <div className="biv-desc">Carte hors ligne • Poser &amp; partager un repère</div>
-              </div>
-              <span style={{ color: 'var(--accent-amber)', fontWeight: 800, fontSize: '1.25rem' }}>›</span>
             </button>
           </div>
         </div>

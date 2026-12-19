@@ -1339,6 +1339,414 @@ html.ios-standalone select {
 }
 
 /* =========================================================================
+   PRÉPARATION & DÉPART « SILHOUETTES PURES » (À la maison, statique & rangé)
+   Sac à dos, Veste, Popote, Ardoise à cocher + jauge globale + carte GPS
+   ========================================================================= */
+.prep-home-zone {
+  --pr-shadow: #C9BCA3;
+  --pr-grid-line: rgba(128, 102, 68, 0.24);
+  --pr-drop-shadow: rgba(43, 58, 40, 0.14);
+
+  --pr-mat-fill: #F5E1C6;
+  --pr-mat-flap: #E7C69C;
+  --pr-mat-strap: #C58A4D;
+  --pr-mat-stroke: #9A5518;
+  --pr-mat-title: #4A2A0B;
+  --pr-mat-sub: #744920;
+  --pr-mat-accent: #BA5817;
+
+  --pr-vet-fill: #DFE9D4;
+  --pr-vet-shade: #C6D8B6;
+  --pr-vet-stroke: #496635;
+  --pr-vet-title: #1F2E16;
+  --pr-vet-sub: #435A36;
+  --pr-vet-accent: #3F6A48;
+
+  --pr-ali-fill: #D8E8F7;
+  --pr-ali-lid: #BCD6EE;
+  --pr-ali-stroke: #2C6299;
+  --pr-ali-title: #133454;
+  --pr-ali-sub: #32597D;
+  --pr-ali-accent: #2563A0;
+
+  --pr-avp-board: #C9B28A;
+  --pr-avp-board-edge: #B3996E;
+  --pr-avp-sheet: #FFFDF7;
+  --pr-avp-fold: #E9E0CE;
+  --pr-avp-stroke: #4D6249;
+  --pr-avp-clip: #C49B55;
+  --pr-avp-clip-hi: #EAD29E;
+  --pr-avp-line: rgba(77, 98, 73, 0.24);
+  --pr-avp-title: #1D3122;
+  --pr-avp-sub: #4C6350;
+  --pr-avp-accent: #2F6B47;
+
+  /* Jetons GPS partagés (carte dépliée calme en bas) */
+  --tr-shadow: #C9BCA3;
+  --tr-drop-shadow: rgba(43, 58, 40, 0.14);
+  --tr-gps-fill: #FAF6EC;
+  --tr-gps-stroke: #2F669E;
+  --tr-gps-fold: #DFD3BE;
+  --tr-gps-contour: #DCE7D5;
+  --tr-gps-route: #BA5817;
+  --tr-gps-start: #4D6839;
+  --tr-gps-pin-fill: #DCEAF7;
+  --tr-gps-title: #17395C;
+  --tr-gps-sub: #5D5140;
+}
+
+[data-theme='sombre'] .prep-home-zone {
+  --pr-shadow: rgba(0, 0, 0, 0.48);
+  --pr-grid-line: rgba(145, 228, 184, 0.2);
+  --pr-drop-shadow: rgba(0, 0, 0, 0.42);
+
+  --pr-mat-fill: #3b2a17;
+  --pr-mat-flap: #4e3820;
+  --pr-mat-strap: #7d6133;
+  --pr-mat-stroke: #d8c274;
+  --pr-mat-title: #f8ebbf;
+  --pr-mat-sub: #d7c38a;
+  --pr-mat-accent: #e2cb7a;
+
+  --pr-vet-fill: #1f4832;
+  --pr-vet-shade: #2b6144;
+  --pr-vet-stroke: #6ee7a8;
+  --pr-vet-title: #eefaf2;
+  --pr-vet-sub: #b6dbc4;
+  --pr-vet-accent: #6ee7a8;
+
+  --pr-ali-fill: #173447;
+  --pr-ali-lid: #204863;
+  --pr-ali-stroke: #60c8ff;
+  --pr-ali-title: #e0f2fe;
+  --pr-ali-sub: #9fd4f5;
+  --pr-ali-accent: #60c8ff;
+
+  --pr-avp-board: #4a3f28;
+  --pr-avp-board-edge: #362d1b;
+  --pr-avp-sheet: #1d3a2c;
+  --pr-avp-fold: #284f3c;
+  --pr-avp-stroke: #86efac;
+  --pr-avp-clip: #c6ab60;
+  --pr-avp-clip-hi: #f0dfad;
+  --pr-avp-line: rgba(145, 228, 184, 0.28);
+  --pr-avp-title: #eefaf2;
+  --pr-avp-sub: #b6dbc4;
+  --pr-avp-accent: #6ee7a8;
+
+  --tr-shadow: rgba(0, 0, 0, 0.45);
+  --tr-drop-shadow: rgba(0, 0, 0, 0.42);
+  --tr-gps-fill: #1a3d2b;
+  --tr-gps-stroke: #60c8ff;
+  --tr-gps-fold: rgba(145, 228, 184, 0.25);
+  --tr-gps-contour: rgba(145, 228, 184, 0.24);
+  --tr-gps-route: #d8c274;
+  --tr-gps-start: #6ee7a8;
+  --tr-gps-pin-fill: #173447;
+  --tr-gps-title: #eefaf2;
+  --tr-gps-sub: #b6dbc4;
+}
+
+[data-theme='nuit'] .prep-home-zone {
+  --pr-shadow: rgba(0, 0, 0, 0.72);
+  --pr-grid-line: rgba(239, 68, 68, 0.22);
+  --pr-drop-shadow: rgba(239, 68, 68, 0.16);
+
+  --pr-mat-fill: #190404;
+  --pr-mat-flap: #2b0707;
+  --pr-mat-strap: #5c1313;
+  --pr-mat-stroke: #ef4444;
+  --pr-mat-title: #fca5a5;
+  --pr-mat-sub: #dc2626;
+  --pr-mat-accent: #ef4444;
+
+  --pr-vet-fill: #160404;
+  --pr-vet-shade: #290707;
+  --pr-vet-stroke: #dc2626;
+  --pr-vet-title: #fca5a5;
+  --pr-vet-sub: #dc2626;
+  --pr-vet-accent: #f87171;
+
+  --pr-ali-fill: #120303;
+  --pr-ali-lid: #240606;
+  --pr-ali-stroke: #f87171;
+  --pr-ali-title: #fca5a5;
+  --pr-ali-sub: #dc2626;
+  --pr-ali-accent: #ef4444;
+
+  --pr-avp-board: #2c0707;
+  --pr-avp-board-edge: #1b0404;
+  --pr-avp-sheet: #130303;
+  --pr-avp-fold: #2a0707;
+  --pr-avp-stroke: #dc2626;
+  --pr-avp-clip: #7f1d1d;
+  --pr-avp-clip-hi: #b91c1c;
+  --pr-avp-line: rgba(239, 68, 68, 0.3);
+  --pr-avp-title: #fca5a5;
+  --pr-avp-sub: #dc2626;
+  --pr-avp-accent: #f87171;
+
+  --tr-shadow: rgba(0, 0, 0, 0.65);
+  --tr-drop-shadow: rgba(239, 68, 68, 0.16);
+  --tr-gps-fill: #120303;
+  --tr-gps-stroke: #ef4444;
+  --tr-gps-fold: rgba(239, 68, 68, 0.28);
+  --tr-gps-contour: rgba(220, 38, 38, 0.24);
+  --tr-gps-route: #f87171;
+  --tr-gps-start: #dc2626;
+  --tr-gps-pin-fill: #260606;
+  --tr-gps-title: #fca5a5;
+  --tr-gps-sub: #dc2626;
+}
+
+.prep-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prep-global-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--accent-emerald);
+  white-space: nowrap;
+}
+
+.prep-global-track {
+  width: 52px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  display: inline-block;
+}
+
+.prep-global-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-emerald);
+  transition: width 0.25s ease;
+}
+
+.prep-home-layout {
+  flex: 1 1 0%;
+  min-height: 0;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2dvh, 10px);
+}
+
+.prep-shape-grid {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2.5vw, 16px);
+  padding: 4px 4px;
+}
+
+/* Croix pointillée discrète (table ordonnée, sans numéros) */
+.prep-shape-grid::before,
+.prep-shape-grid::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.prep-shape-grid::before {
+  left: 50%;
+  top: 12%;
+  bottom: 12%;
+  border-left: 1.5px dashed var(--pr-grid-line);
+  transform: translateX(-0.75px);
+}
+
+.prep-shape-grid::after {
+  top: 50%;
+  left: 10%;
+  right: 10%;
+  border-top: 1.5px dashed var(--pr-grid-line);
+  transform: translateY(-0.75px);
+}
+
+.prep-shape-btn {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  font-family: inherit;
+  container-type: size;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.prep-shape-btn:hover {
+  transform: translateY(-2px);
+  filter: drop-shadow(0 6px 10px var(--pr-drop-shadow));
+}
+
+.prep-shape-btn:active {
+  transform: scale(0.97);
+}
+
+/* Boîte proportionnelle 175/132 calée exactement sur le SVG */
+.prep-shape-box {
+  position: relative;
+  width: min(100cqw, calc(100cqh * 175 / 132));
+  height: min(100cqh, calc(100cqw * 132 / 175));
+  display: block;
+  container-type: size;
+  pointer-events: none;
+}
+
+.prep-shape-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.prep-rain-pill {
+  position: absolute;
+  top: 1%;
+  left: 3%;
+  z-index: 2;
+  width: clamp(16px, 11.5cqw, 22px);
+  height: clamp(16px, 11.5cqw, 22px);
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-sky-soft);
+  border: 1px solid var(--accent-sky);
+  color: var(--accent-sky);
+}
+
+.prep-count-pill {
+  position: absolute;
+  top: 1%;
+  right: 2%;
+  z-index: 2;
+  font-size: clamp(8.5px, 5.8cqw, 11px);
+  font-weight: 800;
+  line-height: 1.2;
+  padding: 1px clamp(5px, 3.2cqw, 7px);
+  border-radius: 999px;
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  white-space: nowrap;
+}
+
+.prep-count-pill.ok {
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+
+.prep-shape-overlay {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1px;
+  pointer-events: none;
+}
+
+.prep-shape-overlay--materiel     { top: 45%; bottom: 12%; left: 17%; right: 17%; }
+.prep-shape-overlay--vetements    { top: 42%; bottom: 12%; left: 22%; right: 22%; }
+.prep-shape-overlay--alimentation { top: 41%; bottom: 14%; left: 16%; right: 20%; }
+.prep-shape-overlay--avp          { top: 50%; bottom: 16%; left: 19%; right: 19%; }
+
+.prep-svg-title {
+  font-family: var(--font-display);
+  font-size: clamp(11px, 8.2cqw, 16px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.prep-svg-title--materiel     { color: var(--pr-mat-title); }
+.prep-svg-title--vetements    { color: var(--pr-vet-title); }
+.prep-svg-title--alimentation { color: var(--pr-ali-title); }
+.prep-svg-title--avp          { color: var(--pr-avp-title); font-size: clamp(10px, 7.2cqw, 14.5px); }
+
+.prep-svg-sub {
+  font-size: clamp(7.8px, 5.5cqw, 11px);
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.prep-svg-sub--materiel     { color: var(--pr-mat-sub); }
+.prep-svg-sub--vetements    { color: var(--pr-vet-sub); }
+.prep-svg-sub--alimentation { color: var(--pr-ali-sub); }
+.prep-svg-sub--avp          { color: var(--pr-avp-sub); }
+
+.prep-svg-bar {
+  width: 62%;
+  height: clamp(3px, 2.4cqh, 4.5px);
+  border-radius: 999px;
+  background: rgba(128, 128, 128, 0.24);
+  overflow: hidden;
+  margin-top: clamp(2px, 1.8cqh, 4px);
+}
+
+.prep-svg-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.prep-gps-chevron {
+  flex-shrink: 0;
+  color: var(--tr-gps-route);
+  font-size: clamp(16px, 5.5cqw, 22px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+@media (max-height: 700px) {
+  .prep-shape-grid {
+    gap: 6px 8px;
+    padding: 2px;
+  }
+  .prep-global-track {
+    width: 40px;
+  }
+}
+
+/* =========================================================================
    MODULES TERRAIN « SILHOUETTES PURES » (Lieu de Bivouac)
    Fidèle aux couleurs du spec en mode Savane + adaptation Sombre & Nuit OLED
    ========================================================================= */
