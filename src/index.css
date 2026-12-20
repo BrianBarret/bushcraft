@@ -1506,6 +1506,9 @@ html.ios-standalone select {
   --tr-gps-pin-fill: #DCEAF7;
   --tr-gps-title: #17395C;
   --tr-gps-sub: #5D5140;
+  --tr-sos-bg: #F5DEC7;
+  --tr-sos-border: #BA5817;
+  --tr-sos-color: #9E470E;
 }
 
 [data-theme='sombre'] .prep-home-zone {
@@ -1558,6 +1561,9 @@ html.ios-standalone select {
   --tr-gps-pin-fill: #173447;
   --tr-gps-title: #eefaf2;
   --tr-gps-sub: #b6dbc4;
+  --tr-sos-bg: rgba(216, 194, 116, 0.2);
+  --tr-sos-border: #d8c274;
+  --tr-sos-color: #f6e7b8;
 }
 
 [data-theme='nuit'] .prep-home-zone {
@@ -1610,6 +1616,9 @@ html.ios-standalone select {
   --tr-gps-pin-fill: #260606;
   --tr-gps-title: #fca5a5;
   --tr-gps-sub: #dc2626;
+  --tr-sos-bg: rgba(239, 68, 68, 0.16);
+  --tr-sos-border: #ef4444;
+  --tr-sos-color: #fca5a5;
 }
 
 .prep-section-head {
@@ -6304,7 +6313,11 @@ html.ios-standalone .checklist-scroll {
 
 .print-seg {
   display: grid;
-  gap: 5px;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-subtle);
 }
 
 .print-seg.is-2 {
@@ -6316,27 +6329,30 @@ html.ios-standalone .checklist-scroll {
 }
 
 .print-seg-btn {
-  min-height: 34px;
-  padding: 4px 5px;
-  border-radius: 10px;
-  border: 1.5px solid var(--border-subtle);
-  background: var(--bg-base);
+  min-height: 35px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  border: 1.5px solid transparent;
+  background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.72rem;
+  font-size: 0.73rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+  opacity: 0.78;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, opacity 0.14s ease, box-shadow 0.14s ease;
 }
 
 .print-seg-btn.active {
   border-color: var(--accent-amber);
-  background: var(--accent-amber-soft);
-  color: var(--text-primary);
+  background: var(--accent-amber);
+  color: var(--accent-ink);
   font-weight: 800;
+  opacity: 1;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
 .print-actions-stack {

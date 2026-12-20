@@ -217,6 +217,63 @@ export const HomeView: React.FC<Props> = ({
         ? '39.5,1 72.5,1 60.5,99 27.5,99'
         : '72.5,1 99,1 99,99 60.5,99';
 
+  const gpsBanner = (
+    <button
+      type="button"
+      className="terrain-gps-btn"
+      data-module="gps"
+      onClick={() => onNavigate('map')}
+    >
+      <span className="terrain-gps-box">
+        <svg className="terrain-shape-svg" viewBox="0 0 360 76" aria-hidden="true">
+          <ellipse cx="180" cy="71" rx="164" ry="4" fill="var(--tr-shadow)" opacity="0.55" />
+          <path
+            d="M 10 12 L 92 7 L 298 12 L 348 8 Q 354 8 354 15 L 354 61 Q 354 67 348 67 L 298 70 L 92 65 L 10 69 Q 6 69 6 63 L 6 17 Q 6 12 10 12 Z"
+            fill="var(--tr-gps-fill)"
+            stroke="var(--tr-gps-stroke)"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+          <line x1="92" y1="8" x2="92" y2="65" stroke="var(--tr-gps-fold)" strokeWidth="1.8" />
+          <line x1="298" y1="12" x2="298" y2="70" stroke="var(--tr-gps-fold)" strokeWidth="1.8" />
+
+          {/* Volet gauche illustré et animé */}
+          <path d="M 11 58 Q 30 41 50 49 T 88 33" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
+          <path d="M 11 45 Q 34 25 56 35 T 88 19" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
+          <path
+            className="tr-anim-gps-route"
+            d="M 19 55 C 33 52, 39 35, 52 35 C 64 35, 70 47, 82 42"
+            fill="none"
+            stroke="var(--tr-gps-route)"
+            strokeWidth="2.4"
+            strokeDasharray="4 3.5"
+            strokeLinecap="round"
+          />
+          <circle className="tr-anim-gps-pulse" cx="82" cy="42" r="4.5" fill="none" stroke="var(--tr-gps-route)" strokeWidth="1.8" />
+          <circle cx="19" cy="55" r="3.8" fill="var(--tr-gps-start)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
+          <circle cx="82" cy="42" r="3.8" fill="var(--tr-gps-route)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
+          <ellipse className="tr-anim-gps-pin-shadow" cx="50" cy="43.5" rx="6.5" ry="2.1" fill="var(--tr-shadow)" opacity="0.7" />
+          <g className="tr-anim-gps-pin">
+            <path
+              d="M 50 13 C 42.5 13, 38 18.5, 38 25 C 38 33.5, 50 43, 50 43 C 50 43, 62 33.5, 62 25 C 62 18.5, 57.5 13, 50 13 Z"
+              fill="var(--tr-gps-pin-fill)"
+              stroke="var(--tr-gps-stroke)"
+              strokeWidth="2.2"
+            />
+            <circle cx="50" cy="24.5" r="4.2" fill="var(--tr-gps-stroke)" />
+          </g>
+        </svg>
+        <span className="terrain-gps-content">
+          <span className="terrain-gps-text">
+            <span className="terrain-gps-title">GPS — Carte Topo &amp; Repères</span>
+            <span className="terrain-gps-sub">Camp / voiture / eau • Hors ligne</span>
+          </span>
+          <span className="terrain-gps-sos">SOS</span>
+        </span>
+      </span>
+    </button>
+  );
+
   return (
     <div className="home-body">
       {/* 1) MENU PRINCIPAL EN BIAIS — GRAVURE TOPO (hauteurs strictement fixes) */}
@@ -673,47 +730,8 @@ export const HomeView: React.FC<Props> = ({
               </button>
             </div>
 
-            {/* 5. GPS — CARTE DÉPLIÉE (version statique calme, cohérente avec Lieu de Bivouac) */}
-            <button
-              type="button"
-              className="terrain-gps-btn"
-              data-module="gps-prep"
-              onClick={() => onNavigate('map')}
-            >
-              <span className="terrain-gps-box">
-                <svg className="terrain-shape-svg" viewBox="0 0 360 76" aria-hidden="true">
-                  <ellipse cx="180" cy="71" rx="164" ry="4" fill="var(--tr-shadow)" opacity="0.55" />
-                  <path
-                    d="M 10 12 L 92 7 L 298 12 L 348 8 Q 354 8 354 15 L 354 61 Q 354 67 348 67 L 298 70 L 92 65 L 10 69 Q 6 69 6 63 L 6 17 Q 6 12 10 12 Z"
-                    fill="var(--tr-gps-fill)"
-                    stroke="var(--tr-gps-stroke)"
-                    strokeWidth="2.6"
-                    strokeLinejoin="round"
-                  />
-                  <line x1="92" y1="8" x2="92" y2="65" stroke="var(--tr-gps-fold)" strokeWidth="1.8" />
-                  <line x1="298" y1="12" x2="298" y2="70" stroke="var(--tr-gps-fold)" strokeWidth="1.8" />
-                  <path d="M 11 58 Q 30 41 50 49 T 88 33" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
-                  <path d="M 11 45 Q 34 25 56 35 T 88 19" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
-                  <path d="M 19 55 C 33 52, 39 35, 52 35 C 64 35, 70 47, 82 42" fill="none" stroke="var(--tr-gps-route)" strokeWidth="2.4" strokeDasharray="4 3.5" strokeLinecap="round" />
-                  <circle cx="19" cy="55" r="3.8" fill="var(--tr-gps-start)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
-                  <circle cx="82" cy="42" r="3.8" fill="var(--tr-gps-route)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
-                  <path
-                    d="M 50 13 C 42.5 13, 38 18.5, 38 25 C 38 33.5, 50 43, 50 43 C 50 43, 62 33.5, 62 25 C 62 18.5, 57.5 13, 50 13 Z"
-                    fill="var(--tr-gps-pin-fill)"
-                    stroke="var(--tr-gps-stroke)"
-                    strokeWidth="2.2"
-                  />
-                  <circle cx="50" cy="24.5" r="4.2" fill="var(--tr-gps-stroke)" />
-                </svg>
-                <span className="terrain-gps-content">
-                  <span className="terrain-gps-text">
-                    <span className="terrain-gps-title">GPS — Carte Topo &amp; Repères</span>
-                    <span className="terrain-gps-sub">Carte hors ligne • Poser &amp; partager un repère</span>
-                  </span>
-                  <span className="prep-gps-chevron" aria-hidden="true">›</span>
-                </span>
-              </span>
-            </button>
+            {/* 5. GPS — CARTE DÉPLIÉE (identique et animée entre Préparation et Lieu de Bivouac) */}
+            {gpsBanner}
           </div>
         </div>
       )}
@@ -1013,60 +1031,7 @@ export const HomeView: React.FC<Props> = ({
             </div>
 
             {/* 5. GPS — CARTE DÉPLIÉE (pleine largeur sous la grille 2x2) */}
-            <button
-              type="button"
-              className="terrain-gps-btn"
-              data-module="gps"
-              onClick={() => onNavigate('map')}
-            >
-              <span className="terrain-gps-box">
-                <svg className="terrain-shape-svg" viewBox="0 0 360 76" aria-hidden="true">
-                  <ellipse cx="180" cy="71" rx="164" ry="4" fill="var(--tr-shadow)" opacity="0.55" />
-                  <path
-                    d="M 10 12 L 92 7 L 298 12 L 348 8 Q 354 8 354 15 L 354 61 Q 354 67 348 67 L 298 70 L 92 65 L 10 69 Q 6 69 6 63 L 6 17 Q 6 12 10 12 Z"
-                    fill="var(--tr-gps-fill)"
-                    stroke="var(--tr-gps-stroke)"
-                    strokeWidth="2.6"
-                    strokeLinejoin="round"
-                  />
-                  <line x1="92" y1="8" x2="92" y2="65" stroke="var(--tr-gps-fold)" strokeWidth="1.8" />
-                  <line x1="298" y1="12" x2="298" y2="70" stroke="var(--tr-gps-fold)" strokeWidth="1.8" />
-
-                  {/* Volet gauche illustré */}
-                  <path d="M 11 58 Q 30 41 50 49 T 88 33" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
-                  <path d="M 11 45 Q 34 25 56 35 T 88 19" fill="none" stroke="var(--tr-gps-contour)" strokeWidth="2" />
-                  <path
-                    className="tr-anim-gps-route"
-                    d="M 19 55 C 33 52, 39 35, 52 35 C 64 35, 70 47, 82 42"
-                    fill="none"
-                    stroke="var(--tr-gps-route)"
-                    strokeWidth="2.4"
-                    strokeDasharray="4 3.5"
-                    strokeLinecap="round"
-                  />
-                  <circle className="tr-anim-gps-pulse" cx="82" cy="42" r="4.5" fill="none" stroke="var(--tr-gps-route)" strokeWidth="1.8" />
-                  <circle cx="19" cy="55" r="3.8" fill="var(--tr-gps-start)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
-                  <circle cx="82" cy="42" r="3.8" fill="var(--tr-gps-route)" stroke="var(--tr-gps-fill)" strokeWidth="1.5" />
-                  <ellipse className="tr-anim-gps-pin-shadow" cx="50" cy="43.5" rx="6.5" ry="2.1" fill="var(--tr-shadow)" opacity="0.7" />
-                  <g className="tr-anim-gps-pin">
-                    <path
-                      d="M 50 13 C 42.5 13, 38 18.5, 38 25 C 38 33.5, 50 43, 50 43 C 50 43, 62 33.5, 62 25 C 62 18.5, 57.5 13, 50 13 Z"
-                      fill="var(--tr-gps-pin-fill)"
-                      stroke="var(--tr-gps-stroke)"
-                      strokeWidth="2.2"
-                    />
-                    <circle cx="50" cy="24.5" r="4.2" fill="var(--tr-gps-stroke)" />
-                  </g>
-                </svg>
-                <span className="terrain-gps-content">
-                  <span className="terrain-gps-text">
-                    <span className="terrain-gps-title">GPS — Carte Topo &amp; Repères</span>
-                    <span className="terrain-gps-sub">Camp / voiture / eau • Hors ligne</span>
-                  </span>
-                  <span className="terrain-gps-sos">SOS</span>
-                </span>
-              </span>
-            </button>
+            {gpsBanner}
           </div>
         </div>
       )}
