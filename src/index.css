@@ -2370,6 +2370,10 @@ html.ios-standalone select {
   --tr-eau-wave: #85B8E6;
   --tr-eau-wave-back: #A9D0F2;
   --tr-eau-title: #17395C;
+  --tr-kit-fill: #FFF8F5;
+  --tr-kit-stroke: #B9382C;
+  --tr-kit-cross: #C93529;
+  --tr-kit-handle: #9A2B21;
 
   --tr-noeuds-fill: #F9F2E6;
   --tr-noeuds-stroke: #8C531E;
@@ -2434,6 +2438,10 @@ html.ios-standalone select {
   --tr-eau-wave: #255a7c;
   --tr-eau-wave-back: #1d4966;
   --tr-eau-title: #e0f2fe;
+  --tr-kit-fill: #3d1d24;
+  --tr-kit-stroke: #fb7185;
+  --tr-kit-cross: #fda4af;
+  --tr-kit-handle: #fb7185;
 
   --tr-noeuds-fill: #243828;
   --tr-noeuds-stroke: #d8c274;
@@ -2498,6 +2506,10 @@ html.ios-standalone select {
   --tr-eau-wave: #450d0d;
   --tr-eau-wave-back: #2c0808;
   --tr-eau-title: #fca5a5;
+  --tr-kit-fill: #1c0404;
+  --tr-kit-stroke: #ef4444;
+  --tr-kit-cross: #fca5a5;
+  --tr-kit-handle: #dc2626;
 
   --tr-noeuds-fill: #160404;
   --tr-noeuds-stroke: #dc2626;
@@ -2701,7 +2713,7 @@ html.ios-standalone select {
 }
 
 .terrain-shape-content--eau {
-  padding: 34% 16% 16% 16%;
+  padding: 26% 36% 20% 10%;
 }
 
 .terrain-shape-content--noeuds {
@@ -2720,7 +2732,17 @@ html.ios-standalone select {
 
 .terrain-title--tente  { color: var(--tr-tente-title); font-size: clamp(11.5px, 9.5cqw, 17px); }
 .terrain-title--feu    { color: var(--tr-feu-title); font-size: clamp(14px, 13.5cqw, 22px); }
-.terrain-title--eau    { color: var(--tr-eau-title); font-size: clamp(14px, 13.5cqw, 22px); }
+.terrain-title--eau    { color: var(--tr-eau-title); font-size: clamp(13px, 11.8cqw, 19px); }
+.terrain-sub--eau {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(8.5px, 7.2cqw, 12px);
+  font-weight: 800;
+  line-height: 1.08;
+  color: var(--tr-kit-cross);
+  margin-top: 1px;
+  white-space: nowrap;
+}
 .terrain-title--noeuds { color: var(--tr-noeuds-title); font-size: clamp(13.5px, 12cqw, 20px); }
 
 /* --- Zone 5 : Bandeau bas GPS "Carte dépliée" --- */
@@ -2885,17 +2907,23 @@ html.ios-standalone select {
   animation: trEmberRiseHighR 3.3s ease-out 0.3s infinite;
 }
 
-/* 3. Eau — micro-flottement + vague sans couture + reflet */
+/* 3. Eau & Secours — micro-flottement goutte + vague + pulsation douce croix secours */
 .tr-anim-eau-drop {
   transform-box: view-box;
-  transform-origin: 87.5px 62px;
+  transform-origin: 68px 62px;
   animation: trEauBob 3.1s ease-in-out infinite;
 }
 
 .tr-anim-eau-shadow {
   transform-box: view-box;
-  transform-origin: 87.5px 117px;
+  transform-origin: 68px 117px;
   animation: trEauShadow 3.1s ease-in-out infinite;
+}
+
+.tr-anim-kit-cross {
+  transform-box: view-box;
+  transform-origin: 134px 90px;
+  animation: trKitCrossPulse 2.8s ease-in-out infinite;
 }
 
 .tr-anim-eau-wave {
@@ -3039,6 +3067,14 @@ html.ios-standalone select {
   50% { opacity: 1; transform: translateY(-2px); }
 }
 
+@keyframes trKitCrossPulse {
+  0%, 100% { transform: scale(1); }
+  18% { transform: scale(1.1); }
+  34% { transform: scale(0.98); }
+  50% { transform: scale(1.06); }
+  68% { transform: scale(1); }
+}
+
 @keyframes trKnotBreathe {
   0%, 100% { transform: scale(1, 1); }
   45% { transform: scale(1.055, 0.945); }
@@ -3091,6 +3127,7 @@ html.ios-standalone select {
   .tr-anim-eau-wave,
   .tr-anim-eau-wave-back,
   .tr-anim-eau-glint,
+  .tr-anim-kit-cross,
   .tr-anim-knot-loop,
   .tr-anim-knot-tip,
   .tr-anim-rope-hi,
@@ -6820,4 +6857,173 @@ html.ios-standalone .checklist-scroll {
     color: #666666;
     break-inside: avoid;
   }
+}
+
+/* =========================================================================
+   PREMIERS SECOURS — LISTE COMPACTE EN ACCORDÉON (WaterView)
+   ========================================================================= */
+.aid-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aid-warn-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--accent-rose-soft);
+  border: 1px solid rgba(190, 18, 60, 0.28);
+  font-size: 0.76rem;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.aid-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aid-acc-item {
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-left-width: 3.5px;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.aid-acc-item.is-critical { border-left-color: var(--accent-rose); }
+.aid-acc-item.is-high     { border-left-color: var(--accent-amber); }
+.aid-acc-item.is-moderate { border-left-color: var(--accent-emerald); }
+
+.aid-acc-item.is-open {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.aid-acc-item.is-open.is-critical { border-left-color: var(--accent-rose); }
+.aid-acc-item.is-open.is-high     { border-left-color: var(--accent-amber); }
+.aid-acc-item.is-open.is-moderate { border-left-color: var(--accent-emerald); }
+
+.aid-acc-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.aid-acc-head:active {
+  background: var(--bg-card-hover);
+}
+
+.aid-acc-emoji {
+  font-size: 1.05rem;
+  line-height: 1;
+  flex-shrink: 0;
+  width: 22px;
+  text-align: center;
+}
+
+.aid-acc-titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.aid-acc-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.18;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aid-acc-context {
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aid-acc-badge {
+  flex-shrink: 0;
+  font-size: 0.64rem;
+  padding: 2px 6px;
+}
+
+.aid-acc-chevron {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.aid-acc-item.is-open .aid-acc-chevron {
+  transform: rotate(180deg);
+  color: var(--accent-amber);
+}
+
+.aid-acc-body {
+  padding: 2px 11px 11px 11px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg-base);
+}
+
+.aid-steps {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.82rem;
+  line-height: 1.42;
+  color: var(--text-primary);
+}
+
+.aid-avoid-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--accent-amber-soft);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.77rem;
+  line-height: 1.38;
+  color: var(--text-primary);
+}
+
+.aid-call-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--accent-rose-soft);
+  border: 1px solid rgba(190, 18, 60, 0.25);
+  font-size: 0.77rem;
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--text-primary);
 }

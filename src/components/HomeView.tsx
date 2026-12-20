@@ -871,7 +871,7 @@ export const HomeView: React.FC<Props> = ({
                 </span>
               </button>
 
-              {/* 3. EAU */}
+              {/* 3. EAU & SECOURS (Goutte animée + petite trousse de secours) */}
               <button
                 type="button"
                 className="terrain-shape-btn"
@@ -882,21 +882,32 @@ export const HomeView: React.FC<Props> = ({
                   <svg className="terrain-shape-svg" viewBox="0 0 175 126" aria-hidden="true">
                     <defs>
                       <clipPath id="tr-eau-drop-clip">
-                        <path d="M87.5 8 C110 34, 142 57, 142 82 C142 103, 118 115, 87.5 115 C57 115, 33 103, 33 82 C33 57, 65 34, 87.5 8 Z" />
+                        <path d="M68 8 C89 34, 118 57, 118 82 C118 103, 96 115, 68 115 C40 115, 18 103, 18 82 C18 57, 47 34, 68 8 Z" />
                       </clipPath>
                     </defs>
+                    {/* Ombre sol goutte + trousse */}
                     <ellipse
                       className="tr-anim-eau-shadow"
-                      cx="87.5"
+                      cx="68"
                       cy="117"
-                      rx="46"
-                      ry="5.5"
+                      rx="42"
+                      ry="5"
                       fill="var(--tr-eau-shadow)"
                       opacity="0.7"
                     />
+                    <ellipse
+                      cx="134"
+                      cy="116"
+                      rx="26"
+                      ry="4.2"
+                      fill="var(--tr-shadow)"
+                      opacity="0.55"
+                    />
+
+                    {/* Goutte d'eau animée */}
                     <g className="tr-anim-eau-drop">
                       <path
-                        d="M87.5 8 C110 34, 142 57, 142 82 C142 103, 118 115, 87.5 115 C57 115, 33 103, 33 82 C33 57, 65 34, 87.5 8 Z"
+                        d="M68 8 C89 34, 118 57, 118 82 C118 103, 96 115, 68 115 C40 115, 18 103, 18 82 C18 57, 47 34, 68 8 Z"
                         fill="var(--tr-eau-fill)"
                       />
                       <g clipPath="url(#tr-eau-drop-clip)">
@@ -914,7 +925,7 @@ export const HomeView: React.FC<Props> = ({
                         />
                       </g>
                       <path
-                        d="M87.5 8 C110 34, 142 57, 142 82 C142 103, 118 115, 87.5 115 C57 115, 33 103, 33 82 C33 57, 65 34, 87.5 8 Z"
+                        d="M68 8 C89 34, 118 57, 118 82 C118 103, 96 115, 68 115 C40 115, 18 103, 18 82 C18 57, 47 34, 68 8 Z"
                         fill="none"
                         stroke="var(--tr-eau-stroke)"
                         strokeWidth="3"
@@ -922,17 +933,57 @@ export const HomeView: React.FC<Props> = ({
                       />
                       <path
                         className="tr-anim-eau-glint"
-                        d="M52 72 C52 57, 64 42, 74 30"
+                        d="M36 72 C36 57, 47 42, 56 30"
                         fill="none"
                         stroke="var(--tr-eau-glint)"
-                        strokeWidth="4"
+                        strokeWidth="3.8"
                         strokeLinecap="round"
                         opacity="0.85"
                       />
                     </g>
+
+                    {/* Petite trousse de premiers secours accolée en bas à droite */}
+                    <g className="tr-anim-kit">
+                      {/* Poignée de la trousse */}
+                      <path
+                        d="M123 64 L123 58 Q123 53 128 53 L140 53 Q145 53 145 58 L145 64"
+                        fill="none"
+                        stroke="var(--tr-kit-handle)"
+                        strokeWidth="3.2"
+                        strokeLinecap="round"
+                      />
+                      {/* Corps de la trousse */}
+                      <rect
+                        x="106"
+                        y="63"
+                        width="56"
+                        height="50"
+                        rx="11"
+                        fill="var(--tr-kit-fill)"
+                        stroke="var(--tr-kit-stroke)"
+                        strokeWidth="2.8"
+                      />
+                      {/* Fermoir discret en haut */}
+                      <line
+                        x1="115"
+                        y1="72"
+                        x2="153"
+                        y2="72"
+                        stroke="var(--tr-kit-stroke)"
+                        strokeWidth="1.4"
+                        opacity="0.28"
+                        strokeLinecap="round"
+                      />
+                      {/* Croix médicale */}
+                      <g className="tr-anim-kit-cross">
+                        <rect x="130" y="78" width="8" height="24" rx="2.4" fill="var(--tr-kit-cross)" />
+                        <rect x="122" y="86" width="24" height="8" rx="2.4" fill="var(--tr-kit-cross)" />
+                      </g>
+                    </g>
                   </svg>
                   <span className="terrain-shape-content terrain-shape-content--eau">
                     <span className="terrain-title terrain-title--eau">Eau</span>
+                    <span className="terrain-sub--eau">&amp; Secours</span>
                   </span>
                 </span>
               </button>

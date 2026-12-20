@@ -1,5 +1,12 @@
-import React, { useState } from 'react';
-import { AlertOctagon, Droplets, HeartPulse, PhoneCall } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  ChevronDown,
+  Droplets,
+  PhoneCall,
+  ShieldAlert
+} from 'lucide-react';
+import { FIRST_AID_CASES, FirstAidLevel } from '../data/firstAid';
 import { BivouacEnv } from '../types';
 
 const WATER_METHODS = [
@@ -23,40 +30,11 @@ const WATER_METHODS = [
   }
 ];
 
-const FIRST_AID_CARDS = [
-  {
-    title: 'Coupure franche (couteau / hachette)',
-    urgency: 'Urgence haute',
-    level: 'high' as const,
-    steps: [
-      'Comprime immédiatement la plaie avec une compresse ou un tissu propre (pression ferme 5–10 min).',
-      'Surélève le membre blessé au-dessus du cœur.',
-      'Si le sang imbibe : ne retire PAS la 1re compresse, ajoute-en par-dessus.',
-      'Nettoie à l’eau potable une fois le saignement maîtrisé, puis rapproche les berges avec des Steri-Strips.'
-    ]
-  },
-  {
-    title: 'Hypothermie (frissons, confusion, maladresse)',
-    urgency: 'Urgence vitale',
-    level: 'critical' as const,
-    steps: [
-      'Mettre immédiatement à l’abri du vent et isoler du sol.',
-      'Retirer les vêtements mouillés et enfiler des couches sèches + duvet + bonnet.',
-      'Réchauffer progressivement (boisson chaude sucrée si conscient, bouillotte tiède sous les aisselles).',
-      'Ne JAMAIS frictionner vigoureusement ni donner d’alcool.'
-    ]
-  },
-  {
-    title: 'Morsure de tique',
-    urgency: 'À surveiller',
-    level: 'moderate' as const,
-    steps: [
-      'Retire-la au plus vite avec un tire-tique (tourner doucement sans tirer d’un coup sec).',
-      'Ne mets JAMAIS d’éther, d’huile ou d’alcool avant retrait (fait régurgiter la bactérie).',
-      'Désinfecte après retrait et surveille la zone pendant 30 jours (rougeur en anneau → médecin).'
-    ]
-  }
-];
+const LEVEL_BADGE: Record<FirstAidLevel, string> = {
+  critical: 'badge-rose',
+  high: 'badge-amber',
+  moderate: 'badge-emerald'
+};
 
 interface Props {
   bivEnv: BivouacEnv;
@@ -64,6 +42,24 @@ interface Props {
 
 export const WaterView: React.FC<Props> = ({ bivEnv }) => {
   const [subTab, setSubTab] = useState<'water' | 'aid'>('water');
+  const [openAidId, setOpenAidId] = useState<string | null>(null);
+
+  // Replier la fiche ouverte dès qu'on clique ailleurs hors des fiches secours
+  useEffect(() => {
+    if (subTab !== 'aid' || !openAidId) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('[data-aid-card]')) {
+        setOpenAidId(null);
+      }
+    };
+    document.addEventListener('click', handleOutsideClick);
+    return () => document.removeEventListener('click', handleOutsideClick);
+  }, [subTab, openAidId]);
+
+  const handleToggleAid = (id: string) => {
+    setOpenAidId((prev) => (prev === id ? null : id));
+  };
 
   return (
     <div className="page-scroll">
@@ -75,16 +71,27 @@ export const WaterView: React.FC<Props> = ({ bivEnv }) => {
           </span>
         </div>
         <p className="page-desc">
-          Trouver, filtrer et purifier ton eau sur le terrain + réflexes vitaux hors réseau.
+          Trouver, filtrer et purifier ton eau sur le terrain + {FIRST_AID_CASES.length} fiches réflexes secours hors réseau.
         </p>
       </div>
 
       <div className="segmented">
-        <button className={`seg-btn ${subTab === 'water' ? 'active' : ''}`} onClick={() => setSubTab('water')}>
+        <button
+          type="button"
+          className={`seg-btn ${subTab === 'water' ? 'active' : ''}`}
+          onClick={() => {
+            setSubTab('water');
+            setOpenAidId(null);
+          }}
+        >
           💧 Eau &amp; Purification
         </button>
-        <button className={`seg-btn ${subTab === 'aid' ? 'active' : ''}`} onClick={() => setSubTab('aid')}>
-          🩹 Secours &amp; S.T.O.P.
+        <button
+          type="button"
+          className={`seg-btn ${subTab === 'aid' ? 'active' : ''}`}
+          onClick={() => setSubTab('aid')}
+        >
+          🩹 Premiers Secours ({FIRST_AID_CASES.length})
         </button>
       </div>
 
@@ -118,59 +125,69 @@ export const WaterView: React.FC<Props> = ({ bivEnv }) => {
       )}
 
       {subTab === 'aid' && (
-        <div className="flex-list" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div className="warn-box" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <PhoneCall size={20} color="var(--accent-rose)" style={{ flexShrink: 0 }} />
-            <div>
-              <strong>Urgence Europe : 112</strong> (fonctionne même sans carte SIM dès qu’un réseau quelconque passe) • SMS urgence France : <strong>114</strong>.
-            </div>
+        <div className="aid-section">
+          <div className="aid-warn-strip">
+            <PhoneCall size={15} color="var(--accent-rose)" style={{ flexShrink: 0 }} />
+            <span>
+              <strong>112</strong> Urgence Europe (même sans SIM) · <strong>114</strong> SMS · Touche un cas pour le déplier
+            </span>
           </div>
 
-          <div className="card">
-            <h3 style={{ margin: '0 0 8px', fontSize: '0.98rem', display: 'flex', alignItems: 'center', gap: 7 }}>
-              <AlertOctagon size={17} color="var(--accent-amber)" />
-              Perdu ? Applique la règle S.T.O.P.
-            </h3>
-            <div className="grid-2" style={{ gap: 8 }}>
-              {[
-                ['S — Stop', 'Arrête-toi net. Ne marche jamais dans la panique.'],
-                ['T — Think', 'Respire, évalue l’heure avant la nuit, l’eau et la météo.'],
-                ['O — Observe', 'Regarde autour : sentier, rivière, abri, signal GPS.'],
-                ['P — Plan', 'Décide calmement : rebrousser chemin ou installer un bivouac sûr.']
-              ].map(([k, v]) => (
-                <div key={k} style={{ background: 'var(--bg-base)', padding: 10, borderRadius: 10 }}>
-                  <div style={{ fontWeight: 800, color: 'var(--accent-amber)', fontSize: '0.86rem' }}>{k}</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 2 }}>{v}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {FIRST_AID_CARDS.map((card) => (
-            <div key={card.title} className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 6 }}>
-                <strong style={{ fontSize: '0.94rem', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <HeartPulse size={16} color="var(--accent-rose)" /> {card.title}
-                </strong>
-                <span
-                  className={`badge ${
-                    card.level === 'critical'
-                      ? 'badge-rose'
-                      : card.level === 'high'
-                        ? 'badge-amber'
-                        : 'badge-emerald'
-                  }`}
+          <div className="aid-list">
+            {FIRST_AID_CASES.map((item) => {
+              const isOpen = openAidId === item.id;
+              return (
+                <div
+                  key={item.id}
+                  data-aid-card={item.id}
+                  className={`aid-acc-item is-${item.level} ${isOpen ? 'is-open' : ''}`}
                 >
-                  {card.urgency}
-                </span>
-              </div>
-              <ol style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 5, fontSize: '0.85rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
-                {card.steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
-            </div>
-          ))}
+                  <button
+                    type="button"
+                    className="aid-acc-head"
+                    aria-expanded={isOpen}
+                    onClick={() => handleToggleAid(item.id)}
+                  >
+                    <span className="aid-acc-emoji" aria-hidden="true">
+                      {item.emoji}
+                    </span>
+                    <span className="aid-acc-titles">
+                      <span className="aid-acc-title">{item.title}</span>
+                      <span className="aid-acc-context">{item.context}</span>
+                    </span>
+                    <span className={`badge aid-acc-badge ${LEVEL_BADGE[item.level]}`}>
+                      {item.urgency}
+                    </span>
+                    <ChevronDown size={16} className="aid-acc-chevron" aria-hidden="true" />
+                  </button>
+
+                  {isOpen && (
+                    <div className="aid-acc-body">
+                      <ol className="aid-steps">
+                        {item.steps.map((step, idx) => (
+                          <li key={idx}>{step}</li>
+                        ))}
+                      </ol>
+
+                      <div className="aid-avoid-box">
+                        <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: 1 }} />
+                        <span>
+                          <strong>À éviter :</strong> {item.avoid}
+                        </span>
+                      </div>
+
+                      {item.call112 && (
+                        <div className="aid-call-box">
+                          <ShieldAlert size={14} style={{ flexShrink: 0, marginTop: 1 }} />
+                          <span>{item.call112}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
