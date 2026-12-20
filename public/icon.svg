@@ -1,11 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0e1410"/>
-  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#3c5240" stroke-width="8"/>
-  <!-- Pine tree silhouette -->
-  <path d="M256 84 L160 220 L205 220 L132 328 L192 328 L116 416 L396 416 L320 328 L380 328 L307 220 L352 220 Z" fill="#2f5d3e"/>
-  <rect x="240" y="408" width="32" height="40" rx="6" fill="#8b5a2b"/>
-  <!-- Warm campfire ember / rope accent -->
-  <circle cx="256" cy="348" r="34" fill="#0e1410"/>
-  <path d="M256 318 C272 336 278 350 272 364 C267 374 245 374 240 364 C234 350 240 336 256 318 Z" fill="#f59e0b"/>
-  <path d="M256 338 C264 348 265 356 261 363 C258 368 254 368 251 363 C247 356 248 348 256 338 Z" fill="#fef08a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7B31C"/>
+      <stop offset="100%" stop-color="#E6920A"/>
+    </linearGradient>
+    <linearGradient id="ember" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#E6360A"/>
+      <stop offset="65%" stop-color="#F55E0A"/>
+      <stop offset="100%" stop-color="#FF8C14"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#FFE052"/>
+      <stop offset="100%" stop-color="#F7B31C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g fill="#17211C">
+    <polygon points="512,304 788,764 236,764"/>
+    <polygon points="484,350 546,248 568,262 512,354"/>
+    <polygon points="540,350 478,248 456,262 512,354"/>
+  </g>
+  <path d="M 512 768 C 432 768, 398 712, 404 648 C 410 594, 452 564, 474 516 C 484 492, 484 464, 478 446 C 532 472, 570 524, 566 584 C 578 572, 590 554, 594 532 C 620 570, 628 618, 618 670 C 608 730, 568 768, 512 768 Z" fill="url(#ember)"/>
+  <path d="M 512 768 C 470 768, 450 736, 456 696 C 462 660, 492 634, 508 594 C 528 626, 550 654, 556 692 C 562 734, 544 768, 512 768 Z" fill="url(#core)"/>
 </svg>

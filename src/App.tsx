@@ -602,7 +602,7 @@ export const App: React.FC = () => {
             </button>
           ) : (
             <img
-              src={`${baseUrl}logo-header.png`}
+              src={`${baseUrl}logo-header.png?v=2`}
               alt="Logo"
               className="app-header-logo"
             />
