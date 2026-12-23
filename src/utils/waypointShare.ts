@@ -6,8 +6,14 @@ const RECEIVED_SIDS_STORAGE_KEY = 'sylva_received_share_sids_v1';
 
 // Alphabet sans caractères ambigus (pas de 0/O ni 1/I/L) pour dictée facile sur le terrain
 const SHARE_ID_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const NTFY_BASE_URL = 'https://ntfy.sh';
-const NTFY_TOPIC_PREFIX = 'sylva-bb-wp-v1-';
+
+// Relais autonome 12 h (Google Apps Script Web App — sans dépendance ntfy.sh, 100 % compatible CORS)
+// Peut aussi être surchargé au build via VITE_SHARE_RELAY_URL.
+export const SHARE_RELAY_URL: string =
+  (import.meta.env.VITE_SHARE_RELAY_URL as string | undefined)?.trim() ||
+  'https://script.google.com/macros/s/AKfycbykMQTDUCP7PvwKvaMZXoe9QwXXXzTzJ3B5qHYrmNa-gqxx9nU-B6wfDdK3sLq0cQUW/exec';
+
+const POLL_INTERVAL_MS = 12000;
 
 const VALID_WP_TYPES: Waypoint['type'][] = ['camp', 'car', 'water', 'shelter', 'poi'];
 
@@ -188,10 +194,6 @@ function validatePayload(raw: unknown): SharedWaypointPayload | null {
   return { v: 1, sid, name, type, lat, lng, from, sentAt };
 }
 
-function topicForShareId(normalizedId: string): string {
-  return `${NTFY_TOPIC_PREFIX}${normalizedId.replace('-', '')}`;
-}
-
 export async function sendWaypointToPeerId(
   wp: Waypoint,
   rawTargetId: string,
@@ -218,23 +220,33 @@ export async function sendWaypointToPeerId(
   };
 
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 10000);
+  const timer = window.setTimeout(() => controller.abort(), 15000);
 
   try {
-    const res = await fetch(`${NTFY_BASE_URL}/${topicForShareId(targetId)}`, {
+    // Content-Type text/plain = requête CORS simple (sans préflight OPTIONS) compatible Google Apps Script
+    const res = await fetch(SHARE_RELAY_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'text/plain; charset=utf-8'
       },
-      body: JSON.stringify(payload),
+      redirect: 'follow',
+      body: JSON.stringify({ targetId, payload }),
       signal: controller.signal
     });
 
-    if (res.status === 429) {
+    let data: { ok?: boolean; status?: number; error?: string } | null = null;
+    try {
+      data = (await res.json()) as { ok?: boolean; status?: number; error?: string };
+    } catch {
+      data = null;
+    }
+
+    if (res.status === 429 || data?.status === 429) {
       return { ok: false, error: 'Trop d’envois rapprochés. Réessaie dans quelques instants.' };
     }
-    if (!res.ok) {
-      return { ok: false, error: `Le relais n’a pas répondu (HTTP ${res.status}).` };
+    if (!res.ok || !data?.ok) {
+      const detail = data?.error ? ` (${data.error})` : ` (HTTP ${res.status})`;
+      return { ok: false, error: `Le relais n’a pas répondu${detail}.` };
     }
 
     return { ok: true, targetId, sid };
@@ -248,15 +260,33 @@ export async function sendWaypointToPeerId(
   }
 }
 
-function parseNtfyEnvelope(line: string): SharedWaypointPayload | null {
-  try {
-    const envelope = JSON.parse(line) as { event?: string; message?: string };
-    if (envelope.event !== 'message' || typeof envelope.message !== 'string') return null;
-    const inner = JSON.parse(envelope.message);
-    return validatePayload(inner);
-  } catch {
-    return null;
+async function fetchRelayWaypoints(
+  normalizedId: string,
+  signal?: AbortSignal
+): Promise<{ ok: boolean; items: SharedWaypointPayload[] }> {
+  const url = `${SHARE_RELAY_URL}?id=${encodeURIComponent(normalizedId)}&_t=${Date.now()}`;
+  const res = await fetch(url, {
+    method: 'GET',
+    redirect: 'follow',
+    cache: 'no-store',
+    signal
+  });
+  if (!res.ok) return { ok: false, items: [] };
+
+  const data = (await res.json()) as { ok?: boolean; items?: unknown[] };
+  if (!data?.ok || !Array.isArray(data.items)) {
+    return { ok: false, items: [] };
   }
+
+  const received: SharedWaypointPayload[] = [];
+  for (const raw of data.items) {
+    const payload = validatePayload(raw);
+    if (!payload) continue;
+    if (hasReceivedShare(payload.sid)) continue;
+    markShareReceived(payload.sid);
+    received.push(payload);
+  }
+  return { ok: true, items: received };
 }
 
 export async function pollSharedWaypoints(myDeviceId: string): Promise<SharedWaypointPayload[]> {
@@ -264,27 +294,11 @@ export async function pollSharedWaypoints(myDeviceId: string): Promise<SharedWay
   if (!norm || !navigator.onLine) return [];
 
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), 9000);
+  const timer = window.setTimeout(() => controller.abort(), 12000);
 
   try {
-    const res = await fetch(`${NTFY_BASE_URL}/${topicForShareId(norm)}/json?poll=1&since=12h`, {
-      cache: 'no-store',
-      signal: controller.signal
-    });
-    if (!res.ok) return [];
-    const text = await res.text();
-    const received: SharedWaypointPayload[] = [];
-
-    for (const line of text.split('\n')) {
-      const trimmed = line.trim();
-      if (!trimmed) continue;
-      const payload = parseNtfyEnvelope(trimmed);
-      if (!payload) continue;
-      if (hasReceivedShare(payload.sid)) continue;
-      markShareReceived(payload.sid);
-      received.push(payload);
-    }
-    return received;
+    const { items } = await fetchRelayWaypoints(norm, controller.signal);
+    return items;
   } catch {
     return [];
   } finally {
@@ -298,33 +312,70 @@ export function subscribeSharedWaypoints(
   onStatus?: (status: 'connecting' | 'connected' | 'offline') => void
 ): () => void {
   const norm = normalizeShareId(myDeviceId);
-  if (!norm || !navigator.onLine || typeof EventSource === 'undefined') {
+  if (!norm || !navigator.onLine) {
     onStatus?.('offline');
     return () => undefined;
   }
 
+  let stopped = false;
+  let inFlight = false;
+  let activeController: AbortController | null = null;
+
   onStatus?.('connecting');
-  const url = `${NTFY_BASE_URL}/${topicForShareId(norm)}/sse?since=12h`;
-  const es = new EventSource(url);
 
-  es.onopen = () => {
-    onStatus?.('connected');
+  const runCheck = async () => {
+    if (stopped || inFlight) return;
+    if (!navigator.onLine) {
+      onStatus?.('offline');
+      return;
+    }
+
+    inFlight = true;
+    const controller = new AbortController();
+    activeController = controller;
+    const timer = window.setTimeout(() => controller.abort(), 12000);
+
+    try {
+      const { ok, items } = await fetchRelayWaypoints(norm, controller.signal);
+      if (stopped) return;
+      onStatus?.(ok ? 'connected' : navigator.onLine ? 'connecting' : 'offline');
+      for (const payload of items) {
+        if (stopped) break;
+        onReceive(payload);
+      }
+    } catch {
+      if (!stopped) {
+        onStatus?.(navigator.onLine ? 'connecting' : 'offline');
+      }
+    } finally {
+      window.clearTimeout(timer);
+      if (activeController === controller) {
+        activeController = null;
+      }
+      inFlight = false;
+    }
   };
 
-  es.onmessage = (event) => {
-    const payload = parseNtfyEnvelope(event.data);
-    if (!payload) return;
-    if (hasReceivedShare(payload.sid)) return;
-    markShareReceived(payload.sid);
-    onReceive(payload);
-  };
+  void runCheck();
 
-  es.onerror = () => {
-    onStatus?.(navigator.onLine ? 'connecting' : 'offline');
+  const intervalId = window.setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      void runCheck();
+    }
+  }, POLL_INTERVAL_MS);
+
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'visible') {
+      void runCheck();
+    }
   };
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   return () => {
-    es.close();
+    stopped = true;
+    window.clearInterval(intervalId);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    activeController?.abort();
   };
 }
 
