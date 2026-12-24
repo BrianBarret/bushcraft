@@ -608,48 +608,84 @@ export const HomeView: React.FC<Props> = ({
                   <span className="prep-shape-box">
                     {cat.id === 'materiel' && (
                       <svg className="prep-shape-svg" viewBox="0 0 175 132" aria-hidden="true">
-                        <ellipse cx="87.5" cy="124" rx="62" ry="5" fill="var(--pr-shadow)" opacity="0.52" />
-                        <path d="M72 22 Q87.5 5 103 22" fill="none" stroke="var(--pr-mat-stroke)" strokeWidth="4.8" strokeLinecap="round" />
-                        <rect x="11" y="64" width="21" height="44" rx="8.5" fill="var(--pr-mat-strap)" stroke="var(--pr-mat-stroke)" strokeWidth="2.4" />
-                        <rect x="143" y="64" width="21" height="44" rx="8.5" fill="var(--pr-mat-strap)" stroke="var(--pr-mat-stroke)" strokeWidth="2.4" />
-                        <rect x="24" y="25" width="127" height="94" rx="22" fill="var(--pr-mat-fill)" stroke="var(--pr-mat-stroke)" strokeWidth="2.8" />
-                        <path d="M25.5 44 Q25.5 26.5 46 26.5 L129 26.5 Q149.5 26.5 149.5 44 L149.5 48 Q87.5 60 25.5 48 Z" fill="var(--pr-mat-flap)" />
-                        <path d="M25 48 Q87.5 60 150 48" fill="none" stroke="var(--pr-mat-stroke)" strokeWidth="2.2" opacity="0.7" />
-                        <rect x="52" y="45" width="8" height="12" rx="3" fill="var(--pr-mat-fill)" stroke="var(--pr-mat-stroke)" strokeWidth="1.8" />
-                        <rect x="115" y="45" width="8" height="12" rx="3" fill="var(--pr-mat-fill)" stroke="var(--pr-mat-stroke)" strokeWidth="1.8" />
-                        <line x1="48" y1="111" x2="127" y2="111" stroke="var(--pr-mat-stroke)" strokeWidth="1.4" opacity="0.18" strokeLinecap="round" />
+                        <ellipse cx="87.5" cy="124" rx="64" ry="4.5" fill="var(--pr-shadow)" opacity="0.58" />
+                        <path
+                          fillRule="evenodd"
+                          d="M66 25 L70 11 L105 11 L109 25 Z M74 23 H101 L99 16 H76 Z"
+                          fill="var(--pr-mat-strap)"
+                          stroke="var(--pr-mat-stroke)"
+                          strokeWidth="2.4"
+                          strokeLinejoin="round"
+                        />
+                        <line x1="72" y1="13.5" x2="103" y2="13.5" stroke="#ffffff" strokeWidth="1.4" opacity="0.34" strokeLinecap="round" />
+                        <rect x="9" y="57" width="20" height="53" rx="4" fill="var(--pr-mat-strap)" stroke="var(--pr-mat-stroke)" strokeWidth="2.6" />
+                        <path d="M9 62 L13 56 L29 56 L29 66 L9 66 Z" fill="var(--pr-mat-flap)" stroke="var(--pr-mat-stroke)" strokeWidth="2.2" strokeLinejoin="round" />
+                        <line x1="12" y1="59" x2="26" y2="59" stroke="#ffffff" strokeWidth="1.2" opacity="0.38" strokeLinecap="round" />
+                        <rect x="146" y="57" width="20" height="53" rx="4" fill="var(--pr-mat-strap)" stroke="var(--pr-mat-stroke)" strokeWidth="2.6" />
+                        <path d="M146 56 L162 56 L166 62 L166 66 L146 66 Z" fill="var(--pr-mat-flap)" stroke="var(--pr-mat-stroke)" strokeWidth="2.2" strokeLinejoin="round" />
+                        <line x1="149" y1="59" x2="163" y2="59" stroke="#ffffff" strokeWidth="1.2" opacity="0.38" strokeLinecap="round" />
+                        <rect x="25" y="23" width="125" height="96" rx="7" fill="var(--pr-mat-fill)" stroke="var(--pr-mat-stroke)" strokeWidth="3" />
+                        <path d="M26.5 48 L37 56 L138 56 L148.5 48 L148.5 53 L138 61 L37 61 L26.5 53 Z" fill="var(--pr-mat-stroke)" opacity="0.09" />
+                        <path d="M26.5 29 L33 24.5 L33 117.5 L26.5 113 Z" fill="var(--pr-mat-flap)" opacity="0.38" />
+                        <path d="M148.5 29 L142 24.5 L142 117.5 L148.5 113 Z" fill="var(--pr-mat-flap)" opacity="0.38" />
+                        <path d="M26.5 24.5 L148.5 24.5 L148.5 48 L138 56 L37 56 L26.5 48 Z" fill="var(--pr-mat-flap)" stroke="var(--pr-mat-stroke)" strokeWidth="2.4" strokeLinejoin="round" />
+                        <line x1="31" y1="27.5" x2="144" y2="27.5" stroke="#ffffff" strokeWidth="1.8" opacity="0.42" strokeLinecap="round" />
+                        <rect x="52" y="45" width="9" height="15" rx="2" fill="var(--pr-mat-fill)" stroke="var(--pr-mat-stroke)" strokeWidth="2.2" />
+                        <rect x="54.8" y="48.5" width="3.4" height="8" rx="0.8" fill="var(--pr-mat-flap)" opacity="0.65" />
+                        <rect x="114" y="45" width="9" height="15" rx="2" fill="var(--pr-mat-fill)" stroke="var(--pr-mat-stroke)" strokeWidth="2.2" />
+                        <rect x="116.8" y="48.5" width="3.4" height="8" rx="0.8" fill="var(--pr-mat-flap)" opacity="0.65" />
+                        <line x1="44" y1="112" x2="131" y2="112" stroke="var(--pr-mat-stroke)" strokeWidth="1.8" opacity="0.2" strokeLinecap="round" />
                       </svg>
                     )}
 
                     {cat.id === 'vetements' && (
                       <svg className="prep-shape-svg" viewBox="0 0 175 132" aria-hidden="true">
-                        <ellipse cx="87.5" cy="124" rx="58" ry="5" fill="var(--pr-shadow)" opacity="0.52" />
+                        <ellipse cx="87.5" cy="124" rx="56" ry="4.4" fill="var(--pr-shadow)" opacity="0.55" />
                         <path
-                          d="M58 18 L117 18 L134 26 L163 54 L151 74 L140 66 L140 112 Q140 120 131 120 L44 120 Q35 120 35 112 L35 66 L24 74 L12 54 L41 26 Z"
+                          d="M62 17 L113 17 L133 25 L164 52 L149 71 L137 61 L137 119 L38 119 L38 61 L26 71 L11 52 L42 25 Z"
                           fill="var(--pr-vet-fill)"
                           stroke="var(--pr-vet-stroke)"
-                          strokeWidth="2.8"
+                          strokeWidth="3"
                           strokeLinejoin="round"
                         />
-                        <path d="M62 18 Q87.5 36 113 18" fill="var(--pr-vet-shade)" stroke="var(--pr-vet-stroke)" strokeWidth="2.2" strokeLinejoin="round" />
-                        <path d="M40 30 Q38 48 35 66" fill="none" stroke="var(--pr-vet-stroke)" strokeWidth="1.6" opacity="0.28" />
-                        <path d="M135 30 Q137 48 140 66" fill="none" stroke="var(--pr-vet-stroke)" strokeWidth="1.6" opacity="0.28" />
-                        <line x1="87.5" y1="28" x2="87.5" y2="48" stroke="var(--pr-vet-stroke)" strokeWidth="2.2" strokeDasharray="3 2.5" opacity="0.6" />
-                        <circle cx="87.5" cy="48" r="2.2" fill="var(--pr-vet-stroke)" opacity="0.65" />
-                        <line x1="42" y1="112" x2="133" y2="112" stroke="var(--pr-vet-stroke)" strokeWidth="1.5" opacity="0.22" strokeLinecap="round" />
+                        <path d="M39.5 112 L135.5 112 L135.5 117.5 L39.5 117.5 Z" fill="var(--pr-vet-shade)" opacity="0.55" />
+                        <path d="M22.5 66 L14 55 L18 50 L27 61 Z" fill="var(--pr-vet-shade)" opacity="0.5" />
+                        <path d="M152.5 66 L161 55 L157 50 L148 61 Z" fill="var(--pr-vet-shade)" opacity="0.5" />
+                        <path d="M42 25 L38 61" fill="none" stroke="var(--pr-vet-stroke)" strokeWidth="1.8" opacity="0.28" strokeLinecap="round" />
+                        <path d="M133 25 L137 61" fill="none" stroke="var(--pr-vet-stroke)" strokeWidth="1.8" opacity="0.28" strokeLinecap="round" />
+                        <path d="M43 26.5 L61 19" fill="none" stroke="#ffffff" strokeWidth="1.8" opacity="0.4" strokeLinecap="round" />
+                        <path d="M132 26.5 L114 19" fill="none" stroke="#ffffff" strokeWidth="1.8" opacity="0.4" strokeLinecap="round" />
+                        <path d="M62 17 Q87.5 36 113 17 L107 17 Q87.5 29 68 17 Z" fill="var(--pr-vet-shade)" stroke="var(--pr-vet-stroke)" strokeWidth="2.4" strokeLinejoin="round" />
+                        <rect x="82.5" y="25" width="10" height="26" rx="1" fill="var(--pr-vet-fill)" stroke="var(--pr-vet-stroke)" strokeWidth="1.5" opacity="0.72" />
+                        <circle cx="87.5" cy="31.5" r="1.8" fill="var(--pr-vet-stroke)" opacity="0.72" />
+                        <circle cx="87.5" cy="38.5" r="1.8" fill="var(--pr-vet-stroke)" opacity="0.72" />
+                        <circle cx="87.5" cy="45.5" r="1.8" fill="var(--pr-vet-stroke)" opacity="0.72" />
+                        <line x1="40" y1="112" x2="135" y2="112" stroke="var(--pr-vet-stroke)" strokeWidth="1.6" opacity="0.26" strokeLinecap="round" />
                       </svg>
                     )}
 
                     {cat.id === 'alimentation' && (
                       <svg className="prep-shape-svg" viewBox="0 0 175 132" aria-hidden="true">
-                        <ellipse cx="84" cy="124" rx="58" ry="5" fill="var(--pr-shadow)" opacity="0.52" />
-                        <path d="M145 58 L156 58 Q164 58 164 67 L164 85 Q164 94 155 94 L144 94" fill="none" stroke="var(--pr-ali-stroke)" strokeWidth="4.2" strokeLinecap="round" />
-                        <rect x="71" y="13" width="26" height="9.5" rx="4.75" fill="var(--pr-ali-lid)" stroke="var(--pr-ali-stroke)" strokeWidth="2.2" />
-                        <path d="M16 44 Q16 24 48 24 L120 24 Q152 24 152 44 Z" fill="var(--pr-ali-lid)" stroke="var(--pr-ali-stroke)" strokeWidth="2.6" strokeLinejoin="round" />
-                        <path d="M36 33 Q62 28 88 29" fill="none" stroke="#ffffff" strokeWidth="2.6" strokeLinecap="round" opacity="0.32" />
-                        <path d="M20 44 L148 44 L143 103 Q141 120 124 120 L44 120 Q27 120 25 103 Z" fill="var(--pr-ali-fill)" stroke="var(--pr-ali-stroke)" strokeWidth="2.8" strokeLinejoin="round" />
-                        <line x1="21" y1="48" x2="147" y2="48" stroke="var(--pr-ali-stroke)" strokeWidth="1.6" opacity="0.22" />
-                        <path d="M40 111 Q62 106 84 111 T128 111" fill="none" stroke="var(--pr-ali-stroke)" strokeWidth="1.6" opacity="0.26" strokeLinecap="round" />
+                        <ellipse cx="82" cy="124" rx="60" ry="4.5" fill="var(--pr-shadow)" opacity="0.58" />
+                        <path
+                          d="M142 57 H161 Q166 57 166 62 V90 Q166 95 161 95 H142 V87 H156 Q158 87 158 85 V67 Q158 65 156 65 H142 Z"
+                          fill="var(--pr-ali-lid)"
+                          stroke="var(--pr-ali-stroke)"
+                          strokeWidth="2.8"
+                          strokeLinejoin="round"
+                        />
+                        <rect x="73" y="20" width="18" height="7" fill="var(--pr-ali-lid)" stroke="var(--pr-ali-stroke)" strokeWidth="2.2" />
+                        <rect x="65" y="10" width="34" height="11" rx="3" fill="var(--pr-ali-lid)" stroke="var(--pr-ali-stroke)" strokeWidth="2.6" />
+                        <line x1="69" y1="13" x2="95" y2="13" stroke="#ffffff" strokeWidth="1.6" opacity="0.48" strokeLinecap="round" />
+                        <path d="M16 42 L26 26 L138 26 L148 42 Z" fill="var(--pr-ali-lid)" stroke="var(--pr-ali-stroke)" strokeWidth="2.8" strokeLinejoin="round" />
+                        <line x1="29" y1="29.5" x2="135" y2="29.5" stroke="#ffffff" strokeWidth="2" opacity="0.45" strokeLinecap="round" />
+                        <path d="M19 48 L145 48 L142 110 Q141.5 119 132 119 L32 119 Q22.5 119 22 110 Z" fill="var(--pr-ali-fill)" stroke="var(--pr-ali-stroke)" strokeWidth="3" strokeLinejoin="round" />
+                        <rect x="20.5" y="49.5" width="123" height="5.5" fill="var(--pr-ali-lid)" opacity="0.58" />
+                        <path d="M26 55 L32 55 L34 116 L28 116 Z" fill="#ffffff" opacity="0.28" />
+                        <path d="M132 55 L138 55 L136 116 L130 116 Z" fill="var(--pr-ali-lid)" opacity="0.42" />
+                        <rect x="13" y="40" width="138" height="8" rx="3" fill="var(--pr-ali-lid)" stroke="var(--pr-ali-stroke)" strokeWidth="2.6" />
+                        <line x1="17" y1="42.5" x2="147" y2="42.5" stroke="#ffffff" strokeWidth="1.4" opacity="0.42" strokeLinecap="round" />
+                        <path d="M36 111 Q59 107 82 111 T128 111" fill="none" stroke="var(--pr-ali-stroke)" strokeWidth="1.8" opacity="0.26" strokeLinecap="round" />
                       </svg>
                     )}
 
@@ -687,22 +723,23 @@ export const HomeView: React.FC<Props> = ({
               >
                 <span className="prep-shape-box">
                   <svg className="prep-shape-svg" viewBox="0 0 175 132" aria-hidden="true">
-                    <ellipse cx="87.5" cy="125" rx="62" ry="4.6" fill="var(--pr-shadow)" opacity="0.55" />
-                    <rect x="19" y="24" width="137" height="98" rx="14" fill="var(--pr-avp-board-edge)" stroke="var(--pr-avp-stroke)" strokeWidth="2.4" />
-                    <rect x="19" y="19" width="137" height="99" rx="14" fill="var(--pr-avp-board)" stroke="var(--pr-avp-stroke)" strokeWidth="2.6" />
-                    <path d="M30 30 L145 30 L145 98 L131 112 L30 112 Z" fill="var(--pr-avp-sheet)" stroke="var(--pr-avp-stroke)" strokeWidth="1.8" strokeLinejoin="round" />
-                    <path d="M131 112 L131 98 L145 98 Z" fill="var(--pr-avp-fold)" stroke="var(--pr-avp-stroke)" strokeWidth="1.5" strokeLinejoin="round" />
-                    <rect x="57" y="23" width="61" height="10" rx="4" fill="#000000" opacity="0.1" />
-                    <path d="M77 14 A10.5 9.5 0 0 1 98 14" fill="none" stroke="var(--pr-avp-stroke)" strokeWidth="3.2" strokeLinecap="round" />
-                    <rect x="58" y="11" width="59" height="19" rx="6" fill="var(--pr-avp-clip)" stroke="var(--pr-avp-stroke)" strokeWidth="2.2" />
-                    <rect x="64" y="13.5" width="47" height="4.5" rx="2" fill="var(--pr-avp-clip-hi)" opacity="0.72" />
-                    <circle cx="66" cy="21" r="2.2" fill="var(--pr-avp-sheet)" stroke="var(--pr-avp-stroke)" strokeWidth="1.2" />
-                    <circle cx="109" cy="21" r="2.2" fill="var(--pr-avp-sheet)" stroke="var(--pr-avp-stroke)" strokeWidth="1.2" />
+                    <ellipse cx="87.5" cy="125" rx="64" ry="4.5" fill="var(--pr-shadow)" opacity="0.58" />
+                    <rect x="18" y="23" width="139" height="99" rx="7" fill="var(--pr-avp-board-edge)" stroke="var(--pr-avp-stroke)" strokeWidth="2.6" />
+                    <rect x="18" y="18" width="139" height="99" rx="7" fill="var(--pr-avp-board)" stroke="var(--pr-avp-stroke)" strokeWidth="2.8" />
+                    <line x1="24" y1="21" x2="151" y2="21" stroke="#ffffff" strokeWidth="1.5" opacity="0.26" strokeLinecap="round" />
+                    <path d="M29 29 L146 29 L146 98 L131 113 L29 113 Z" fill="var(--pr-avp-sheet)" stroke="var(--pr-avp-stroke)" strokeWidth="2.2" strokeLinejoin="round" />
+                    <path d="M131 113 L131 98 L146 98 Z" fill="var(--pr-avp-fold)" stroke="var(--pr-avp-stroke)" strokeWidth="1.9" strokeLinejoin="round" />
+                    <rect x="57" y="24" width="61" height="10" rx="2" fill="#000000" opacity="0.14" />
+                    <path d="M76 15 L76 11 Q76 7 80 7 L95 7 Q99 7 99 11 L99 15" fill="none" stroke="var(--pr-avp-stroke)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                    <rect x="57" y="12" width="61" height="20" rx="3.5" fill="var(--pr-avp-clip)" stroke="var(--pr-avp-stroke)" strokeWidth="2.6" />
+                    <rect x="61" y="14.5" width="53" height="4.5" rx="1" fill="var(--pr-avp-clip-hi)" opacity="0.82" />
+                    <circle cx="65" cy="22.5" r="2.4" fill="var(--pr-avp-sheet)" stroke="var(--pr-avp-stroke)" strokeWidth="1.5" />
+                    <circle cx="110" cy="22.5" r="2.4" fill="var(--pr-avp-sheet)" stroke="var(--pr-avp-stroke)" strokeWidth="1.5" />
                     <g>
-                      <rect x="44" y="38" width="10" height="10" rx="2.5" fill="var(--pr-avp-accent)" opacity="0.92" />
+                      <rect x="44" y="38" width="10" height="10" rx="1.8" fill="var(--pr-avp-accent)" opacity="0.94" />
                       <path d="M46.5 43 l2 2 l3.4 -4" fill="none" stroke="var(--pr-avp-sheet)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                       <line x1="60" y1="43" x2="128" y2="43" stroke="var(--pr-avp-line)" strokeWidth="2.6" strokeLinecap="round" />
-                      <rect x="44" y="52" width="10" height="10" rx="2.5" fill="var(--pr-avp-accent)" opacity="0.92" />
+                      <rect x="44" y="52" width="10" height="10" rx="1.8" fill="var(--pr-avp-accent)" opacity="0.94" />
                       <path d="M46.5 57 l2 2 l3.4 -4" fill="none" stroke="var(--pr-avp-sheet)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                       <line x1="60" y1="57" x2="112" y2="57" stroke="var(--pr-avp-line)" strokeWidth="2.6" strokeLinecap="round" />
                     </g>

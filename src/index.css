@@ -1750,6 +1750,7 @@ html.ios-standalone select {
   height: 100%;
   display: block;
   pointer-events: none;
+  filter: drop-shadow(0 2px 2px var(--pr-drop-shadow));
 }
 
 .prep-rain-pill {
@@ -1759,12 +1760,13 @@ html.ios-standalone select {
   z-index: 2;
   width: clamp(16px, 11.5cqw, 22px);
   height: clamp(16px, 11.5cqw, 22px);
-  border-radius: 999px;
+  border-radius: 5px;
   display: grid;
   place-items: center;
   background: var(--accent-sky-soft);
   border: 1px solid var(--accent-sky);
   color: var(--accent-sky);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
 }
 
 .prep-count-pill {
@@ -1776,10 +1778,11 @@ html.ios-standalone select {
   font-weight: 800;
   line-height: 1.2;
   padding: 1px clamp(5px, 3.2cqw, 7px);
-  border-radius: 999px;
+  border-radius: 5px;
   background: var(--accent-amber-soft);
   color: var(--accent-amber);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
   white-space: nowrap;
 }
 
@@ -1837,7 +1840,7 @@ html.ios-standalone select {
 .prep-svg-bar {
   width: 62%;
   height: clamp(3px, 2.4cqh, 4.5px);
-  border-radius: 999px;
+  border-radius: 2px;
   background: rgba(128, 128, 128, 0.24);
   overflow: hidden;
   margin-top: clamp(2px, 1.8cqh, 4px);
@@ -1846,7 +1849,7 @@ html.ios-standalone select {
 .prep-svg-bar > span {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 2px;
   transition: width 0.25s ease;
 }
 
