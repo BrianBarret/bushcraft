@@ -38,11 +38,32 @@ const LEVEL_BADGE: Record<FirstAidLevel, string> = {
 
 interface Props {
   bivEnv: BivouacEnv;
+  tabRequest?: { tab: 'water' | 'aid'; seq: number } | null;
+  onConsumeTabRequest?: () => void;
+  onActiveTabChange?: (tab: 'water' | 'aid') => void;
 }
 
-export const WaterView: React.FC<Props> = ({ bivEnv }) => {
-  const [subTab, setSubTab] = useState<'water' | 'aid'>('water');
+export const WaterView: React.FC<Props> = ({
+  bivEnv,
+  tabRequest,
+  onConsumeTabRequest,
+  onActiveTabChange
+}) => {
+  const [subTab, setSubTab] = useState<'water' | 'aid'>(() => tabRequest?.tab ?? 'water');
   const [openAidId, setOpenAidId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!tabRequest) return;
+    setSubTab(tabRequest.tab);
+    if (tabRequest.tab === 'water') {
+      setOpenAidId(null);
+    }
+    onConsumeTabRequest?.();
+  }, [tabRequest, onConsumeTabRequest]);
+
+  useEffect(() => {
+    onActiveTabChange?.(subTab);
+  }, [subTab, onActiveTabChange]);
 
   // Replier la fiche ouverte dès qu'on clique ailleurs hors des fiches secours
   useEffect(() => {

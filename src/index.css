@@ -7030,3 +7030,268 @@ html.ios-standalone .checklist-scroll {
   line-height: 1.38;
   color: var(--text-primary);
 }
+
+/* =========================================================================
+   LANGUETTE FLOTTANTE & TIROIR « GUIDES PRATIQUES » (BORD DROIT, ZONE POUCE)
+   ========================================================================= */
+.guides-edge-tab {
+  position: absolute;
+  right: 0;
+  top: 67%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 26px;
+  padding: 10px 4px 10px 6px;
+  border-radius: 12px 0 0 12px;
+  border: 1.5px solid var(--border-strong);
+  border-right: none;
+  border-left: 3px solid var(--accent-amber);
+  background: var(--float-bg);
+  color: var(--text-primary);
+  box-shadow: -3px 4px 14px rgba(0, 0, 0, 0.2);
+  opacity: 0.88;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.16s ease, padding-right 0.16s ease, background 0.16s ease;
+}
+
+.guides-edge-tab::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0 -8px -10px;
+}
+
+.guides-edge-tab:hover,
+.guides-edge-tab:focus-visible {
+  opacity: 1;
+  padding-right: 7px;
+}
+
+.guides-edge-tab:active {
+  opacity: 1;
+  padding-right: 8px;
+}
+
+.guides-edge-chevron {
+  color: var(--accent-amber);
+  flex-shrink: 0;
+}
+
+.guides-edge-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.guides-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 65;
+  background: rgba(0, 0, 0, 0.42);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  animation: guidesFadeIn 0.14s ease-out;
+}
+
+.guides-drawer-panel {
+  width: min(304px, 86%);
+  margin-bottom: 58px;
+  max-height: calc(100% - 118px);
+  overflow-y: auto;
+  background: var(--bg-base);
+  background-image: var(--bg-app-fx);
+  border: 1.5px solid var(--border-strong);
+  border-right: none;
+  border-radius: 18px 0 0 18px;
+  padding: 13px 13px 14px;
+  box-shadow: -8px 10px 28px rgba(0, 0, 0, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: guidesSlideIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes guidesFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes guidesSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.guides-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.guides-drawer-title {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.guides-drawer-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.guides-drawer-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.guides-drawer-close:active {
+  transform: scale(0.94);
+}
+
+.guides-drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guides-drawer-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px;
+  border-radius: 13px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  background-image: var(--bg-surface-grad);
+  box-shadow: var(--card-highlight);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease, background 0.14s ease;
+}
+
+.guides-drawer-item:active {
+  transform: scale(0.985);
+}
+
+.guides-drawer-item.is-active {
+  border-color: var(--accent-amber);
+  box-shadow: inset 0 0 0 1px var(--accent-amber);
+}
+
+.guides-item-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+}
+
+.guides-item-ico.is-amber {
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+}
+
+.guides-item-ico.is-emerald {
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+
+.guides-item-ico.is-rose {
+  background: var(--accent-rose-soft);
+  color: var(--accent-rose);
+}
+
+.guides-item-ico.is-sky {
+  background: var(--accent-sky-soft);
+  color: var(--accent-sky);
+}
+
+.guides-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.guides-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.guides-item-title {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.guides-item-sub {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guides-fivec-pill {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.guides-fivec-pill.is-ok {
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+
+.guides-item-arrow {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}

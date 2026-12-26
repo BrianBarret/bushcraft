@@ -30,6 +30,7 @@ import { FireView } from './components/FireView';
 import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
 import { ToolsInfoModal } from './components/ToolsInfoModal';
+import { GuidesDrawer } from './components/GuidesDrawer';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 import { hydrateCatalog, readCachedCatalog } from './utils/catalogService';
 import {
@@ -303,6 +304,9 @@ export const App: React.FC = () => {
   const [prepResumeModalCat, setPrepResumeModalCat] = useState<ChecklistCategoryId | null>(null);
   const [fiveCReminderShown, setFiveCReminderShown] = useState<boolean>(false);
   const [fiveCReminderOpen, setFiveCReminderOpen] = useState<boolean>(false);
+  const [guidesDrawerOpen, setGuidesDrawerOpen] = useState<boolean>(false);
+  const [waterTabRequest, setWaterTabRequest] = useState<{ tab: 'water' | 'aid'; seq: number } | null>(null);
+  const [waterActiveTab, setWaterActiveTab] = useState<'water' | 'aid'>('water');
 
   const [activeGuideItem, setActiveGuideItem] = useState<ChoiceGuideData | null>(null);
   const [highlightTermId, setHighlightTermId] = useState<string | null>(null);
@@ -454,21 +458,24 @@ export const App: React.FC = () => {
     [position.lat, position.lng]
   );
 
-  const navigateTo = (page: PageId) => {
-    const prepCat = PREP_PAGE_TO_CAT[page];
-    if (prepCat && !prepResumePromptHandled) {
-      const hasAnyPrepChecked = PREP_ITEMS.some((it) => Boolean(checkedIds[it.id]));
-      if (hasAnyPrepChecked) {
-        setPrepResumeModalCat(prepCat);
-        setPrepResumePromptHandled(true);
+  const navigateTo = (page: PageId, opts?: { skipReminders?: boolean }) => {
+    setGuidesDrawerOpen(false);
+    if (!opts?.skipReminders) {
+      const prepCat = PREP_PAGE_TO_CAT[page];
+      if (prepCat && !prepResumePromptHandled) {
+        const hasAnyPrepChecked = PREP_ITEMS.some((it) => Boolean(checkedIds[it.id]));
+        if (hasAnyPrepChecked) {
+          setPrepResumeModalCat(prepCat);
+          setPrepResumePromptHandled(true);
+        }
       }
-    }
-    if (FIELD_PAGES.includes(page) && !fiveCReminderShown) {
-      const hasAnyPrepChecked = PREP_ITEMS.some((it) => Boolean(checkedIds[it.id]));
-      const hasMissingFiveC = PREP_ITEMS.some((it) => Boolean(it.fiveC) && !checkedIds[it.id]);
-      if (hasAnyPrepChecked && hasMissingFiveC) {
-        setFiveCReminderOpen(true);
-        setFiveCReminderShown(true);
+      if (FIELD_PAGES.includes(page) && !fiveCReminderShown) {
+        const hasAnyPrepChecked = PREP_ITEMS.some((it) => Boolean(checkedIds[it.id]));
+        const hasMissingFiveC = PREP_ITEMS.some((it) => Boolean(it.fiveC) && !checkedIds[it.id]);
+        if (hasAnyPrepChecked && hasMissingFiveC) {
+          setFiveCReminderOpen(true);
+          setFiveCReminderShown(true);
+        }
       }
     }
     setPageStack((prev) => {
@@ -479,6 +486,7 @@ export const App: React.FC = () => {
   };
 
   const goBack = () => {
+    setGuidesDrawerOpen(false);
     setPageStack((prev) => (prev.length > 1 ? prev.slice(0, -1) : ['home']));
   };
 
@@ -579,6 +587,31 @@ export const App: React.FC = () => {
     () => Object.values(checkedIds).filter(Boolean).length,
     [checkedIds]
   );
+
+  const fiveCStats = useMemo(() => {
+    const items = PREP_ITEMS.filter((it) => Boolean(it.fiveC));
+    const done = items.filter((it) => Boolean(checkedIds[it.id])).length;
+    return { done, total: items.length };
+  }, [checkedIds]);
+
+  const openFirstAidFromGuides = () => {
+    setWaterTabRequest((prev) => ({ tab: 'aid', seq: (prev?.seq ?? 0) + 1 }));
+    setWaterActiveTab('aid');
+    navigateTo('water', { skipReminders: true });
+  };
+
+  const consumeWaterTabRequest = useCallback(() => {
+    setWaterTabRequest(null);
+  }, []);
+
+  const hideGuidesTab =
+    currentPage === 'map' ||
+    screenTorchOpen ||
+    themeModalOpen ||
+    toolsModalOpen ||
+    fiveCReminderOpen ||
+    Boolean(prepResumeModalCat) ||
+    showInstallHelp;
 
   // Chargement hybride du catalogue matériel (cache local → snapshot offline → Google Sheets à chaud)
   useEffect(() => {
@@ -778,7 +811,14 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {currentPage === 'water' && <WaterView bivEnv={bivEnv} />}
+      {currentPage === 'water' && (
+        <WaterView
+          bivEnv={bivEnv}
+          tabRequest={waterTabRequest}
+          onConsumeTabRequest={consumeWaterTabRequest}
+          onActiveTabChange={setWaterActiveTab}
+        />
+      )}
 
       {currentPage === 'knots' && (
         <div className="page-scroll">
@@ -808,6 +848,22 @@ export const App: React.FC = () => {
           onClearIncomingSharedWp={() => setIncomingSharedWpId(null)}
         />
       )}
+
+      {/* Languette verticale flottante & tiroir « Guides pratiques » */}
+      <GuidesDrawer
+        open={guidesDrawerOpen}
+        hidden={hideGuidesTab}
+        currentPage={currentPage}
+        waterActiveTab={waterActiveTab}
+        fiveCDone={fiveCStats.done}
+        fiveCTotal={fiveCStats.total}
+        onToggle={() => setGuidesDrawerOpen((o) => !o)}
+        onClose={() => setGuidesDrawerOpen(false)}
+        onOpenKnifeGuide={() => navigateTo('knife-guide')}
+        onOpenPackGuide={() => navigateTo('pack-guide')}
+        onOpenFirstAid={openFirstAidFromGuides}
+        onOpenFiveC={() => setFiveCReminderOpen(true)}
+      />
 
       {/* PIED DE PAGE AFFINÉ : LEXIQUE + HORS LIGNE ✓ + HEURE DE COUCHER */}
       <footer className="app-footer">
