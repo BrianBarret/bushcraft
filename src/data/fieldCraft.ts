@@ -21,6 +21,7 @@ export interface OrientationMethod {
 
 export interface CloudCardItem {
   id: 'cumulus' | 'cirrus' | 'altocumulus' | 'nimbostratus' | 'cumulonimbus';
+  imageFile: string;
   name: string;
   altitude: string;
   forecast: string;
@@ -158,6 +159,7 @@ export const ORIENTATION_METHODS: OrientationMethod[] = [
 export const CLOUD_CARDS: CloudCardItem[] = [
   {
     id: 'cumulus',
+    imageFile: 'illustrations/cloud-cumulus.jpg',
     name: 'Cumulus (beau temps)',
     altitude: '500 – 2 000 m',
     forecast: 'Temps stable & sec',
@@ -167,6 +169,7 @@ export const CLOUD_CARDS: CloudCardItem[] = [
   },
   {
     id: 'cirrus',
+    imageFile: 'illustrations/cloud-cirrus.jpg',
     name: 'Cirrus (filaments d’altitude)',
     altitude: '6 000 – 12 000 m',
     forecast: 'Changement sous 24–36 h',
@@ -176,6 +179,7 @@ export const CLOUD_CARDS: CloudCardItem[] = [
   },
   {
     id: 'altocumulus',
+    imageFile: 'illustrations/cloud-altocumulus.jpg',
     name: 'Altocumulus (ciel moutonné)',
     altitude: '2 000 – 6 000 m',
     forecast: 'Pluie ou instabilité 12–24 h',
@@ -185,6 +189,7 @@ export const CLOUD_CARDS: CloudCardItem[] = [
   },
   {
     id: 'nimbostratus',
+    imageFile: 'illustrations/cloud-nimbostratus.jpg',
     name: 'Stratus / Nimbostratus',
     altitude: '0 – 2 500 m',
     forecast: 'Pluie continue durable',
@@ -194,6 +199,7 @@ export const CLOUD_CARDS: CloudCardItem[] = [
   },
   {
     id: 'cumulonimbus',
+    imageFile: 'illustrations/cloud-cumulonimbus.jpg',
     name: 'Cumulonimbus (ALERTE ORAGE)',
     altitude: '500 – 12 000 m+',
     forecast: 'Orage imminent (15–45 min)',

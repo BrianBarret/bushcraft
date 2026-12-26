@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import {
   CLOUD_CARDS,
-  CloudCardItem,
   FIELD_BAROMETER_TIPS,
   FieldCraftTab,
   ORIENTATION_METHODS,
@@ -241,97 +240,8 @@ const OrientationDiagram: React.FC<{ id: OrientationMethod['id'] }> = ({ id }) =
   );
 };
 
-const CloudSvg: React.FC<{ id: CloudCardItem['id'] }> = ({ id }) => {
-  if (id === 'cumulus') {
-    return (
-      <svg className="fc-cloud-svg" viewBox="0 0 112 64" aria-hidden="true">
-        <rect x="0" y="0" width="112" height="64" rx="9" fill="var(--illus-bg)" />
-        <path
-          d="M22 47 H88 Q94 47 94 41 Q94 35 86 34 Q86 24 75 23 Q69 13 55 15 Q44 16 40 26 Q28 25 25 35 Q16 36 16 42 Q16 47 22 47 Z"
-          fill="var(--illus-badge-bg)"
-          stroke="var(--accent-emerald)"
-          strokeWidth="2.2"
-          strokeLinejoin="round"
-        />
-        <line x1="20" y1="47" x2="90" y2="47" stroke="var(--accent-emerald)" strokeWidth="2.4" strokeLinecap="round" />
-      </svg>
-    );
-  }
-  if (id === 'cirrus') {
-    return (
-      <svg className="fc-cloud-svg" viewBox="0 0 112 64" aria-hidden="true">
-        <rect x="0" y="0" width="112" height="64" rx="9" fill="var(--illus-bg)" />
-        <g fill="none" stroke="var(--accent-sky)" strokeWidth="2.4" strokeLinecap="round">
-          <path d="M16 26 Q42 15 68 20 Q82 22 94 14" />
-          <path d="M22 36 Q50 28 76 31 Q88 32 98 25" opacity="0.8" />
-          <path d="M14 46 Q40 41 66 44 Q78 45 86 40" opacity="0.55" />
-        </g>
-      </svg>
-    );
-  }
-  if (id === 'altocumulus') {
-    return (
-      <svg className="fc-cloud-svg" viewBox="0 0 112 64" aria-hidden="true">
-        <rect x="0" y="0" width="112" height="64" rx="9" fill="var(--illus-bg)" />
-        {[
-          [26, 25, 11],
-          [48, 22, 12],
-          [72, 24, 11],
-          [90, 27, 9],
-          [22, 42, 10],
-          [44, 41, 12],
-          [68, 42, 11],
-          [88, 43, 9]
-        ].map(([cx, cy, r], i) => (
-          <ellipse
-            key={i}
-            cx={cx}
-            cy={cy}
-            rx={r}
-            ry={r * 0.56}
-            fill="var(--illus-badge-bg)"
-            stroke="var(--accent-amber)"
-            strokeWidth="1.9"
-          />
-        ))}
-      </svg>
-    );
-  }
-  if (id === 'nimbostratus') {
-    return (
-      <svg className="fc-cloud-svg" viewBox="0 0 112 64" aria-hidden="true">
-        <rect x="0" y="0" width="112" height="64" rx="9" fill="var(--illus-bg)" />
-        <rect x="10" y="13" width="92" height="22" rx="9" fill="var(--illus-ground)" stroke="var(--illus-ink-soft)" strokeWidth="2.1" />
-        <g stroke="var(--accent-sky)" strokeWidth="2" strokeLinecap="round" opacity="0.9">
-          <line x1="26" y1="41" x2="21" y2="54" />
-          <line x1="44" y1="41" x2="39" y2="54" />
-          <line x1="62" y1="41" x2="57" y2="54" />
-          <line x1="80" y1="41" x2="75" y2="54" />
-          <line x1="94" y1="41" x2="89" y2="54" />
-        </g>
-      </svg>
-    );
-  }
-  return (
-    <svg className="fc-cloud-svg" viewBox="0 0 112 64" aria-hidden="true">
-      <rect x="0" y="0" width="112" height="64" rx="9" fill="var(--illus-bg)" />
-      {/* Enclume cumulonimbus */}
-      <path
-        d="M18 14 H94 Q100 14 98 20 Q92 24 76 24 L80 42 H30 L34 24 Q18 24 14 19 Q13 14 18 14 Z"
-        fill="var(--illus-ground)"
-        stroke="var(--accent-rose)"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-      {/* Éclair */}
-      <polygon points="58,42 50,53 56,53 52,61 65,49 58,49" fill="var(--accent-rose)" />
-      <line x1="36" y1="46" x2="32" y2="56" stroke="var(--accent-sky)" strokeWidth="1.8" strokeLinecap="round" />
-      <line x1="74" y1="46" x2="70" y2="56" stroke="var(--accent-sky)" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-};
-
 export const FieldCraftView: React.FC<Props> = ({ tabRequest, onConsumeTabRequest }) => {
+  const baseUrl = import.meta.env.BASE_URL || '/';
   const [tab, setTab] = useState<FieldCraftTab>(() => tabRequest?.tab ?? 'spot');
   const [spotChecks, setSpotChecks] = useState<Record<string, boolean>>(() => {
     try {
@@ -523,15 +433,19 @@ export const FieldCraftView: React.FC<Props> = ({ tabRequest, onConsumeTabReques
 
           {CLOUD_CARDS.map((c) => (
             <div key={c.id} className={`card fc-cloud-card is-${c.tone}`}>
-              <div className="fc-cloud-top">
-                <CloudSvg id={c.id} />
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <strong style={{ fontSize: '0.94rem', lineHeight: 1.2 }}>{c.name}</strong>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                    <span className={`badge badge-${c.tone}`}>{c.forecast}</span>
-                    <span className="fc-alt-pill">{c.altitude}</span>
-                  </div>
-                </div>
+              <div className="fc-cloud-photo-wrap">
+                <img
+                  src={`${baseUrl}${c.imageFile}`}
+                  alt={`Photo réelle : ${c.name}`}
+                  className="fc-cloud-photo"
+                  loading="lazy"
+                />
+                <span className="fc-cloud-alt-tag">{c.altitude}</span>
+              </div>
+
+              <div className="fc-cloud-head">
+                <strong style={{ fontSize: '0.96rem', lineHeight: 1.2 }}>{c.name}</strong>
+                <span className={`badge badge-${c.tone}`}>{c.forecast}</span>
               </div>
 
               <p style={{ margin: 0, fontSize: '0.83rem', lineHeight: 1.44, color: 'var(--text-secondary)' }}>
