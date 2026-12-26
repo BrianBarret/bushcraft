@@ -27,49 +27,60 @@ interface Props {
 const OrientationDiagram: React.FC<{ id: OrientationMethod['id'] }> = ({ id }) => {
   if (id === 'watch') {
     return (
-      <svg className="fc-svg" viewBox="0 0 320 130" role="img" aria-label="Schéma méthode montre et soleil">
-        <rect x="0" y="0" width="320" height="130" rx="10" fill="var(--illus-bg)" />
-        {/* Soleil à gauche */}
-        <circle cx="52" cy="48" r="14" fill="var(--illus-flame-core)" stroke="var(--illus-flame)" strokeWidth="2.2" />
+      <svg className="fc-svg" viewBox="0 0 320 144" role="img" aria-label="Schéma méthode montre et soleil : petite aiguille pointée exactement vers le soleil, bissectrice exacte à mi-chemin de 12 heures indiquant le Sud">
+        <rect x="0" y="0" width="320" height="144" rx="10" fill="var(--illus-bg)" />
+
+        {/* Soleil exactement aligné sur l'axe horizontal de la petite aiguille (y = 82) */}
+        <circle cx="48" cy="82" r="13" fill="var(--illus-flame-core)" stroke="var(--illus-flame)" strokeWidth="2.2" />
         <g stroke="var(--illus-flame)" strokeWidth="2" strokeLinecap="round">
-          <line x1="52" y1="24" x2="52" y2="29" />
-          <line x1="52" y1="67" x2="52" y2="72" />
-          <line x1="28" y1="48" x2="33" y2="48" />
-          <line x1="71" y1="48" x2="76" y2="48" />
-          <line x1="35" y1="31" x2="39" y2="35" />
-          <line x1="65" y1="61" x2="69" y2="65" />
-          <line x1="69" y1="31" x2="65" y2="35" />
-          <line x1="39" y1="61" x2="35" y2="65" />
+          <line x1="48" y1="60" x2="48" y2="65" />
+          <line x1="48" y1="99" x2="48" y2="104" />
+          <line x1="26" y1="82" x2="31" y2="82" />
+          <line x1="65" y1="82" x2="70" y2="82" />
+          <line x1="33" y1="67" x2="37" y2="71" />
+          <line x1="59" y1="93" x2="63" y2="97" />
+          <line x1="63" y1="67" x2="59" y2="71" />
+          <line x1="37" y1="93" x2="33" y2="97" />
         </g>
-        <text x="52" y="92" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--illus-ink-soft)">Soleil</text>
+        <text x="48" y="120" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--illus-ink-soft)">Soleil</text>
 
-        {/* Ligne de visée vers petite aiguille */}
-        <line x1="78" y1="53" x2="146" y2="63" stroke="var(--illus-flame)" strokeWidth="1.8" strokeDasharray="4 3" />
+        {/* Axe de visée colinéaire entre le soleil et la petite aiguille (y = 82 exact) */}
+        <line x1="74" y1="82" x2="146" y2="82" stroke="var(--illus-flame)" strokeWidth="1.9" strokeDasharray="4 3" />
+        <text x="109" y="96" textAnchor="middle" fontSize="8.8" fontWeight="700" fill="var(--illus-flame)">Visée directe</text>
 
-        {/* Cadran montre */}
-        <circle cx="190" cy="68" r="42" fill="var(--illus-badge-bg)" stroke="var(--illus-ink)" strokeWidth="2.4" />
-        <text x="190" y="38" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--illus-ink)">12</text>
-        <text x="223" y="72" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--illus-ink-soft)">3</text>
-        <text x="190" y="105" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--illus-ink-soft)">6</text>
-        <text x="157" y="72" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--illus-ink-soft)">9</text>
+        {/* Cadran montre centré en (190, 82), R = 42 */}
+        <circle cx="190" cy="82" r="42" fill="var(--illus-badge-bg)" stroke="var(--illus-ink)" strokeWidth="2.4" />
+        <text x="190" y="53" textAnchor="middle" fontSize="11" fontWeight="800" fill="var(--illus-ink)">12</text>
+        <text x="222" y="86" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--illus-ink-soft)">3</text>
+        <text x="190" y="119" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--illus-ink-soft)">6</text>
+        <text x="156" y="85.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--illus-ink-soft)">9</text>
 
-        {/* Petite aiguille pointée vers le soleil (10h) */}
-        <line x1="190" y1="68" x2="162" y2="57" stroke="var(--illus-ink)" strokeWidth="4" strokeLinecap="round" />
-        {/* Repère 12h */}
-        <line x1="190" y1="68" x2="190" y2="42" stroke="var(--illus-ink-soft)" strokeWidth="1.8" strokeDasharray="3 3" />
-        {/* Secteur bissectrice */}
-        <path d="M174 61 A18 18 0 0 1 190 50" fill="none" stroke="var(--illus-rope)" strokeWidth="2" />
-        {/* Flèche SUD (bissectrice) */}
-        <line x1="190" y1="68" x2="173" y2="21" stroke="var(--illus-rope)" strokeWidth="2.8" strokeLinecap="round" />
-        <polygon points="171,15 168,26 179,23" fill="var(--illus-rope)" />
-        <circle cx="190" cy="68" r="3.5" fill="var(--illus-ink)" />
+        {/* Axe 12h vertical exact (angle -90°) */}
+        <line x1="190" y1="82" x2="190" y2="57" stroke="var(--illus-ink-soft)" strokeWidth="1.8" strokeDasharray="3 3" />
 
-        {/* Légende droite */}
-        <text x="246" y="36" fontSize="11" fontWeight="800" fill="var(--illus-rope)">SUD</text>
-        <text x="246" y="50" fontSize="9.5" fill="var(--illus-ink-soft)">Milieu entre</text>
-        <text x="246" y="62" fontSize="9.5" fill="var(--illus-ink-soft)">aiguille &amp; 12h</text>
-        <text x="246" y="84" fontSize="9.5" fontWeight="700" fill="var(--illus-ink)">Heure solaire :</text>
-        <text x="246" y="96" fontSize="9.5" fill="var(--illus-ink-soft)">Été −2h · Hiver −1h</text>
+        {/* Arc d'angle 90° (entre 9h et 12h) + deux marques d'égalité prouvant la bissectrice exacte (45° / 45°) */}
+        <path d="M168 82 A22 22 0 0 1 190 60" fill="none" stroke="var(--illus-rope)" strokeWidth="1.8" opacity="0.85" />
+        <line x1="172.4" y1="74.7" x2="166.9" y2="72.4" stroke="var(--illus-rope)" strokeWidth="1.8" strokeLinecap="round" />
+        <line x1="182.7" y1="64.4" x2="180.4" y2="58.9" stroke="var(--illus-rope)" strokeWidth="1.8" strokeLinecap="round" />
+
+        {/* Petite aiguille (heures, ex. 9h solaire) pointée EXACTEMENT vers le soleil (angle -180°) */}
+        <line x1="190" y1="82" x2="168" y2="82" stroke="var(--illus-ink)" strokeWidth="4" strokeLinecap="round" />
+        <polygon points="163,82 170,78 170,86" fill="var(--illus-ink)" />
+
+        {/* Flèche SUD : bissectrice EXACTE à 45° (-135°) entre la petite aiguille (-180°) et 12h (-90°) */}
+        <line x1="190" y1="82" x2="144" y2="36" stroke="var(--illus-rope)" strokeWidth="2.8" strokeLinecap="round" />
+        <polygon points="139,31 147.7,33.7 141.7,39.7" fill="var(--illus-rope)" />
+        <text x="132" y="23" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="var(--illus-rope)">SUD</text>
+
+        {/* Pivot central */}
+        <circle cx="190" cy="82" r="3.6" fill="var(--illus-ink)" />
+
+        {/* Légende droite sans chevauchement */}
+        <text x="242" y="48" fontSize="10" fontWeight="800" fill="var(--illus-rope)">Bissectrice</text>
+        <text x="242" y="61" fontSize="9.2" fill="var(--illus-ink-soft)">Moitié exacte</text>
+        <text x="242" y="73" fontSize="9.2" fill="var(--illus-ink-soft)">aiguille ↔ 12h</text>
+        <text x="242" y="96" fontSize="9.5" fontWeight="700" fill="var(--illus-ink)">Heure solaire :</text>
+        <text x="242" y="109" fontSize="9.2" fill="var(--illus-ink-soft)">Été −2h · Hiv. −1h</text>
       </svg>
     );
   }
@@ -169,18 +180,63 @@ const OrientationDiagram: React.FC<{ id: OrientationMethod['id'] }> = ({ id }) =
   }
 
   return (
-    <svg className="fc-svg" viewBox="0 0 320 112" role="img" aria-label="Schéma indices naturels adret ubac">
-      <rect x="0" y="0" width="320" height="112" rx="10" fill="var(--illus-bg)" />
-      {/* Montagne adret / ubac */}
-      <polygon points="36,96 155,22 284,96" fill="var(--illus-ground)" stroke="var(--illus-ink)" strokeWidth="2" strokeLinejoin="round" />
-      {/* Neige sur versant Nord (ubac) à gauche */}
-      <polygon points="155,22 92,61 112,67 125,57 142,63 155,44" fill="var(--illus-badge-bg)" stroke="var(--illus-rope-2)" strokeWidth="1.4" />
-      {/* Soleil sur versant Sud (adret) à droite */}
-      <circle cx="252" cy="30" r="11" fill="var(--illus-flame-core)" stroke="var(--illus-flame)" strokeWidth="2" />
-      <text x="86" y="85" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--illus-rope-2)">NORD (Ubac)</text>
-      <text x="86" y="96" textAnchor="middle" fontSize="8.5" fill="var(--illus-ink-soft)">Neige plus longue</text>
-      <text x="226" y="85" textAnchor="middle" fontSize="10" fontWeight="800" fill="var(--illus-rope)">SUD (Adret)</text>
-      <text x="226" y="96" textAnchor="middle" fontSize="8.5" fill="var(--illus-ink-soft)">Plus sec &amp; ensoleillé</text>
+    <svg className="fc-svg" viewBox="0 0 320 138" role="img" aria-label="Schéma indices naturels : versant Nord ubac à l’ombre avec neige plus longue, versant Sud adret ensoleillé et plus sec">
+      <rect x="0" y="0" width="320" height="138" rx="10" fill="var(--illus-bg)" />
+
+      {/* Soleil dans le ciel côté Sud (droite) */}
+      <circle cx="266" cy="28" r="10.5" fill="var(--illus-flame-core)" stroke="var(--illus-flame)" strokeWidth="2" />
+      <g stroke="var(--illus-flame)" strokeWidth="1.7" strokeLinecap="round">
+        <line x1="266" y1="11" x2="266" y2="14.5" />
+        <line x1="266" y1="41.5" x2="266" y2="45" />
+        <line x1="249" y1="28" x2="252.5" y2="28" />
+        <line x1="279.5" y1="28" x2="283" y2="28" />
+        <line x1="254" y1="16" x2="256.5" y2="18.5" />
+        <line x1="275.5" y1="37.5" x2="278" y2="40" />
+        <line x1="278" y1="16" x2="275.5" y2="18.5" />
+        <line x1="256.5" y1="37.5" x2="254" y2="40" />
+      </g>
+
+      {/* Montagne centrée au-dessus de la ligne de sol (y = 92) */}
+      {/* Versant gauche (Nord / Ubac, ombragé) */}
+      <polygon points="48,92 160,24 160,92" fill="var(--illus-ground)" />
+      {/* Versant droit (Sud / Adret, plus clair) */}
+      <polygon points="160,24 272,92 160,92" fill="var(--illus-ground)" opacity="0.58" />
+      {/* Neige persistante bas sur le versant Nord */}
+      <polygon
+        points="160,24 88,68 106,71 122,62 138,67 160,52"
+        fill="var(--illus-badge-bg)"
+        stroke="var(--illus-rope-2)"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      {/* Neige fondue haut sur le versant Sud */}
+      <polygon
+        points="160,24 186,40 175,43 160,37"
+        fill="var(--illus-badge-bg)"
+        opacity="0.9"
+      />
+      {/* Contour montagne + ligne de sol */}
+      <polygon
+        points="48,92 160,24 272,92"
+        fill="none"
+        stroke="var(--illus-ink)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <line x1="24" y1="92" x2="296" y2="92" stroke="var(--illus-ink-soft)" strokeWidth="1.4" opacity="0.6" />
+
+      {/* Petit sapin sur le versant ensoleillé */}
+      <polygon points="222,74 215,87 229,87" fill="var(--illus-fabric)" stroke="var(--illus-fabric-shade)" strokeWidth="1.2" />
+      <line x1="222" y1="87" x2="222" y2="92" stroke="var(--illus-wood-shade)" strokeWidth="2" />
+
+      {/* Bande dédiée aux légendes SOUS la montagne (0 chevauchement) */}
+      <text x="86" y="111" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--illus-rope-2)">NORD (Ubac)</text>
+      <text x="86" y="125" textAnchor="middle" fontSize="9" fill="var(--illus-ink-soft)">Ombre · neige plus longue</text>
+
+      <line x1="160" y1="100" x2="160" y2="128" stroke="var(--illus-grid)" strokeWidth="1.4" />
+
+      <text x="234" y="111" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="var(--illus-rope)">SUD (Adret)</text>
+      <text x="234" y="125" textAnchor="middle" fontSize="9" fill="var(--illus-ink-soft)">Soleil · sol plus sec</text>
     </svg>
   );
 };

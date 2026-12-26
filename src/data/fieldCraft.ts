@@ -51,7 +51,8 @@ export const SPOT_CHECK_ITEMS: SpotCheckItem[] = [
     checks: [
       'Repère le sens du vent (herbes, cimes, brin d’herbe lâché) : dos du tarp / tente toujours face au vent.',
       'Évite les crêtes exposées et les cols (effet tunnel). Préfère un léger replat à mi-pente abrité.',
-      'En fond de vallée encaissé, l’air froid s’accumule la nuit (jusqu’à −5 °C d’écart) + forte rosée.'
+      'En fond de vallée encaissé, l’air froid s’accumule la nuit (jusqu’à −5 °C d’écart) + forte rosée.',
+      'Si tu fais un feu (autorisé), garde au moins 2 à 3 m avec un tarp synthétique pour éviter les trous d’escarbilles.'
     ]
   },
   {
@@ -61,9 +62,9 @@ export const SPOT_CHECK_ITEMS: SpotCheckItem[] = [
     tone: 'sky',
     why: 'En cas d’averse nocturne, une cuvette invisible à sec devient une mare en 10 minutes.',
     checks: [
-      'Évite les dépressions, lits secs de ruisseau, sentiers creux et bas de pente sans évacuation.',
+      'Évite les dépressions, lits secs de ruisseau/oued, sentiers creux et bas de pente sans évacuation.',
       'Vérifie la micro-pente en t’allongeant 10 secondes avant de monter : tête toujours légèrement plus haute que les pieds.',
-      'Sol idéal : tapis d’aiguilles/feuilles sec, plat et drainant (écarte cailloux, pommes de pin et racines).'
+      'Isole toujours ton couchage du sol (tapis isolant obligatoire : le sol refroidit 3× plus vite que l’air) après avoir dégagé cailloux, épines et racines.'
     ]
   },
   {

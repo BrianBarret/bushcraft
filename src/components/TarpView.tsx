@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Wind, CloudRain, Trees, CheckCircle2, AlertTriangle, ChevronRight } from 'lucide-react';
+import { Wind, CloudRain, Trees, ChevronRight } from 'lucide-react';
 import { BivouacEnv } from '../types';
 
 interface TarpKnotPin {
@@ -201,22 +201,6 @@ const TARP_CONFIGS: TarpConfig[] = [
   }
 ];
 
-const CAMP_CHECKLIST_FORET = [
-  { title: '1. Lever les yeux (Widowmakers)', desc: 'Aucune branche morte suspendue, ni arbre pourri ou penché au-dessus du tarp.' },
-  { title: '2. Sens du vent', desc: 'Toujours présenter le dos ou la pointe la plus basse face au vent dominant.' },
-  { title: '3. Écoulement de l’eau', desc: 'Évite les cuvettes, fonds de vallons secs et racines où l’eau ruisselle en cas d’orage.' },
-  { title: '4. Isolation du sol', desc: 'Le sol refroidit 3× plus vite que l’air : tapis de sol, litière de feuilles sèches ou fougères obligatoires.' },
-  { title: '5. Distance du feu', desc: 'Garde au moins 2 à 3 m entre le feu et un tarp synthétique pour éviter les trous d’escarbilles.' }
-];
-
-const CAMP_CHECKLIST_OUVERT = [
-  { title: '1. Lit d’oued & cuvettes', desc: 'Ne dors JAMAIS au fond d’un lit de rivière à sec ou d’un creux : crue éclair possible même par ciel clair.' },
-  { title: '2. Dos au vent dominant', desc: 'Place toujours l’arête la plus basse de la Pyramide ou de la tente face au vent.' },
-  { title: '3. Lestage & corps-morts', desc: 'Sur sable ou roche, remplace ou renforce les piquets avec de grosses pierres ou sacs lestés.' },
-  { title: '4. Isolation du sol & fraîcheur', desc: 'Le sable/roche rayonne le froid la nuit : tapis de sol obligatoire sous le duvet.' },
-  { title: '5. Nettoyer la zone', desc: 'Écarte épines, chardons et cailloux tranchants avant de poser tapis ou tente.' }
-];
-
 interface Props {
   bivEnv: BivouacEnv;
   onOpenKnot: (knotId: string) => void;
@@ -269,7 +253,6 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot, onOpenSpotCheck 
   const ridgelineHeight = isOuvert && active.ridgelineHeightOuvert ? active.ridgelineHeightOuvert : active.ridgelineHeight;
   const steps = isOuvert && active.stepsOuvert ? active.stepsOuvert : active.steps;
   const proTip = isOuvert && active.proTipOuvert ? active.proTipOuvert : active.proTip;
-  const checklist = isOuvert ? CAMP_CHECKLIST_OUVERT : CAMP_CHECKLIST_FORET;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -458,25 +441,6 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot, onOpenSpotCheck 
 
         <div className="tip-box">
           <strong>Astuce terrain :</strong> {proTip}
-        </div>
-      </div>
-
-      {/* Site Selection Checklist */}
-      <div className="card">
-        <h3 style={{ margin: '0 0 10px', fontSize: '1.02rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <AlertTriangle size={18} color="var(--accent-amber)" />
-          Les 5 règles avant de planter le premier piquet
-        </h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          {checklist.map((c) => (
-            <div key={c.title} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 10px', borderRadius: 10, background: 'var(--bg-elevated)' }}>
-              <CheckCircle2 size={17} color="var(--accent-emerald)" style={{ flexShrink: 0, marginTop: 2 }} />
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{c.title}</div>
-                <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 2 }}>{c.desc}</div>
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </div>
