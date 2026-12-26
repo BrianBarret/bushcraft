@@ -43,6 +43,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,svg,png,jpg,jpeg,mp4,woff2,json}'],
+        globIgnores: ['og-cover.png'],
         ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^v$/],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [

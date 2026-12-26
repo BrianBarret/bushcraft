@@ -31,6 +31,7 @@ export type PageId =
   | 'checklist-maison-sante'
   | 'pack-guide'
   | 'knife-guide'
+  | 'field-craft'
   | 'before-leaving'
   | 'choice-guide'
   | 'lexique'

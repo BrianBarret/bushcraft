@@ -21,6 +21,7 @@ import { HomeView } from './components/HomeView';
 import { ChoiceGuideView, PrepChecklistView } from './components/PrepChecklistView';
 import { PackGuideView } from './components/PackGuideView';
 import { KnifeGuideView } from './components/KnifeGuideView';
+import { FieldCraftView } from './components/FieldCraftView';
 import { BeforeLeavingView } from './components/BeforeLeavingView';
 import { EvacChecklistView } from './components/EvacChecklistView';
 import { LexiqueView } from './components/LexiqueView';
@@ -31,6 +32,7 @@ import { WaterView } from './components/WaterView';
 import { MapToolsView } from './components/MapToolsView';
 import { ToolsInfoModal } from './components/ToolsInfoModal';
 import { GuidesDrawer } from './components/GuidesDrawer';
+import { FieldCraftTab } from './data/fieldCraft';
 import { calculateSolarInfo, formatTime } from './utils/solar';
 import { hydrateCatalog, readCachedCatalog } from './utils/catalogService';
 import {
@@ -90,6 +92,7 @@ const PAGE_TITLES: Record<PageId, string> = {
   'checklist-maison-sante': 'Maison — Santé & Autonomie',
   'pack-guide': '🎒 Sac : Poids & Répartition',
   'knife-guide': 'Guide des Lames',
+  'field-craft': 'Savoir-faire Terrain',
   'before-leaving': 'Avant de partir',
   'choice-guide': 'Aide au choix',
   lexique: '📖 Lexique Bushcraft',
@@ -307,6 +310,7 @@ export const App: React.FC = () => {
   const [guidesDrawerOpen, setGuidesDrawerOpen] = useState<boolean>(false);
   const [waterTabRequest, setWaterTabRequest] = useState<{ tab: 'water' | 'aid'; seq: number } | null>(null);
   const [waterActiveTab, setWaterActiveTab] = useState<'water' | 'aid'>('water');
+  const [fieldCraftTabRequest, setFieldCraftTabRequest] = useState<{ tab: FieldCraftTab; seq: number } | null>(null);
 
   const [activeGuideItem, setActiveGuideItem] = useState<ChoiceGuideData | null>(null);
   const [highlightTermId, setHighlightTermId] = useState<string | null>(null);
@@ -604,6 +608,15 @@ export const App: React.FC = () => {
     setWaterTabRequest(null);
   }, []);
 
+  const openFieldCraft = (tab: FieldCraftTab = 'spot') => {
+    setFieldCraftTabRequest((prev) => ({ tab, seq: (prev?.seq ?? 0) + 1 }));
+    navigateTo('field-craft', { skipReminders: true });
+  };
+
+  const consumeFieldCraftTabRequest = useCallback(() => {
+    setFieldCraftTabRequest(null);
+  }, []);
+
   const hideGuidesTab =
     currentPage === 'map' ||
     screenTorchOpen ||
@@ -761,6 +774,13 @@ export const App: React.FC = () => {
         <KnifeGuideView onOpenLexique={() => openLexique(null)} />
       )}
 
+      {currentPage === 'field-craft' && (
+        <FieldCraftView
+          tabRequest={fieldCraftTabRequest}
+          onConsumeTabRequest={consumeFieldCraftTabRequest}
+        />
+      )}
+
       {currentPage === 'before-leaving' && (
         <BeforeLeavingView
           season={season}
@@ -801,7 +821,11 @@ export const App: React.FC = () => {
 
       {currentPage === 'tarp' && (
         <div className="page-scroll">
-          <TarpView bivEnv={bivEnv} onOpenKnot={openKnot} />
+          <TarpView
+            bivEnv={bivEnv}
+            onOpenKnot={openKnot}
+            onOpenSpotCheck={() => openFieldCraft('spot')}
+          />
         </div>
       )}
 
@@ -862,6 +886,7 @@ export const App: React.FC = () => {
         onOpenKnifeGuide={() => navigateTo('knife-guide')}
         onOpenPackGuide={() => navigateTo('pack-guide')}
         onOpenFirstAid={openFirstAidFromGuides}
+        onOpenFieldCraft={() => openFieldCraft('spot')}
         onOpenFiveC={() => setFiveCReminderOpen(true)}
       />
 

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Backpack, ChevronLeft, ChevronRight, Star, X } from 'lucide-react';
+import { Backpack, ChevronLeft, ChevronRight, Compass, Star, X } from 'lucide-react';
 import { PageId } from '../types';
 
 interface Props {
@@ -14,6 +14,7 @@ interface Props {
   onOpenKnifeGuide: () => void;
   onOpenPackGuide: () => void;
   onOpenFirstAid: () => void;
+  onOpenFieldCraft: () => void;
   onOpenFiveC: () => void;
 }
 
@@ -65,6 +66,7 @@ export const GuidesDrawer: React.FC<Props> = ({
   onOpenKnifeGuide,
   onOpenPackGuide,
   onOpenFirstAid,
+  onOpenFieldCraft,
   onOpenFiveC
 }) => {
   useEffect(() => {
@@ -81,6 +83,7 @@ export const GuidesDrawer: React.FC<Props> = ({
   const isKnifeActive = currentPage === 'knife-guide';
   const isPackActive = currentPage === 'pack-guide';
   const isAidActive = currentPage === 'water' && waterActiveTab === 'aid';
+  const isFieldCraftActive = currentPage === 'field-craft';
   const allFiveCDone = fiveCTotal > 0 && fiveCDone >= fiveCTotal;
 
   const handleSelect = (action: () => void) => {
@@ -172,6 +175,21 @@ export const GuidesDrawer: React.FC<Props> = ({
                 <span className="guides-item-text">
                   <span className="guides-item-title">Premiers secours</span>
                   <span className="guides-item-sub">Fiches réflexes terrain hors réseau</span>
+                </span>
+                <ChevronRight size={15} className="guides-item-arrow" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className={`guides-drawer-item ${isFieldCraftActive ? 'is-active' : ''}`}
+                onClick={() => handleSelect(onOpenFieldCraft)}
+              >
+                <span className="guides-item-ico is-emerald">
+                  <Compass size={18} />
+                </span>
+                <span className="guides-item-text">
+                  <span className="guides-item-title">Savoir-faire Terrain</span>
+                  <span className="guides-item-sub">Spot bivouac, orientation &amp; nuages</span>
                 </span>
                 <ChevronRight size={15} className="guides-item-arrow" aria-hidden="true" />
               </button>

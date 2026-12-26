@@ -86,6 +86,7 @@ export const ToolsInfoModal: React.FC<Props> = ({
 
   useEffect(() => {
     setArmedSos(null);
+    setConfirmResetAll(false);
   }, [tab]);
 
   useEffect(() => {
@@ -316,7 +317,34 @@ export const ToolsInfoModal: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* 4. Partager & Installer */}
+              {/* 4. Checklists locales (RAZ global) */}
+              <div className="tools-block">
+                <div className="tools-status-row">
+                  <div className="tools-status-info">
+                    <strong>Checklists locales</strong>
+                    <small>
+                      {checkedCount > 0
+                        ? `${checkedCount} case${checkedCount > 1 ? 's' : ''} cochée${checkedCount > 1 ? 's' : ''} (repères GPS conservés)`
+                        : 'Aucune case cochée actuellement'}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-pdf-mini"
+                    disabled={checkedCount === 0}
+                    style={{
+                      borderColor: confirmResetAll ? 'var(--accent-rose)' : undefined,
+                      color: confirmResetAll ? 'var(--accent-rose)' : undefined
+                    }}
+                    onClick={handleResetAll}
+                  >
+                    <RotateCcw size={12} />
+                    {confirmResetAll ? 'Confirmer ?' : 'RAZ tout'}
+                  </button>
+                </div>
+              </div>
+
+              {/* 5. Partager & Installer */}
               <div className="tools-quick-row">
                 <button
                   type="button"
@@ -388,32 +416,6 @@ export const ToolsInfoModal: React.FC<Props> = ({
                 <p className="tools-legal-p">
                   Ce guide d’aide à la préparation ne remplace pas ta vigilance, la météo, la réglementation locale (feu / bivouac) ni les secours (<strong>112</strong>).
                 </p>
-              </div>
-
-              <div className="tools-block">
-                <div className="tools-status-row">
-                  <div className="tools-status-info">
-                    <strong>Checklists locales</strong>
-                    <small>
-                      {checkedCount > 0
-                        ? `${checkedCount} case${checkedCount > 1 ? 's' : ''} cochée${checkedCount > 1 ? 's' : ''} (repères GPS conservés)`
-                        : 'Aucune case cochée actuellement'}
-                    </small>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-pdf-mini"
-                    disabled={checkedCount === 0}
-                    style={{
-                      borderColor: confirmResetAll ? 'var(--accent-rose)' : undefined,
-                      color: confirmResetAll ? 'var(--accent-rose)' : undefined
-                    }}
-                    onClick={handleResetAll}
-                  >
-                    <RotateCcw size={12} />
-                    {confirmResetAll ? 'Confirmer ?' : 'RAZ tout'}
-                  </button>
-                </div>
               </div>
             </>
           )}

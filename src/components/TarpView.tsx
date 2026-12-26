@@ -220,9 +220,10 @@ const CAMP_CHECKLIST_OUVERT = [
 interface Props {
   bivEnv: BivouacEnv;
   onOpenKnot: (knotId: string) => void;
+  onOpenSpotCheck?: () => void;
 }
 
-export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
+export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot, onOpenSpotCheck }) => {
   const isOuvert = bivEnv === 'ouvert';
   const getLevel = (cfg: TarpConfig): TarpLevel =>
     isOuvert && cfg.levelOuvert ? cfg.levelOuvert : cfg.levelForet;
@@ -285,6 +286,17 @@ export const TarpView: React.FC<Props> = ({ bivEnv, onOpenKnot }) => {
             : 'Tous les montages disponibles en forêt (4 tarps + tente), reliés directement aux bons nœuds.'}
         </p>
       </div>
+
+      {onOpenSpotCheck && (
+        <button
+          type="button"
+          className="tarp-spot-link"
+          onClick={onOpenSpotCheck}
+        >
+          <span>🏕️ Avant de planter : vérifier son spot (branches mortes, vent, sol)</span>
+          <ChevronRight size={15} aria-hidden="true" />
+        </button>
+      )}
 
       {isOuvert && (
         <div className="tip-box">
