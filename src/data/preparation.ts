@@ -64,7 +64,7 @@ export const PREP_ITEMS: PrepItemDef[] = [
       {
         heading: '2. Scie pliante vs Hachette',
         points: [
-          'Scie pliante (~180–210 g, ex. Bahco Laplander ou Silky Gomboy) : coupe des branches jusqu’à 10 cm en silence, sans effort, sans risque de coupure et sans gaspiller d’énergie.',
+          'Scie pliante (~180–210 g, ex. Bahco Laplander ou Silky Gomboy) : vise une lame d’environ 20 cm pour éviter de t’épuiser. Les modèles à coupe en tirant (type scie japonaise) limitent aussi le risque de plier la lame si elle se coince.',
           'Hachette (~650–900 g) : utile uniquement pour un camp fixe avec gros bois à fendre, mais trop lourde et dangereuse (rebond) si on débute ou on marche loin.'
         ]
       },

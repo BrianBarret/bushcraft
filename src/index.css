@@ -3322,7 +3322,7 @@ html.ios-standalone select {
 /* Onglets Feu & Sélecteur Foyers : 0 débordement horizontal, sélection fond plein */
 .fire-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   background: var(--bg-chip);
   border: 1px solid var(--border-subtle);
@@ -3332,20 +3332,21 @@ html.ios-standalone select {
 }
 
 .fire-tab {
-  min-height: 36px;
+  min-height: 44px;
   min-width: 0;
   border: none;
   border-radius: 9px;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
-  padding: 0 5px;
+  padding: 5px 4px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 2px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3356,6 +3357,67 @@ html.ios-standalone select {
   background: var(--accent-amber);
   color: var(--accent-ink);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+
+.fire-ratio-bar {
+  display: flex;
+  height: 10px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+
+.fire-ratio-gross {
+  width: 20%;
+  background: var(--text-muted);
+  opacity: 0.55;
+}
+
+.fire-ratio-fine {
+  width: 80%;
+  background: var(--accent-amber);
+}
+
+.fire-ratio-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+.fire-step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--accent-amber);
+  color: var(--accent-ink);
+  font-size: 0.73rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.fire-split-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+}
+
+.fire-subnote {
+  margin-top: 4px;
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+  line-height: 1.48;
 }
 
 .foyer-pills {

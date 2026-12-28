@@ -104,7 +104,7 @@ export const REGULATION_CARDS: RegulationCardItem[] = [
     points: [
       '100 % des déchets repartent dans ton sac — y compris papier toilette (sac zip étanche), lingettes et peaux d’agrumes/bananes qui mettent des mois à se décomposer.',
       'Besoins naturels : creuse un trou de chat de 15–20 cm à au moins 60 m de tout point d’eau, sentier et camp, puis rebouche bien.',
-      'Bois : ramasse uniquement du bois mort déjà tombé au sol. Ne coupe jamais de branche vivante et n’écorce pas les arbres.',
+      'Bois : privilégie du bois mort déjà tombé (idéalement suspendu hors sol pour qu’il reste sec). Ne coupe jamais de branche vivante et n’écorce pas les arbres.',
       'Eau & savon : même biodégradable, lave-toi et rince ta popote à 60 m de la rivière (jamais directement dedans).',
       'Sol & faune : ne creuse pas de tranchée autour de la tente, reste discret le soir et n’effraie pas la faune.'
     ]
