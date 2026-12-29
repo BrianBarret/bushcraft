@@ -402,12 +402,17 @@ export const FireView: React.FC<Props> = ({ bivEnv }) => {
             </div>
 
             <div className="sketch-plate">
-              <img src={`${baseUrl}illustrations/fire-tip-split.jpg`} alt="Refente fine à la pointe du couteau pour obtenir lamelles et allumettes" />
-              <div className="sketch-caption">POINTE AU MILIEU = LAMELLE LONGUE • POINTE EN HAUT = PETITE ALLUMETTE</div>
+              <img src={`${baseUrl}illustrations/fire-tip-split.jpg`} alt="Refente fine par bâtonnage léger d’un morceau de bois debout pour obtenir des lamelles" />
+              <div className="sketch-caption">REFENTE FINE : PETITES TAPES DOUCES POUR OBTENIR DES LAMELLES</div>
             </div>
 
             <div className="tip-box">
-              <strong>Astuce « pointe de lame » :</strong> sur une bûchette trop fine pour bâtonner à plat, pose la pointe du couteau sur le bout, tapote doucement avec un bâton puis fais une légère torsion. Au milieu, tu fends sur toute la longueur ; plus haut vers le bord, tu détaches de petites allumettes régulières.
+              <strong>Astuce « pointe de lame » :</strong> pose la bûchette <strong>à plat sur le billot</strong>, tiens le couteau <strong>à la verticale</strong> et plante la pointe dans le fil du bois (puis légère tape douce et petite torsion pour ouvrir la fente). Plantée <strong>au milieu</strong>, tu fends sur toute la longueur en 2 lamelles symétriques ; plus près du <strong>bout</strong>, tu détaches de petites allumettes.
+            </div>
+
+            <div className="sketch-plate">
+              <img src={`${baseUrl}illustrations/fire-pointe-lame.jpg`} alt="Astuce pointe de lame : bûchette à plat sur le billot, couteau tenu verticalement qui fend le bois en V" />
+              <div className="sketch-caption">POINTE DE LAME : BOIS À PLAT • LAME VERTICALE • FENTE EN V</div>
             </div>
           </div>
 
@@ -415,17 +420,31 @@ export const FireView: React.FC<Props> = ({ bivEnv }) => {
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
             <h2 style={{ margin: 0, fontSize: '1.06rem' }}>3. Feather sticks, copeaux &amp; sciure</h2>
 
+            <p style={{ margin: 0, fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+              Compte environ <strong>3 à 4 feather sticks</strong> (bâtons hérissons) pour mettre toutes les chances de ton côté, plus quelques <strong>copeaux moyens</strong> pour relayer vers les allumettes. Deux façons simples, au choix :
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong style={{ color: 'var(--text-primary)' }}>Méthode 1 — Plus sûre pour débuter :</strong> plante le couteau à la verticale dans le billot et <strong>tire le bâton en biais contre la lame</strong> (descends environ jusqu’au milieu, puis retourne l’autre côté).
+              </div>
+              <div className="sketch-plate">
+                <img src={`${baseUrl}illustrations/fire-featherstick-1.jpg`} alt="Feather stick méthode 1 : couteau planté verticalement dans le billot, bâton tiré contre la lame" />
+                <div className="sketch-caption">MÉTHODE 1 : COUTEAU PLANTÉ • TIRER LE BÂTON CONTRE LA LAME</div>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <strong style={{ color: 'var(--text-primary)' }}>Méthode 2 — Avec plus d’aisance :</strong> debout, bâton calé sur le billot et tenu par le haut, descends au <strong>talon de la lame</strong> (près du manche) en t’aidant du poids du corps pour lever des copeaux très fins (« cheveux »).
+              </div>
+              <div className="sketch-plate">
+                <img src={`${baseUrl}illustrations/fire-featherstick-2.jpg`} alt="Feather stick méthode 2 : bâton calé debout sur le billot, couteau descendu au talon de la lame" />
+                <div className="sketch-caption">MÉTHODE 2 : BÂTON CALÉ • TALON DE LA LAME VERS LE BAS</div>
+              </div>
+            </div>
+
             <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6, fontSize: '0.83rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-              <li>
-                <strong>Combien en préparer ?</strong> Compte environ <strong>3 à 4 feather sticks</strong> (bâtons hérissons) pour mettre toutes les chances de ton côté, plus quelques <strong>copeaux moyens</strong> pour relayer vers les allumettes.
-              </li>
-              <li>
-                <strong>2 façons simples (au choix) :</strong>
-                <div className="fire-subnote">
-                  • <em>Plus sûr pour débuter :</em> garde le couteau fixe et <strong>tire le bâton contre la lame</strong> (descends environ jusqu’au milieu, puis retourne l’autre côté).<br />
-                  • <em>Avec plus d’aisance :</em> debout en utilisant le poids du corps pour tailler des copeaux très fins (« cheveux »).
-                </div>
-              </li>
               <li>
                 <strong>La sciure, en dernier :</strong> racler du bois sec produit une poudre qui prend très vite (même si l’air est légèrement humide). Fais-le plutôt <strong>à la fin</strong> : le dos à 90° ménage le fil ; si tu utilises le tranchant, prévois un petit coup d’affûtage ensuite.
               </li>
